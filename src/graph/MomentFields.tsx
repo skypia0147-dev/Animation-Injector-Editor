@@ -38,6 +38,7 @@ import {
   eventKey,
   functionParts,
   needsValues,
+  hasRegistryValues,
   nodeValues,
   opInfo,
   ragdollLabels,
@@ -624,7 +625,7 @@ export function RegistryMomentRow({
   const name = opInfo[op as EventOp]?.label ?? op;
   const run = runValues(action, row, item.fn);
   // A cost or a time scale runs only with this node's numbers (runtime 0.12.281).
-  const missing = needsValues(op) && !nodeValues(action, row, item.fn);
+  const missing = needsValues(op) && !nodeValues(action, row, item.fn) && !hasRegistryValues(item.fn.values);
   const slot = slotOfOp(op);
   const off = item.off ? {event: item.off.event, fn: item.off.fn.id} : null;
   // The registry is global: what this project's other HKX sending the event run changes with it.

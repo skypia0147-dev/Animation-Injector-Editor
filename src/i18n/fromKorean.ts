@@ -3213,11 +3213,12 @@ export const fromKorean: Record<string, readonly [string, string, string]> = {
   '등록에 소리가 없습니다': ['The registry has no sound', '登録にサウンドがありません', '注册中没有声音'],
   '등록에 전역 값이 없습니다': ['The registry names no global', '登録にグローバル値がありません', '注册中没有全局值'],
   '등록에서 바꾸기': ['Change in registry', '登録で変更', '在注册中更改'],
-  '등록의 duration은 iframeOn·armorOn·rotateOn·timeOn·attackDataOn의 지속 시간입니다': [
-    'A registered duration is the span of iframeOn·armorOn·rotateOn·timeOn·attackDataOn',
-    '登録の duration は iframeOn·armorOn·rotateOn·timeOn·attackDataOn の持続時間です',
-    '注册的 duration 是 iframeOn·armorOn·rotateOn·timeOn·attackDataOn 的持续时间',
-  ],
+  '등록의 duration은 iframeOn·armorOn·rotateOn·timeOn·attackDataOn의 지속 시간입니다(흔들기·타격의 duration은 <EventValues>에 씁니다)':
+    [
+      "A registered duration is the span of iframeOn·armorOn·rotateOn·timeOn·attackDataOn (a shake's or a strike's duration goes in <EventValues>)",
+      '登録の duration は iframeOn·armorOn·rotateOn·timeOn·attackDataOn の持続時間です(揺れ・打撃の duration は <EventValues> に書きます)',
+      '注册的 duration 是 iframeOn·armorOn·rotateOn·timeOn·attackDataOn 的持续时间(震动·打击的 duration 写在 <EventValues> 中)',
+    ],
   '디딘 발': ['Planted foot', '接地した足', '着地脚'],
   디자인: ['Design', 'デザイン', '设计'],
   따라가기: ['Follow', '追従', '跟随'],

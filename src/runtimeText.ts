@@ -48,12 +48,6 @@ const pieces = [
     ...trFragment(': 이벤트 시점은 EventRegistry의 이벤트 기능으로 지정합니다'),
   },
   {
-    en: ": from 0.12.281, values go in <EventValues> of the action (or pair) that sends this event. The registration holds only op and its target (a spell's plugin and form, a ragdoll's direction)",
-    ...trFragment(
-      ': 0.12.281부터 수치는 이 이벤트를 보내는 동작(또는 페어)의 <EventValues>에 씁니다. 등록에는 op와 대상(spell의 plugin·form, ragdoll의 direction)만 씁니다'
-    ),
-  },
-  {
     en: ': the locomotion file (Locomotion\\Locomotion.xml) holds <Locomotion> alone — entire file skipped',
     ...trFragment(': 이동 사다리 파일(Locomotion\\Locomotion.xml)에는 <Locomotion>만 둡니다 — entire file skipped'),
   },
@@ -186,8 +180,10 @@ const pieces = [
     ...trFragment('QTE 결과로는 부위 동작(body)으로 갈 수 없습니다: '),
   },
   {
-    en: 'A registered duration is the span of iframeOn·armorOn·rotateOn·timeOn·attackDataOn',
-    ...trFragment('등록의 duration은 iframeOn·armorOn·rotateOn·timeOn·attackDataOn의 지속 시간입니다'),
+    en: "A registered duration is the span of iframeOn·armorOn·rotateOn·timeOn·attackDataOn (a shake's or a strike's duration goes in <EventValues>)",
+    ...trFragment(
+      '등록의 duration은 iframeOn·armorOn·rotateOn·timeOn·attackDataOn의 지속 시간입니다(흔들기·타격의 duration은 <EventValues>에 씁니다)'
+    ),
   },
   {en: 'A relative HKX path is required: ', ...trFragment('상대 HKX 경로가 필요합니다: ')},
   {

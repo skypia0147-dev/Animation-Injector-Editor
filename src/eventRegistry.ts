@@ -660,11 +660,15 @@ export function nodeValues(a: Valued | undefined, row: EventRow, fn: Effect): Re
   const v = a?.config.eventValues?.[valueKey(row, fn)];
   return v && v.op === fn.values.op ? v : undefined;
 }
-/** The function a node runs: the registry's part with the node's numbers. */
+/** The function a node runs: the registry's part with the node's numbers, else the registry's own numbers (its
+ *  defaults, runtime 1.1.0). A node's numbers replace them all, as the runtime's WithValues does. */
 export const runValues = (a: Valued | undefined, row: EventRow, fn: Effect) => ({
   ...registryPart(fn.values),
-  ...valuePart(nodeValues(a, row, fn) ?? {op: fn.values.op}),
+  ...valuePart(nodeValues(a, row, fn) ?? fn.values),
 });
+/** Whether a registered function holds numbers itself (runtime 1.1.0): its defaults for a sender whose action gives
+ *  none, such as a clip another mod's action plays. The editor keeps them as read; nodes set their own. */
+export const hasRegistryValues = (values: Record<string, string>) => Object.keys(valuePart(values)).length > 1;
 /** Sets (or, with no values, clears) one node's numbers for a registry function. */
 export function setNodeValues(
   w: Workspace,
@@ -1094,8 +1098,9 @@ export function registryXml(w: Workspace): Xml | undefined {
       node(
         'Event',
         {name: r.name},
-        // The numbers are the nodes' (<EventValues>, runtime 0.12.281).
-        r.functions.map(f => node('Do', doAttrs(registryPart(f.values))))
+        // The numbers are the nodes' (<EventValues>, runtime 0.12.281); numbers a registry function holds itself
+        // are its defaults (runtime 1.1.0) and are written back as read.
+        r.functions.map(f => node('Do', doAttrs({...registryPart(f.values), ...valuePart(f.values)})))
       )
     )
   );
@@ -1106,9 +1111,12 @@ export function readDo(n: Xml, timed: boolean): Record<string, string> {
   shapeXml(n, [...(timed ? timedKeys : eventDoAttrs), 'action']);
   const values = fromXmlOp(n.attrs);
   if (!values.op) throw Error(tr('Do.op: 필수 값'));
-  // A registered function's numbers are the nodes' (<EventValues>, runtime 0.12.281).
-  if (!timed && valueFields(values.op).some(k => values[k] !== undefined))
-    throw Error(tr('Do({op}): 수치는 이벤트를 보내는 HKX 노드의 <EventValues>에 씁니다.', {op: values.op}));
+  // A registered function's numbers are the nodes' (<EventValues>, runtime 0.12.281); any it holds itself are its
+  // defaults (runtime 1.1.0), checked as a node's are.
+  if (!timed && valueFields(values.op).some(k => values[k] !== undefined)) {
+    const wrong = valueErrors(valuePart(values));
+    if (wrong.length) throw Error(`Do(${values.op}): ${wrong[0]}`);
+  }
   if (values.form) values.form = values.form.replace(/^0x/i, '');
   const errors = functionErrors(values, timed);
   if (errors.length) throw Error(`Do(${values.op}): ${errors[0]}`);
