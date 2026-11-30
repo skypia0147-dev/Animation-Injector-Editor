@@ -4,7 +4,7 @@ import {ladderSets, setLabel, type Locomotion} from '../locomotion.ts';
 const effectTitle = (e: {id: string; values: Record<string, string>}) =>
   functionSummary(e.values) + (e.values.at !== undefined ? ' · ' + e.values.at + tr('초') : '');
 import {inputLabel, type Issue} from '../model.ts';
-import type {Workspace} from '../workspace.ts';
+import type {GraphVariable, Workspace} from '../workspace.ts';
 import {clipEffects} from '../clipEffects.ts';
 import {gamepadXml, gameControlLabel} from '../keys.ts';
 import {memo, useMemo, useRef, useState} from 'react';
@@ -297,6 +297,48 @@ const MarkerFolder = memo(function MarkerFolder({
   );
 });
 
+// The registered graph variables (<VariableRegistry>, runtime 1.1.0): each opens its row in the registry card's 변수
+// section; + adds one there (docs/mockup-registry-values ② A).
+const VariableFolder = memo(function VariableFolder({
+  variables,
+  q,
+  onOpenVariable,
+}: {
+  variables: GraphVariable[] | undefined;
+  q: string;
+  onOpenVariable: (name?: string) => void;
+}) {
+  useLanguage();
+  const match = matcher(q);
+  const list = variables ?? [];
+  return (
+    <TreeFolder
+      folderKey="variables"
+      label={tr('변수')}
+      count={list.length}
+      forceOpen={!!q}
+      onAdd={() => onOpenVariable()}
+      addLabel={tr('그래프 변수 추가')}
+    >
+      {list
+        .filter(v => match(v.name))
+        .map(v => (
+          <button
+            type="button"
+            key={v.name}
+            className="tree-entry"
+            onClick={() => onOpenVariable(v.name)}
+            title={v.name}
+          >
+            <Icon name="event" size={14} />
+            <span>{v.name}</span>
+            <small>{v.type}</small>
+          </button>
+        ))}
+    </TreeFolder>
+  );
+});
+
 // The locomotion ladders (locomotion.ts): one entry per set; + makes the card (empty) and shows it. `separate`: the
 // project has actions or registered events, which the locomotion file cannot hold, so + starts a new project for it.
 const LocomotionFolder = memo(function LocomotionFolder({
@@ -395,6 +437,7 @@ function MyProjectPanel({
   onOpenParameters,
   onOpenProject,
   onOpenMarker,
+  onOpenVariable,
   onOpenLocomotion,
   onOpenEffect,
   onOpenGraph,
@@ -414,6 +457,7 @@ function MyProjectPanel({
   onOpenParameters: (id?: string) => void;
   onOpenProject: () => void;
   onOpenMarker: (name?: string) => void;
+  onOpenVariable: (name?: string) => void;
   onOpenLocomotion: (set?: string) => void;
   onOpenEffect: (action: string, effect: string) => void;
   onOpenGraph: (action: string) => void;
@@ -565,6 +609,7 @@ function MyProjectPanel({
             selected={selection === 'markers' ? selectedResource : ''}
             onOpenMarker={onOpenMarker}
           />
+          <VariableFolder variables={w.variables} q={q} onOpenVariable={onOpenVariable} />
           <LocomotionFolder
             locomotion={w.locomotion}
             separate={!w.locomotion && !!(w.actions.length || w.eventRegistry?.length)}

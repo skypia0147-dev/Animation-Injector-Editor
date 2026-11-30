@@ -12,7 +12,7 @@ import {graphId} from './state.ts';
 import {projectGraph, graphPosition, deleteGraphNode, mutateGraph, moveNodes} from './projection.ts';
 import type {GraphNode, GraphEdge} from './projection.ts';
 import {rows, remove, add} from '../timeline/model.ts';
-import {timingLabel, mark} from '../model.ts';
+import {timingLabel, newLinkWindow} from '../model.ts';
 import {animId} from './blends.ts';
 import {addAction, uid, type Link} from '../workspace.ts';
 import {tr} from '../i18n/korean.ts';
@@ -292,7 +292,7 @@ export function flatGraph(w: Workspace) {
   add({
     id: REGISTRY_NODE,
     kind: 'eventRegistry',
-    title: tr('이벤트 등록'),
+    title: tr('이벤트·변수 등록'),
     summary: '',
     scope: root,
     original: REGISTRY_NODE,
@@ -607,9 +607,7 @@ export function addTransition(
     input: '',
     event: '',
     window: mode === 'input',
-    open: mark(0.3),
-    close: mark(1.5),
-    buffered: true,
+    ...newLinkWindow(),
     position: position ?? {x: a.position.x + 420, y: a.position.y + 90},
   };
   let next = {...w, links: [...w.links, l]};

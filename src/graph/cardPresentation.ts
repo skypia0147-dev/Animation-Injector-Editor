@@ -116,7 +116,7 @@ function qteFace(w: Workspace, n: FlatNode): QteFace | undefined {
 export function presentCard(w: Workspace, n: FlatNode): CardPresentation {
   const a = w.actions.find(a => a.uid === n.action),
     s = a?.config.steps.find(s => s.id === n.step);
-  if (n.kind === 'eventRegistry') return {title: tr('이벤트 등록 · 전역'), icon: 'event', rows: []};
+  if (n.kind === 'eventRegistry') return {title: tr('이벤트·변수 등록 · 전역'), icon: 'event', rows: []};
   if (n.kind === 'locomotion') return {title: tr('이동 · 전역'), icon: 'ladder', rows: []};
   // A start or a transition is a key's or an event's by its mode (its title names what starts it).
   const start = n.kind === 'startCard' ? w.starts.find(s => 'startCard:' + s.uid === n.id) : undefined,

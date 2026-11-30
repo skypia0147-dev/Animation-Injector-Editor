@@ -17,6 +17,7 @@ import {KeyField} from '../ui/details/KeyField.tsx';
 import {EventPicker} from '../ui/details/EventPicker.tsx';
 import {NumberInput} from '../ui/details/NumberInput.tsx';
 import {WindowFields} from '../ui/details/ClipWindowFields.tsx';
+import {useEventChoices} from './MomentFields.tsx';
 import {markerNames} from '../ui/details/markerCatalog.ts';
 import {sharesSourceWindow} from './playback.ts';
 import {eventListError, uniqueEvents} from '../runtimeExtensions.ts';
@@ -514,7 +515,7 @@ export function useTransitionSettings(w: Workspace, id: string, edit: Edit): Set
             </DetailRow>
           )}
           {!shared && l.window && (
-            <WindowFields
+            <SourceWindowFields
               w={w}
               action={from}
               value={{open: l.open, close: l.close, buffered: l.buffered}}
@@ -557,4 +558,10 @@ export function useTransitionSettings(w: Workspace, id: string, edit: Edit): Set
       ),
     },
   ];
+}
+
+/** A transition's window: its events are the project's and the ones the source action's HKX sends. */
+function SourceWindowFields(props: Parameters<typeof WindowFields>[0]) {
+  const events = useEventChoices(props.w, props.action, props.events ?? []);
+  return <WindowFields {...props} events={events} />;
 }

@@ -4,7 +4,7 @@ import {mkdirSync, writeFileSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
 import {compileWorkspace, validateWorkspace} from '../src/workspace.ts';
 import {importWorkspaceXml} from '../src/importXml.ts';
-import {hasRegistryValues, runValues} from '../src/eventRegistry.ts';
+import {defaultFields, hasRegistryValues, runValues, withRegistryValues} from '../src/eventRegistry.ts';
 import {checker, needsChecker} from './local.mjs';
 
 // Runtime 1.1.0: a registered function may hold numbers itself, as its defaults for a sender whose action gives
@@ -55,4 +55,55 @@ test('a registered number out of range is refused on reading', () => {
     () => importWorkspaceXml(XML.replace('strength="1"', 'strength="3"'), 'Kyoshin.xml'),
     /strike|타격|0~1|strength|세기/
   );
+});
+
+// The registry card's 기본 수치 (docs/mockup-registry-values ①): on holds numbers (the first at its default when it
+// had none), off takes them all away; no duration is ever a default (the runtime refuses one there).
+test("기본 수치 turns a registered function's own numbers on and off", needsChecker, () => {
+  const w = importWorkspaceXml(XML, 'Kyoshin.xml');
+  const kaze = w.eventRegistry[0].functions[0].values;
+  assert.ok(!defaultFields('strike').includes('duration'));
+  assert.ok(defaultFields('strike').includes('radius'));
+  const off = withRegistryValues(kaze, false);
+  assert.equal(hasRegistryValues(off), false);
+  assert.equal(off.pick, 'area');
+  assert.equal(off.radius, undefined);
+  assert.equal(withRegistryValues(kaze, true), kaze, 'numbers it has stay');
+  const on = withRegistryValues(off, true);
+  assert.ok(hasRegistryValues(on));
+  assert.equal(on.delay, '0');
+  assert.equal(on.duration, undefined);
+  // A function without numbers has no 기본 수치 at all.
+  assert.deepEqual(defaultFields('hide'), ['delay']);
+  assert.deepEqual(defaultFields('gripHold'), []);
+  // Written and loaded: the registry's delay="0" alone makes the runtime run the defaults.
+  const next = structuredClone(w);
+  next.eventRegistry[0].functions[0].values = on;
+  next.eventRegistry[1].functions[0].values = withRegistryValues(next.eventRegistry[1].functions[0].values, false);
+  const xml = compileWorkspace(next);
+  assert.match(
+    xml,
+    /<Do op="strike" pick="area" block="ignore" reaction="stagger" delay="0"\s*\/>|<Do op="strike"[^>]*delay="0"/
+  );
+  assert.match(xml, /<Do op="cost" measure="percent"\s*\/>/);
+  assert.ok(hasRegistryValues(importWorkspaceXml(xml, 'Kyoshin.xml').eventRegistry[0].functions[0].values));
+  writeFileSync('tests/generated/registry-values/Defaults.xml', xml);
+  assert.match(execFileSync(checker, ['tests/generated/registry-values/Defaults.xml'], {encoding: 'utf8'}), /Valid/);
+});
+
+// 11-30: delay="0" marks a registered function's numbers as on when all of them are defaults; beside another number it
+// says nothing more and is not written.
+test('a registered delay="0" is left out when another number is written', () => {
+  const xml = `<?xml version="1.0" encoding="utf-8"?>
+<AnimationSet version="6" id="Kyoshin">
+  <EventRegistry>
+    <Event name="Kyoshin_Kaze">
+      <Do op="strike" pick="area" block="ignore" reaction="stagger" radius="800" ratio="5" delay="0"/>
+    </Event>
+  </EventRegistry>
+</AnimationSet>
+`;
+  const out = compileWorkspace(importWorkspaceXml(xml, 'Kyoshin.xml'));
+  assert.match(out, /<Do op="strike"[^>]*radius="800"/);
+  assert.doesNotMatch(out, /delay=/);
 });

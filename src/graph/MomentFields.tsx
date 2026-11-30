@@ -121,7 +121,18 @@ export function useClipBar(w: Workspace, action: Action | undefined): {length: n
   return {length, ticks};
 }
 const noEventsText = () => tr('이 HKX가 보내는 이벤트가 없습니다(HKX 원본을 연결하면 보입니다).');
-function useSentEvents(w: Workspace, action: Action) {
+/** The events a timing can name: the project's (`names`, registered or used) and the ones the action's HKX sends
+ *  (11-30: an end at Precision's recoilStop needed the event registered by hand first). */
+export function useEventChoices(w: Workspace, action: Action | undefined, names: string[]): string[] {
+  const annotations = useClipAnnotations(w).get(clipKey(action ? actionClip(w, action) : ''));
+  const key = names.join('\u0000');
+  return useMemo(
+    () => [...new Set([...names, ...sentEvents(annotations, !!action?.pair).map(e => e.name)])].sort(),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [key, annotations, action?.pair]
+  );
+}
+export function useSentEvents(w: Workspace, action: Action) {
   const annotations = useClipAnnotations(w).get(clipKey(actionClip(w, action)));
   return useMemo(() => sentEvents(annotations, !!action.pair), [annotations, action.pair]);
 }

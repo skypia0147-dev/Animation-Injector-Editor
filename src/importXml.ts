@@ -5,7 +5,7 @@ import {pairedRigs} from './pairedRigs.ts';
 import {XML_FORMAT_VERSION} from './xmlFormat.ts';
 import {selfDirections} from './graph/conditions.ts';
 import {valuesError} from './graph/multiValue.ts';
-import {createProject, fullBodyGraph, mark} from './model.ts';
+import {createProject, fullBodyGraph, mark, newLinkWindow} from './model.ts';
 import type {Mark, Input} from './model.ts';
 import {gamepadFromXml, gameControlFromXml, type GameControl} from './keys.ts';
 import {
@@ -676,9 +676,7 @@ export function importWorkspaceXml(text: string): Workspace {
         input: n.attrs['data-input'] ?? '',
         event: get(n, 'event'),
         window: hasWindow(n),
-        open: mark(0.3),
-        close: mark(1.5),
-        buffered: true,
+        ...newLinkWindow(),
         position: {x: 0, y: 0},
       };
       if (n.attrs.blend !== undefined) l.blend = num(n, 'blend', 0);

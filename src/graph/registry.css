@@ -172,6 +172,14 @@
   flex: 1 1 0;
   min-width: 0;
 }
+/* 기본 수치 (docs/mockup-registry-values ①): the HKX card's number fields as they are there. A choice keeps its own
+   width, so the number after it stays on its line (filling the row as the registry's own choices do pushed it under). */
+.registry-defaults .moment-seg {
+  width: auto;
+}
+.shell .p3-node .registry-defaults .moment-seg > button {
+  flex: none;
+}
 /* One function off its event: × (the event itself goes by its row's trash). */
 .shell .p3-node .checklist-body .registry-del {
   width: 22px;

@@ -2,6 +2,7 @@ import {backendText, invoke, isTauri, runtimeText} from './backend.ts';
 import type {PackageRequest, PackageReport, RuntimeVerdict} from './package';
 import {t} from './i18n/index.ts';
 import {tr} from './i18n/korean.ts';
+import {forgetAnnotations} from './graph/annotations.ts';
 
 export async function resolveSearchRoots(paths: string[]): Promise<{roots: string[]; rejected: string[]}> {
   if (!isTauri()) throw new Error(t('export.desktop'));
@@ -54,7 +55,9 @@ export async function checkRuntimeXml(xml: string): Promise<RuntimeVerdict> {
 
 export async function pickHkx(): Promise<{path: string; clip: string} | null> {
   if (!isTauri()) throw new Error(t('drop.hkxNeedsDesktop'));
-  return invoke('pick_hkx');
+  const picked = await invoke<{path: string; clip: string} | null>('pick_hkx');
+  if (picked) forgetAnnotations([picked.path]);
+  return picked;
 }
 /** A sound file (.wav·.xwm) below a folder named sound: its local path and its path under Data. */
 export async function pickSound(): Promise<{path: string; file: string} | null> {
@@ -70,6 +73,7 @@ export async function modSounds(root: string): Promise<{sounds: {path: string; f
 /** Dropped HKX paths → relative clip paths. Entries with a non-empty `error` were not registered. */
 export async function resolveHkx(paths: string[]): Promise<ResolvedHkx[]> {
   if (!isTauri()) throw new Error(t('drop.hkxNeedsDesktop'));
+  forgetAnnotations(paths);
   return (await invoke<ResolvedHkx[]>('resolve_hkx', {paths})).map(r => ({...r, error: backendText(r.error)}));
 }
 /** Whether each path is a file now (a remembered source whose mod folder was renamed is not). */

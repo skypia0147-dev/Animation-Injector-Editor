@@ -667,8 +667,25 @@ export const runValues = (a: Valued | undefined, row: EventRow, fn: Effect) => (
   ...valuePart(nodeValues(a, row, fn) ?? fn.values),
 });
 /** Whether a registered function holds numbers itself (runtime 1.1.0): its defaults for a sender whose action gives
- *  none, such as a clip another mod's action plays. The editor keeps them as read; nodes set their own. */
+ *  none, such as a clip another mod's action plays. Set in the registry card (기본 수치); nodes set their own. */
 export const hasRegistryValues = (values: Record<string, string>) => Object.keys(valuePart(values)).length > 1;
+/** The numbers a registered function may hold as its defaults: a node's, but a duration (the runtime refuses one in
+ *  the registry outside a window's span, which is the registry's own setting). */
+export const defaultFields = (op: string) => valueFields(op).filter(k => k !== 'duration');
+/** A registered function with (on) or without its default numbers (docs/mockup-registry-values ①). On keeps the
+ *  numbers it has, else writes the first at its default so the registry holds numbers (the others read as their
+ *  defaults); off takes them all away and the senders' numbers alone count. */
+export function withRegistryValues(values: Record<string, string>, on: boolean): Record<string, string> {
+  if (on) {
+    if (hasRegistryValues(values)) return values;
+    const fields = defaultFields(values.op);
+    const first = fields.includes('delay') ? 'delay' : fields[0];
+    return first ? {...values, [first]: settingDefault[first] ?? '0'} : values;
+  }
+  const out = {...values};
+  for (const k of valueFields(values.op)) delete out[k];
+  return out;
+}
 /** Sets (or, with no values, clears) one node's numbers for a registry function. */
 export function setNodeValues(
   w: Workspace,
@@ -786,6 +803,15 @@ export function doAttrs(values: Record<string, string>, timed = false): Record<s
   for (const k of settingKeys) if (used.has(k) && values[k] !== undefined && values[k] !== '') out[k] = values[k];
   // A shot's 100% is the runtime's default.
   if (out.damage === '100') delete out.damage;
+  // No delay is the runtime's default. A registered function's delay="0" says its numbers are on (the runtime runs
+  // the defaults); with another number written it says nothing more (11-30: Kyoshin_Kaze's strike wrote delay="0"
+  // beside its radius).
+  if (
+    out.delay !== undefined &&
+    Number(out.delay) === 0 &&
+    (timed || Object.keys(valuePart(values)).some(k => k !== 'op' && k !== 'delay' && out[k] !== undefined))
+  )
+    delete out.delay;
   // A sound plays at the spine at full volume unless told; a file replaces a registered sound (runtime 0.12.296).
   if (values.op === 'sound') {
     if (out.bone === 'spine') delete out.bone;

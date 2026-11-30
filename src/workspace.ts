@@ -17,7 +17,17 @@ import {cameraReset} from './sharedSettings.ts';
 import type {SharedSettings} from './sharedSettings.ts';
 import {defaultPackaging, authoringShape, validateParameters} from './authoring.ts';
 import type {Packaging, Parameter} from './authoring.ts';
-import {clone, createProject, draftSource, keyCode, mark, parseProject, validate, windowMarksOk} from './model.ts';
+import {
+  clone,
+  createProject,
+  draftSource,
+  keyCode,
+  mark,
+  newLinkWindow,
+  parseProject,
+  validate,
+  windowMarksOk,
+} from './model.ts';
 import type {Project, Mark, Position, Issue, Input} from './model.ts';
 import {actionXml, keyAttrs, omitDefaults, windowAttrs} from './compiler.ts';
 import {node, documentXml, type Xml} from './xml.ts';
@@ -311,7 +321,10 @@ const fileName = (clip: string) => (clip.split(/[\\/]/).at(-1) || '').replace(/\
 /** The Action ID an HKX file gives: its name, `_2`, `_3`… when another action has it (compared as the runtime does,
  *  ignoring case); '' when the name has no letter an id can use. */
 export function fileActionId(actions: Action[], self: string, clip: string): string {
-  const base = setIdFromName(fileName(clip));
+  // An id starts with a letter: a name that starts with a digit keeps it behind Clip_ (11-30: Precision's
+  // 1hmsrecoil.hkx gave hmsrecoil, its 1 dropped).
+  const name = fileName(clip);
+  const base = setIdFromName(/^[0-9]/.test(name) ? 'Clip_' + name : name);
   if (!base) return '';
   const taken = new Set(actions.filter(x => x.uid !== self).map(x => x.config.actionId.toLowerCase()));
   let id = base;
@@ -420,9 +433,7 @@ export function addLink(w: Workspace, from: string, to: string): Link {
     input: '',
     event: '',
     window: false,
-    open: mark(0.3),
-    close: mark(1.5),
-    buffered: true,
+    ...newLinkWindow(),
     position: {x: (a.position.x + b.position.x) / 2 + 220, y: (a.position.y + b.position.y) / 2 + 90},
   };
 }
@@ -602,7 +613,8 @@ function checkShell(w: any) {
   const {qtes, eventRegistry, sharedRules, view, locomotion, variables, ...baseWorkspace} = w;
   exact(baseWorkspace, emptyWorkspace(), tr('프로젝트'));
   checkLocomotionShape(locomotion);
-  if (!Array.isArray(w.assets) || w.assets.length > 500) throw new Error(tr('에셋 개수 제한'));
+  // Every clip of the largest project (1024 actions, each with a first-person copy) can be an asset.
+  if (!Array.isArray(w.assets) || w.assets.length > 2048) throw new Error(tr('에셋 개수 제한'));
   for (const a of w.assets) {
     exact(a, {clip: '', localPath: '', preview: {skeletons: [], skins: []}}, tr('에셋'));
     exact(a.preview, {skeletons: [], skins: []}, tr('프리뷰 에셋'));
@@ -617,7 +629,9 @@ function checkShell(w: any) {
   }
   if (!w.layout || typeof w.layout !== 'object' || Array.isArray(w.layout)) throw new Error(tr('레이아웃 형식 오류'));
   for (const [graph, nodes] of Object.entries(w.layout) as [string, any][]) {
-    if (!idOk(graph) || !nodes || typeof nodes !== 'object' || Array.isArray(nodes) || Object.keys(nodes).length > 500)
+    // A graph's cards: up to 1024 actions and 4096 links, with their starts, condition cards and comments (11-30: the
+    // MCO add-on's 268 actions passed 500 once its graph was laid out, and the project could no longer be saved).
+    if (!idOk(graph) || !nodes || typeof nodes !== 'object' || Array.isArray(nodes) || Object.keys(nodes).length > 8192)
       throw new Error(tr('레이아웃 형식 오류'));
     for (const [node, p] of Object.entries(nodes) as [string, any][]) {
       if (!idOk(node)) throw new Error(tr('레이아웃 형식 오류'));

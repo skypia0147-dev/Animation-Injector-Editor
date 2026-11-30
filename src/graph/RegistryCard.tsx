@@ -1,5 +1,6 @@
 import {useContext, useEffect, useMemo, useRef, useState} from 'react';
-import type {Effect, Workspace} from '../workspace.ts';
+import type {Effect, GraphVariable, Workspace} from '../workspace.ts';
+import {addVariable, newVariableName, removeVariable, setVariable, variableUses} from '../variables.ts';
 import {
   addEventRow,
   addFunction,
@@ -38,6 +39,9 @@ import {
   type EventOp,
   type RegistryEntry,
   playerOnlyHint,
+  defaultFields,
+  hasRegistryValues,
+  withRegistryValues,
 } from '../eventRegistry.ts';
 import {ChecklistContext} from './ChecklistCard.tsx';
 import {NumberInput} from '../ui/details/NumberInput.tsx';
@@ -50,6 +54,7 @@ import {SoundSourceFields} from '../ui/details/SoundFile.tsx';
 import {GripField} from '../ui/details/GripFields.tsx';
 import {errorText} from '../errorText.ts';
 import {Unchosen} from '../ui/details/Unchosen.tsx';
+import {EffectDetails} from '../ui/details/EffectDetails.tsx';
 
 // The graph renders only on-screen nodes: a registry node brought into view mounts after the request
 // (and may mount twice while the view moves), so a request stays for two seconds.
@@ -60,6 +65,12 @@ export const showRegistry = (name = '') => {
   pendingRow = {key: name && eventKey(name), time: Date.now()};
   window.dispatchEvent(new CustomEvent('ai-registry-flash', {detail: pendingRow.key}));
 };
+/** The same for a registered graph variable's row (its key is 'var:' and the name, as written). */
+export const showVariable = (name: string) => {
+  pendingRow = {key: varKey(name), time: Date.now()};
+  window.dispatchEvent(new CustomEvent('ai-registry-flash', {detail: pendingRow.key}));
+};
+const varKey = (name: string) => 'var:' + name;
 
 type Filter = 'all' | 'fn' | 'use' | 'none';
 type Sender = {label: string; time: number; uid: string};
@@ -128,6 +139,23 @@ export function RegistryBody() {
     return text.toLowerCase().includes(query.toLowerCase());
   };
   const shown = entries.filter(matches);
+  const variables = (w.variables ?? []).map((v, index) => ({v, index}));
+  const shownVariables =
+    filter === 'all'
+      ? variables.filter(
+          ({v}) => !query || (v.name + ' ' + variableSummary(v)).toLowerCase().includes(query.toLowerCase())
+        )
+      : [];
+  // A renamed row stays open (and lit) under its new name: the rows are keyed by name (11-28, rebuilding the
+  // registry by hand: a rename closed the row being edited).
+  const rekey = (from: string, to: string) => {
+    setOpen(s => {
+      const next = new Set(s);
+      if (next.delete(from)) next.add(to);
+      return next;
+    });
+    setFlash(f => (f === from ? to : f));
+  };
   const toggle = (key: string) =>
     setOpen(s => {
       const next = new Set(s);
@@ -142,6 +170,12 @@ export function RegistryBody() {
         <span>
           {tr('전역')} · {tr('연결 없음')} · {tr('기능')} <b className="fn">{withFunctions}</b> · {tr('시점')}{' '}
           <b>{usesOnly}</b>
+          {!!variables.length && (
+            <>
+              {' '}
+              · {tr('변수')} <b>{variables.length}</b>
+            </>
+          )}
         </span>
       </div>
       <div
@@ -156,7 +190,7 @@ export function RegistryBody() {
         <div className="registry-tools">
           <input
             aria-label={tr('이벤트 검색')}
-            placeholder={tr('이벤트·기능·용도 검색')}
+            placeholder={tr('이벤트·기능·용도·변수 검색')}
             value={query}
             onChange={e => setQuery(e.target.value)}
           />
@@ -201,6 +235,7 @@ export function RegistryBody() {
                   toggle={() => toggle(eventKey(e.name))}
                   senders={senders.get(eventKey(e.name)) ?? []}
                   attempt={attempt}
+                  rekey={rekey}
                 />
               ))
             ) : (
@@ -234,6 +269,20 @@ export function RegistryBody() {
             </div>
           </div>
         </section>
+        <VariableSection
+          rows={shownVariables}
+          total={variables.length}
+          hidden={filter !== 'all'}
+          open={open}
+          flash={flash}
+          toggle={toggle}
+          attempt={attempt}
+          rekey={rekey}
+          added={name => {
+            setOpen(new Set([varKey(name)]));
+            setFlash(varKey(name));
+          }}
+        />
         {error && (
           <p role="alert" className="checklist-error">
             {error}
@@ -279,6 +328,7 @@ function RegistryRow({
   toggle,
   senders,
   attempt,
+  rekey,
 }: {
   entry: RegistryEntry;
   open: boolean;
@@ -286,6 +336,7 @@ function RegistryRow({
   toggle: () => void;
   senders: Sender[];
   attempt: (fn: () => void) => void;
+  rekey: (from: string, to: string) => void;
 }) {
   const {w, edit, show} = useContext(ChecklistContext)!;
   const ref = useRef<HTMLDivElement>(null);
@@ -307,7 +358,14 @@ function RegistryRow({
   const unused = !fns.length && !entry.uses.length;
   const change = (next: Effect[]) => attempt(() => edit(w => setFunctions(w, entry.name, next)));
   const rename = () => {
-    if (name !== entry.name) attempt(() => edit(w => renameEvent(w, entry.name, name.trim())));
+    const to = name.trim();
+    if (to === entry.name) return;
+    attempt(() => {
+      // Tried on the document first: a name it refuses leaves the row as it is, with the reason.
+      renameEvent(w, entry.name, to);
+      edit(w => renameEvent(w, entry.name, to));
+      rekey(eventKey(entry.name), eventKey(to));
+    });
   };
   return (
     <div
@@ -703,6 +761,36 @@ export function FunctionEditor({fn, change, remove}: {fn: Effect; change: (fn: E
         </div>
       </DetailRow>
       {!!rows.length && <div className="registry-fn-sub">{rows}</div>}
+      {/* Its own numbers (runtime 1.1.0, docs/mockup-registry-values ①): the defaults for a sender that gives none,
+          such as a clip another mod's action plays. The same number fields as an HKX card's, without a duration. */}
+      {!!defaultFields(v.op).length && (
+        <>
+          <DetailRow
+            label={tr('기본 수치')}
+            hint={tr(
+              '수치를 주지 않는 HKX가 이 이벤트를 보내면 이 값으로 실행합니다(다른 모드의 동작이 재생하는 클립 등). HKX 카드에서 수치를 정하면 그 HKX는 이 값 대신 자기 값 전체를 씁니다. 끄면 등록에 수치를 쓰지 않습니다.'
+            )}
+          >
+            <input
+              type="checkbox"
+              aria-label={tr('기본 수치')}
+              checked={hasRegistryValues(v)}
+              onChange={e => change({...fn, values: withRegistryValues(v, e.target.checked)})}
+            />
+          </DetailRow>
+          {hasRegistryValues(v) && (
+            <div className="registry-fn-sub registry-defaults checklist-fields moment-fields">
+              <EffectDetails
+                effect={fn}
+                timeline
+                valuesOnly
+                noDuration
+                change={next => change({...fn, values: next.values})}
+              />
+            </div>
+          )}
+        </>
+      )}
     </>
   );
 }
@@ -751,5 +839,253 @@ function FunctionView({
         </div>
       ))}
     </>
+  );
+}
+
+// ── Graph variables (<VariableRegistry>, runtime 1.1.0, docs/mockup-registry-values ② A) ─────────────────────────
+const sourceShort = (s: GraphVariable['source']) =>
+  s === 'moveInput' ? tr('이동 입력') : s === 'strafeInput' ? tr('이동 입력(옆·뒤만)') : '';
+/** A variable's line: its type, and the input the runtime writes into it. */
+const variableSummary = (v: GraphVariable) => v.type + (v.source ? ' · ' + sourceShort(v.source) : '');
+
+function VariableSection({
+  rows,
+  total,
+  hidden,
+  open,
+  flash,
+  toggle,
+  attempt,
+  rekey,
+  added,
+}: {
+  rows: {v: GraphVariable; index: number}[];
+  total: number;
+  /** The event filter is on: it picks events, so the variables' rows step aside. */
+  hidden: boolean;
+  open: Set<string>;
+  flash: string;
+  toggle: (key: string) => void;
+  attempt: (fn: () => void) => void;
+  rekey: (from: string, to: string) => void;
+  added: (name: string) => void;
+}) {
+  const {w, edit} = useContext(ChecklistContext)!;
+  return (
+    <section className="checklist-section registry-variables">
+      <div className="checklist-section-title">
+        <span
+          className="help-tip-target"
+          title={tr(
+            '3인칭 캐릭터 그래프(플레이어·NPC)에 넣는 그래프 변수입니다. OAR 조건·HKX 주석·다른 플러그인이 이름으로 읽고 씁니다. 이름은 모든 모드가 함께 쓰므로 모드 이름을 앞에 붙이세요.'
+          )}
+        >
+          <span className="help-tip-label">{tr('변수')}</span>
+        </span>{' '}
+        <span className="section-count">{total}</span>
+      </div>
+      {!hidden && (
+        <>
+          <div className="registry-rows">
+            {rows.map(({v, index}) => (
+              <VariableRow
+                key={index}
+                v={v}
+                index={index}
+                open={open.has(varKey(v.name))}
+                flash={flash === varKey(v.name)}
+                toggle={() => toggle(varKey(v.name))}
+                attempt={attempt}
+                rekey={rekey}
+              />
+            ))}
+            {!!total && !rows.length && <p className="registry-empty">{tr('조건에 맞는 변수가 없습니다.')}</p>}
+          </div>
+          <div className="checklist-add-actions">
+            <div className="checklist-add-menu">
+              <button
+                onClick={() =>
+                  attempt(() => {
+                    const name = newVariableName(w);
+                    edit(w => addVariable(w, name));
+                    added(name);
+                  })
+                }
+              >
+                {tr('+ 변수')}
+              </button>
+            </div>
+          </div>
+        </>
+      )}
+    </section>
+  );
+}
+
+function VariableRow({
+  v,
+  index,
+  open,
+  flash,
+  toggle,
+  attempt,
+  rekey,
+}: {
+  v: GraphVariable;
+  index: number;
+  open: boolean;
+  flash: boolean;
+  toggle: () => void;
+  attempt: (fn: () => void) => void;
+  rekey: (from: string, to: string) => void;
+}) {
+  const {w, edit, show} = useContext(ChecklistContext)!;
+  const ref = useRef<HTMLDivElement>(null);
+  const [name, setName] = useState(v.name);
+  useEffect(() => setName(v.name), [v.name]);
+  // Only its list scrolls, as an event row's: scrollIntoView would scroll the graph's pane under the view.
+  useEffect(() => {
+    if (!flash) return;
+    requestAnimationFrame(() => {
+      const row = ref.current,
+        list = row?.closest('.registry-rows');
+      if (!row || !(list instanceof HTMLElement)) return;
+      const top = row.offsetTop - list.offsetTop;
+      if (top < list.scrollTop || top + row.offsetHeight > list.scrollTop + list.clientHeight)
+        list.scrollTop = Math.max(0, top - 8);
+    });
+  }, [flash]);
+  const commit = (next: GraphVariable) =>
+    attempt(() => {
+      // Tried on the document first: a change it refuses leaves the row as it is, with the reason.
+      setVariable(w, index, next);
+      edit(w => setVariable(w, index, next));
+      if (next.name.trim() !== v.name) rekey(varKey(v.name), varKey(next.name.trim()));
+    });
+  const rename = () => {
+    if (name.trim() !== v.name) commit({...v, name});
+  };
+  const uses = variableUses(w, v.name);
+  return (
+    <div
+      ref={ref}
+      className={'checklist-row registry-row variable-row' + (open ? ' open' : '') + (flash ? ' flash' : '')}
+      data-variable-row={v.name}
+    >
+      <div className="checklist-row-heading">
+        <button className="checklist-row-toggle" aria-expanded={open} onClick={toggle}>
+          <span>{v.name}</span>
+          <small className="time registry-what">
+            <span className="fn">{variableSummary(v)}</span>
+          </small>
+        </button>
+        {open && (
+          <span className="checklist-row-icons">
+            <button
+              type="button"
+              className="danger"
+              aria-label={tr('변수 삭제')}
+              title={tr('변수 삭제')}
+              onClick={() => attempt(() => edit(w => removeVariable(w, index)))}
+            >
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 16 16"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.4"
+                aria-hidden="true"
+              >
+                <path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.7 8.5h5.6l.7-8.5" />
+              </svg>
+            </button>
+          </span>
+        )}
+      </div>
+      {open && (
+        <div className="checklist-fields registry-fields">
+          <NestedDetailPanel.Provider value={true}>
+            <DetailPanel>
+              <DetailRow label={tr('이름')}>
+                <input
+                  aria-label={tr('변수 이름')}
+                  value={name}
+                  onChange={e => setName(e.target.value)}
+                  onBlur={rename}
+                  onKeyDown={e => {
+                    if (e.key === 'Enter') rename();
+                  }}
+                />
+              </DetailRow>
+              <DetailRow label={tr('종류')}>
+                <select
+                  aria-label={tr('변수 종류')}
+                  value={v.type}
+                  onChange={e => commit({...v, type: e.target.value as GraphVariable['type']})}
+                >
+                  <option value="bool">{tr('bool (참·거짓)')}</option>
+                  <option value="int">{tr('int (정수)')}</option>
+                  <option value="float">{tr('float (실수)')}</option>
+                </select>
+              </DetailRow>
+              <DetailRow label={tr('값')}>
+                <select
+                  aria-label={tr('변수 값')}
+                  value={v.source ?? ''}
+                  onChange={e =>
+                    commit({
+                      name: v.name,
+                      type: v.type,
+                      ...(e.target.value ? {source: e.target.value as NonNullable<GraphVariable['source']>} : {}),
+                    })
+                  }
+                >
+                  <option value="">{tr('다른 곳이 씀')}</option>
+                  <option value="moveInput">{tr('이동 입력 방향')}</option>
+                  <option value="strafeInput">{tr('이동 입력 방향(옆·뒤로 움직일 때만)')}</option>
+                </select>
+              </DetailRow>
+            </DetailPanel>
+          </NestedDetailPanel.Provider>
+          <div className="registry-empty-line">
+            {v.source === 'moveInput'
+              ? tr('런타임이 플레이어의 이동 키 방향을 씁니다: 0 없음, 1 앞, 2 오른쪽, 3 뒤, 4 왼쪽. NPC는 늘 0입니다.')
+              : v.source === 'strafeInput'
+                ? tr(
+                    '런타임이 플레이어의 이동 키 방향을 씁니다: 0 없음, 1 앞, 2 오른쪽, 3 뒤, 4 왼쪽. True Directional Movement가 캐릭터를 돌리는 동안은 0, NPC는 늘 0입니다.'
+                  )
+                : tr('이름만 그래프에 넣습니다. 값은 다른 곳(SKSE 플러그인·PIE 주석 등)이 쓰고, 처음 값은 0입니다.')}
+          </div>
+          <div className="detail-row registry-list-row">
+            <div className="detail-label-help">
+              <span
+                className="detail-name"
+                title={tr('조건 카드의 그래프 변수 검사입니다. OAR 조건·HKX 주석이 읽는 것은 에디터가 알 수 없습니다.')}
+              >
+                {tr('이 프로젝트에서 읽는 곳')}
+              </span>
+            </div>
+            <ul className="detail-value registry-uses copyable nodrag nopan">
+              {uses.map(u => (
+                <li key={u.card}>
+                  {u.label}
+                  <button
+                    className="registry-link"
+                    onClick={e => {
+                      e.stopPropagation();
+                      show('conditionCard:' + u.card);
+                    }}
+                  >
+                    {tr('보기')}
+                  </button>
+                </li>
+              ))}
+              {!uses.length && <li className="dim">{tr('없음')}</li>}
+            </ul>
+          </div>
+        </div>
+      )}
+    </div>
   );
 }

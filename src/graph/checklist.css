@@ -62,6 +62,10 @@
 .checklist-file > .asset-field > small {
   display: none;
 }
+/* 「경로 직접 입력…」: the path takes the select's place, its note under it (docs/mockup-hkx-path A). */
+.checklist-file > .asset-field > small.asset-typed-note {
+  display: block;
+}
 .checklist-section {
   margin-top: 10px;
   border-top: 1px solid #4a4a4a;

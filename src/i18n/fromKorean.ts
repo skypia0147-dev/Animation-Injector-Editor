@@ -70,6 +70,7 @@ export const fromKorean: Record<string, readonly [string, string, string]> = {
     ' Form のローカル 16 進数 ID です。ロードオーダーの接頭辞は除外してください。',
     ' 表单的本地十六进制 ID。请排除加载顺序前缀。',
   ],
+  '" 에는 type="int"가 필요합니다': ['" needs type="int"', '" には type="int" が必要です', '" 需要 type="int"'],
   '"는 사람(character) 동작에만 씁니다': [
     '" is only for human (character) actions',
     '" は人間(character)の動作にのみ使います',
@@ -105,6 +106,7 @@ export const fromKorean: Record<string, readonly [string, string, string]> = {
     '+ 添加规则 (相同设置下不同的时机·结果)',
   ],
   '+ 기능': ['+ Feature', '+ 機能', '+ 功能'],
+  '+ 변수': ['+ Variable', '+ 変数', '+ 变量'],
   '+ 이벤트': ['+ Event', '+ イベント', '+ 事件'],
   '+ 입력 추가': ['+ Add input', '+ 入力を追加', '+ 添加输入'],
   '+ 파일 고르기': ['+ Choose a file', '+ ファイルを選ぶ', '+ 选择文件'],
@@ -155,37 +157,6 @@ export const fromKorean: Record<string, readonly [string, string, string]> = {
       '1~1024 個のアクション、イベント登録、変数登録、または移動ラダー(Locomotion)が必要です(条件で選ぶ開始・遷移も1つずつ数えます)',
       '需要 1~1024 个动作、事件注册、变量注册或移动梯级(Locomotion)(按条件选择的开始·转换也各算一个)',
     ],
-  '변수 이름은 영문·숫자·밑줄 1~64자입니다: ': [
-    'A variable name uses 1–64 letters, digits or underscores: ',
-    '変数名は英数字とアンダースコア 1～64 文字です: ',
-    '变量名称为 1～64 个字母、数字或下划线：',
-  ],
-  '같은 변수를 두 번 등록했습니다: ': [
-    'Registered the same variable twice: ',
-    '同じ変数を 2 回登録しています: ',
-    '同一变量注册了两次：',
-  ],
-  'type은 bool, int, float 중 하나입니다: ': [
-    'type is bool, int or float: ',
-    'type は bool、int、float のいずれかです: ',
-    'type 为 bool、int 或 float：',
-  ],
-  '지원하지 않는 source 값입니다: ': [
-    'source value is not supported: ',
-    'サポートされていない source の値です: ',
-    '不支持的 source 值：',
-  ],
-  '" 에는 type="int"가 필요합니다': ['" needs type="int"', '" には type="int" が必要です', '" 需要 type="int"'],
-  '변수 등록이 비어 있습니다. <Variable name="…" type="…"/>를 쓰세요': [
-    'The variable registry is empty: write <Variable name="…" type="…"/>',
-    '変数登録が空です。<Variable name="…" type="…"/> を書いてください',
-    '变量注册为空：请写入 <Variable name="…" type="…"/>',
-  ],
-  '변수 등록은 파일당 256개까지입니다': [
-    'Up to 256 variable registrations per file',
-    '変数登録は 1 ファイルにつき 256 個までです',
-    '每个文件最多注册 256 个变量',
-  ],
   '1·3인칭': ['First·third person', '一人称·三人称', '第一·第三人称'],
   '1인칭': ['First person', '一人称', '第一人称'],
   '1인칭 HKX는 meshes\\actors\\character\\{FIRST_PERSON_FOLDER} 아래의 파일을 고르세요.': [
@@ -209,11 +180,11 @@ export const fromKorean: Record<string, readonly [string, string, string]> = {
   ],
   '3D 뷰어 준비 중…': ['Preparing 3D viewer…', '3D ビューア準備中…', '正在准备 3D 查看器…'],
   '3인칭': ['Third person', '三人称', '第三人称'],
-  ': 0.12.281부터 수치는 이 이벤트를 보내는 동작(또는 페어)의 <EventValues>에 씁니다. 등록에는 op와 대상(spell의 plugin·form, ragdoll의 direction)만 씁니다':
+  '3인칭 캐릭터 그래프(플레이어·NPC)에 넣는 그래프 변수입니다. OAR 조건·HKX 주석·다른 플러그인이 이름으로 읽고 씁니다. 이름은 모든 모드가 함께 쓰므로 모드 이름을 앞에 붙이세요.':
     [
-      ": from 0.12.281, values go in <EventValues> of the action (or pair) that sends this event. The registration holds only op and its target (a spell's plugin and form, a ragdoll's direction)",
-      ': 0.12.281 から数値はこのイベントを送るアクション（またはペア）の <EventValues> に書きます。登録には op と対象（spell の plugin・form、ragdoll の direction）だけを書きます',
-      '：自 0.12.281 起，数值写在发送此事件的动作（或配对）的 <EventValues> 中。注册中只写 op 和目标（spell 的 plugin·form、ragdoll 的 direction）',
+      "Graph variables put into the third-person character graphs (player and NPCs). OAR conditions, HKX annotations and other plugins read and write them by name. Every mod shares the names, so start each with your mod's name.",
+      '三人称キャラクターグラフ(プレイヤー·NPC)に入れるグラフ変数です。OAR 条件·HKX 注釈·他のプラグインが名前で読み書きします。名前はすべての MOD で共有されるため、MOD 名を先頭に付けてください。',
+      '放入第三人称角色图（玩家·NPC）的图变量。OAR 条件·HKX 注释·其他插件按名称读写。所有 MOD 共用这些名称，请在名称前加上 MOD 名。',
     ],
   ': <EventValues>에는 수치만 씁니다(0.12.281). 마법·래그돌 방향은 이벤트 등록에서 정합니다': [
     ': <EventValues> holds values only (0.12.281). The spell and the ragdoll direction are set in the event registration',
@@ -382,11 +353,6 @@ export const fromKorean: Record<string, readonly [string, string, string]> = {
     'Do({op}): action is for the magic effect only.',
     'Do({op}): action は魔法効果でのみ使います。',
     'Do({op}): action 仅用于魔法效果。',
-  ],
-  'Do({op}): 수치는 이벤트를 보내는 HKX 노드의 <EventValues>에 씁니다.': [
-    'Do({op}): numbers go in <EventValues> of the HKX nodes that send the event.',
-    'Do({op}): 数値はイベントを送るHKXノードの<EventValues>に書きます。',
-    'Do({op}): 数值写在发送该事件的HKX节点的<EventValues>中。',
   ],
   'Do.op: 필수 값': ['Do.op: Required value', 'Do.op: 必須値です', 'Do.op：必填值'],
   'E · 연타': ['E · Rapid Press', 'E · 連打', 'E · 连打'],
@@ -1259,6 +1225,12 @@ export const fromKorean: Record<string, readonly [string, string, string]> = {
   ],
   'XML 폴더가 없습니다.': ['The XML has no folder.', 'XML のフォルダーがありません。', 'XML 没有所在文件夹。'],
   'XML을 복사했습니다.': ['Copied XML.', 'XML をコピーしました。', '已复制 XML。'],
+  'XML의 <Condition id>입니다. 여러 곳에서 이 카드로 가면 이 이름으로 공유되고, 도착 목록에도 이 이름으로 나옵니다. 영문으로 시작하는 영문·숫자·_만 됩니다. 비우면 Choice1처럼 자동으로 붙습니다.':
+    [
+      "The XML's <Condition id>. A card several places go to is shared under this name, and the destination lists show it. Letters, digits and _ only, starting with a letter. Left empty, it is named like Choice1.",
+      'XMLの<Condition id>です。複数の場所からこのカードへ行くとこの名前で共有され、到着先の一覧にもこの名前で表示されます。英字で始まる英数字と_のみ使えます。空にするとChoice1のように自動で付きます。',
+      'XML 的 <Condition id>。多处前往此卡片时以此名称共享，目的地列表中也显示此名称。只能使用以字母开头的字母、数字和 _。留空则自动命名为 Choice1 之类。',
+    ],
   'XML의 QTE id입니다. 결과 이벤트 이름(AI_<동작>_QTE_<ID>_Success 등)에 쓰입니다. 비우면 자동 이름({id})을 씁니다. "이름"은 에디터 표시용입니다.':
     [
       'The QTE id in XML. Used for result event names (such as AI_<Action>_QTE_<ID>_Success). If empty, uses the automatic name ({id}). "Name" is for editor display only.',
@@ -1289,12 +1261,12 @@ export const fromKorean: Record<string, readonly [string, string, string]> = {
     'actorはイベント開始でのみ使います',
     'actor只用于事件开始',
   ],
+  'animEvent에는 name이 필요합니다': ['animEvent needs a name', 'animEventにはnameが必要です', 'animEvent 需要 name'],
   'attackDataOn에는 name이 필요합니다: 공격 데이터의 이벤트 이름(attackStart, attackStartLeftHand, bashStart)': [
     "attackDataOn needs a name: the attack data's event name (attackStart, attackStartLeftHand, bashStart)",
     'attackDataOnにはnameが必要です: 攻撃データのイベント名(attackStart, attackStartLeftHand, bashStart)',
     'attackDataOn 需要 name：攻击数据的事件名称（attackStart、attackStartLeftHand、bashStart）',
   ],
-  'animEvent에는 name이 필요합니다': ['animEvent needs a name', 'animEventにはnameが必要です', 'animEvent 需要 name'],
   'binding 본 인덱스가 음수입니다.': [
     'Binding bone index is negative.',
     'binding ボーンインデックスが負の値です。',
@@ -1320,6 +1292,7 @@ export const fromKorean: Record<string, readonly [string, string, string]> = {
     'bodyは通常動作(Action)にのみ使います',
     'body只用于普通动作(Action)',
   ],
+  'bool (참·거짓)': ['bool (true·false)', 'bool (真·偽)', 'bool（真·假）'],
   'bufferFrom은 선입력을 받고 나중에 열리는(from) 구간과 함께 씁니다': [
     'bufferFrom goes with a buffered window that opens later (from)',
     'bufferFromは先行入力を受け、後で開く(from)区間と一緒に使います',
@@ -1334,6 +1307,11 @@ export const fromKorean: Record<string, readonly [string, string, string]> = {
     "combatTarget can be used only on a pair's event start or a condition-card start that chooses among ordinary actions",
     'combatTargetはペアのイベント開始か、通常の動作を選ぶ条件カード開始でのみ使えます',
     'combatTarget只能用于配对的事件开始，或在普通动作之间选择的条件卡开始',
+  ],
+  'compare="exists"는 값을 쓰지 않습니다': [
+    'compare="exists" takes no value',
+    'compare="exists" は値を書きません',
+    'compare="exists" 不写值',
   ],
   'condition을 쓴 곳에는 카드 내용을 쓰지 않습니다': [
     'Where condition is written, no card content is written',
@@ -1386,6 +1364,7 @@ export const fromKorean: Record<string, readonly [string, string, string]> = {
     'fireArrow は delay を使いません(イベント・時点ですぐに発射)',
     'fireArrow 不使用 delay（在事件或时间点立即发射）',
   ],
+  'float (실수)': ['float (decimal)', 'float (実数)', 'float（实数）'],
   'float 트랙 오프셋이 넘쳤습니다.': [
     'Float track offset overflowed.',
     'float トラックオフセットがオーバーフローしました。',
@@ -1411,6 +1390,7 @@ export const fromKorean: Record<string, readonly [string, string, string]> = {
     'input、key・gamepad、control のうち一つだけ書きます',
     'input、key·gamepad、control 只能写其中一个',
   ],
+  'int (정수)': ['int (whole number)', 'int (整数)', 'int（整数）'],
   'interleaved 변환 배열이 트랙 수와 맞지 않습니다.': [
     'Interleaved transform array does not match the track count.',
     'interleaved 変換配列がトラック数と一致しません。',
@@ -1452,6 +1432,11 @@ export const fromKorean: Record<string, readonly [string, string, string]> = {
     'a transition with on takes no event',
     'on を使う遷移には event を使いません',
     '使用 on 的转换不使用 event',
+  ],
+  'optional은 캐릭터의 일반 전신 동작에만 씁니다(Action, body·rig 없이)': [
+    "optional is for a character's ordinary full-body actions (Action, no body or rig)",
+    'optional はキャラクターの通常の全身動作にのみ使います(Action、body・rig なし)',
+    'optional 只用于角色的普通全身动作（Action，不带 body·rig）',
   ],
   'otherView는 1인칭 페어에 쓰지 않습니다': [
     'otherView is not used on a first-person pair',
@@ -1615,6 +1600,11 @@ export const fromKorean: Record<string, readonly [string, string, string]> = {
     'Write either to or condition, not both',
     'to と condition のどちらか一方だけを書きます',
     'to 与 condition 只能写其一',
+  ],
+  'type은 bool, int, float 중 하나입니다: ': [
+    'type is bool, int or float: ',
+    'type は bool、int、float のいずれかです: ',
+    'type 为 bool、int 或 float：',
   ],
   'use="2HM"은 weapon="2HW"에만 씁니다': [
     'use="2HM" is for weapon="2HW" only',
@@ -1805,18 +1795,6 @@ export const fromKorean: Record<string, readonly [string, string, string]> = {
   '{seconds}초': ['{seconds}s', '{seconds}秒', '{seconds}秒'],
   '{seconds}초 동안': ['for {seconds} s', '{seconds}秒間', '持续 {seconds} 秒'],
   '{seconds}초 안': ['within {seconds} s', '{seconds}秒以内', '{seconds} 秒内'],
-  '다시 타기까지 {seconds}초': ['{seconds} s before again', '再び使うまで{seconds}秒', '再次使用前 {seconds} 秒'],
-  '같은 이름의 조건 카드가 있습니다: {name}': [
-    'Another condition card has this name: {name}',
-    '同じ名前の条件カードがあります: {name}',
-    '已有同名的条件卡片：{name}',
-  ],
-  'XML의 <Condition id>입니다. 여러 곳에서 이 카드로 가면 이 이름으로 공유되고, 도착 목록에도 이 이름으로 나옵니다. 영문으로 시작하는 영문·숫자·_만 됩니다. 비우면 Choice1처럼 자동으로 붙습니다.':
-    [
-      "The XML's <Condition id>. A card several places go to is shared under this name, and the destination lists show it. Letters, digits and _ only, starting with a letter. Left empty, it is named like Choice1.",
-      'XMLの<Condition id>です。複数の場所からこのカードへ行くとこの名前で共有され、到着先の一覧にもこの名前で表示されます。英字で始まる英数字と_のみ使えます。空にするとChoice1のように自動で付きます。',
-      'XML 的 <Condition id>。多处前往此卡片时以此名称共享，目的地列表中也显示此名称。只能使用以字母开头的字母、数字和 _。留空则自动命名为 Choice1 之类。',
-    ],
   '{seconds}초마다 확인': ['Checked every {seconds} s', '{seconds}秒ごとに確認', '每 {seconds} 秒检查'],
   '{set} 적용': ['Apply to {set}', '{set} に適用', '应用于 {set}'],
   '{size}개 동작 · {length}개 규칙 · {v2} · {speed}×': [
@@ -1903,6 +1881,11 @@ export const fromKorean: Record<string, readonly [string, string, string]> = {
     '{v0}: a part action plays while moving, so it takes no movement transition.',
     '{v0}: 部位動作は移動しながら再生されるため移動遷移を使いません。',
     '{v0}: 部位动作在移动中播放，因此不使用移动转换。',
+  ],
+  '{v0}: 선택 클립(optional)은 캐릭터의 전신 동작에만 씁니다.': [
+    "{v0}: an optional clip (optional) is for a character's whole-body actions only.",
+    '{v0}: 任意クリップ(optional)はキャラクターの全身動作にのみ使います。',
+    '{v0}：可选剪辑（optional）只用于角色的全身动作。',
   ],
   '{v0}: 운반의 내려놓기 동작은 3인칭으로 재생됩니다. 인칭 설정({v1})은 쓰이지 않습니다.': [
     '{v0}: Carry put down actions play in third person. View setting ({v1}) is ignored.',
@@ -2115,6 +2098,11 @@ export const fromKorean: Record<string, readonly [string, string, string]> = {
     '同じパス内で自身へ遷移することはできません。',
     '在相同路径中无法过渡到自身。',
   ],
+  '같은 그래프 변수를 두 번 등록했습니다: ': [
+    'The same graph variable is registered twice: ',
+    '同じグラフ変数が 2 回登録されています: ',
+    '同一图变量注册了两次：',
+  ],
   '같은 동작의 다음 QTE가 이전 단계를 교체합니다. 애니메이션 전환 결과를 기다리는 동안은 교체하지 않습니다.': [
     'The next QTE of the same action replaces the previous step. Does not replace while waiting for animation transition results.',
     '同じアクションの次の QTE が前のステップを置き換えます。アニメーション遷移結果を待機している間は置き換えません。',
@@ -2124,6 +2112,11 @@ export const fromKorean: Record<string, readonly [string, string, string]> = {
     'Multiple source candidates exist for the same destination. Select the file to use.',
     '同じ保存先に複数の原本候補があります。使用するファイルを選択してください。',
     '同一目标存在多个源文件候选项。请选择要使用的文件。',
+  ],
+  '같은 변수를 두 번 등록했습니다: ': [
+    'Registered the same variable twice: ',
+    '同じ変数を 2 回登録しています: ',
+    '同一变量注册了两次：',
   ],
   '같은 뼈가 두 번 지정되었습니다: ': [
     'The same bone is given twice: ',
@@ -2140,6 +2133,11 @@ export const fromKorean: Record<string, readonly [string, string, string]> = {
     'Choosing the same operator as its row dissolves the group',
     '行と同じ演算子を選ぶとグループが解除されます',
     '选择与所在行相同的运算符会解散分组',
+  ],
+  '같은 이름의 조건 카드가 있습니다: {name}': [
+    'Another condition card has this name: {name}',
+    '同じ名前の条件カードがあります: {name}',
+    '已有同名的条件卡片：{name}',
   ],
   '같은 이름의 폴더가 이미 있습니다. 새 이름을 사용하세요. 기존 파일은 변경하지 않았습니다.': [
     'A folder with the same name already exists. Use a new name. Existing files were not modified.',
@@ -2262,30 +2260,6 @@ export const fromKorean: Record<string, readonly [string, string, string]> = {
       '検査対象のグラフ変数を比較します(boolは0・1)。条件が使う変数はランタイムがキャラクターグラフに入れるため、ビヘイビアパッチがなくてもHKX注釈(Payload Interpreterの@SGVIなど)が値を書けます。例: MCOムーブセットのMCO_nextattack(整数)で次の一撃を選びます。比較を「グラフにある」にすると、値の代わりにその変数がグラフにあるかを見ます(その変数はグラフに入れないため、ビヘイビアパッチが入っているかが分かります)。ランタイム1.1.0以上。',
       '比较检查对象的图变量（bool 为 0·1）。条件使用的变量由运行时加入角色图，因此即使没有行为补丁，HKX 注释（Payload Interpreter 的 @SGVI 等）也能写入值。例如：用 MCO 招式组的 MCO_nextattack（整数）选择下一击。把比较设为「图中存在」时，不看值，而是看图中是否有该变量（该变量不会被加入图中，因此可判断是否安装了行为补丁）。运行时 1.1.0 以上。',
     ],
-  '그래프에 있음': ['In the graph', 'グラフにある', '图中存在'],
-  '선택 클립': ['Optional clip', '任意クリップ', '可选剪辑'],
-  '설치된 경우만': ['Only when installed', 'インストール時のみ', '仅在已安装时'],
-  '이 HKX 파일이 기본 경로에도, OAR·DAR 폴더 어디에도 없으면 런타임이 이 동작을 만들지 않고, 이 동작으로 가는 전환·조건 행은 건너뜁니다(다음 행으로). 무브셋마다 있을 수도 없을 수도 있는 클립(MCO의 차지·전환 클립 등)에 씁니다. 런타임 1.1.0 이상.':
-    [
-      "When this HKX file is neither at its own path nor in any OAR or DAR folder, the runtime does not make this action and passes over the transitions and condition rows going to it (on to the next row). For clips a moveset may or may not have (MCO's charge and transition clips and the like). Runtime 1.1.0 or later.",
-      'このHKXファイルが既定のパスにも、OAR・DARのどのフォルダーにもない場合、ランタイムはこの動作を作らず、この動作へ向かう遷移・条件行は飛ばします(次の行へ)。ムーブセットによってあったりなかったりするクリップ(MCOのチャージ・遷移クリップなど)に使います。ランタイム1.1.0以上。',
-      '当此 HKX 文件既不在默认路径、也不在任何 OAR·DAR 文件夹中时，运行时不会创建此动作，并跳过通往它的转换·条件行（转到下一行）。用于招式组可能有也可能没有的剪辑（MCO 的蓄力·过渡剪辑等）。运行时 1.1.0 以上。',
-    ],
-  '{v0}: 선택 클립(optional)은 캐릭터의 전신 동작에만 씁니다.': [
-    "{v0}: an optional clip (optional) is for a character's whole-body actions only.",
-    '{v0}: 任意クリップ(optional)はキャラクターの全身動作にのみ使います。',
-    '{v0}：可选剪辑（optional）只用于角色的全身动作。',
-  ],
-  'compare="exists"는 값을 쓰지 않습니다': [
-    'compare="exists" takes no value',
-    'compare="exists" は値を書きません',
-    'compare="exists" 不写值',
-  ],
-  'optional은 캐릭터의 일반 전신 동작에만 씁니다(Action, body·rig 없이)': [
-    "optional is for a character's ordinary full-body actions (Action, no body or rig)",
-    'optional はキャラクターの通常の全身動作にのみ使います(Action、body・rig なし)',
-    'optional 只用于角色的普通全身动作（Action，不带 body·rig）',
-  ],
   '검사 대상의 높이 ÷ 반대편 높이입니다. 검사 대상을 상대로 지정하면 본인 대비 상대의 크기를 비교합니다. 같은 높이는 1입니다.':
     [
       'Target height divided by other side height. Setting target to partner compares partner size relative to self. Equal height is 1.',
@@ -2508,16 +2482,16 @@ export const fromKorean: Record<string, readonly [string, string, string]> = {
   '공격 데이터 끝내기': ['End attack data change', '攻撃データの変更を終了', '结束攻击数据更改'],
   '공격 데이터 미지정': ['No attack data', '攻撃データ未指定', '未指定攻击数据'],
   '공격 데이터 바꾸기': ['Change attack data', '攻撃データを変更', '更改攻击数据'],
-  '공격 데이터 이름을 공백 없이 입력하세요(예: attackStartLeftHand).': [
-    'Enter the attack data name without spaces (e.g. attackStartLeftHand).',
-    '攻撃データ名を空白なしで入力してください(例: attackStartLeftHand)。',
-    '请输入攻击数据名称（不含空格，例如 attackStartLeftHand）。',
-  ],
   '공격 데이터 이름': ['Attack data name', '攻撃データ名', '攻击数据名称'],
   '공격 데이터 이름 (예: attackStart_MySwing)': [
     'Attack data name',
     '攻撃データ名（例: attackStart_MySwing）',
     '攻击数据名称（例如：attackStart_MySwing）',
+  ],
+  '공격 데이터 이름을 공백 없이 입력하세요(예: attackStartLeftHand).': [
+    'Enter the attack data name without spaces (e.g. attackStartLeftHand).',
+    '攻撃データ名を空白なしで入力してください(例: attackStartLeftHand)。',
+    '请输入攻击数据名称（不含空格，例如 attackStartLeftHand）。',
   ],
   '공격 데이터 이름이 잘못되었습니다.': ['Invalid attack data name.', '攻撃データ名が無効です。', '攻击数据名称无效。'],
   '공격 상태': ['Attack state', '攻撃状態', '攻击状态'],
@@ -2658,6 +2632,22 @@ export const fromKorean: Record<string, readonly [string, string, string]> = {
     '仅在图表中注册 · 无功能',
   ],
   '그래프 변수': ['Graph variable', 'グラフ変数', '图变量'],
+  '그래프 변수 등록': ['Graph variable registration', 'グラフ変数の登録', '图变量注册'],
+  '그래프 변수 등록 형식 오류': [
+    'Graph variable registration format error',
+    'グラフ変数登録の形式エラー',
+    '图变量注册格式错误',
+  ],
+  '그래프 변수 등록은 1~256개입니다.': [
+    'A file registers 1 to 256 graph variables.',
+    'グラフ変数の登録は 1～256 個です。',
+    '图变量注册数量为 1～256 个。',
+  ],
+  '그래프 변수 이름은 영문·숫자·밑줄 1~64자입니다: ': [
+    'A graph variable name uses 1–64 letters, digits or underscores: ',
+    'グラフ変数名は英数字とアンダースコア 1～64 文字です: ',
+    '图变量名称为 1～64 个字母、数字或下划线：',
+  ],
   '그래프 변수 이름을 공백 없는 영문·숫자·기호로 입력하세요.': [
     "Enter the graph variable's name in letters, digits and symbols without spaces.",
     'グラフ変数名を空白なしの英数字・記号で入力してください。',
@@ -2668,6 +2658,8 @@ export const fromKorean: Record<string, readonly [string, string, string]> = {
     'グラフ変数名が正しくありません',
     '图变量名称无效',
   ],
+  '그래프 변수 추가': ['Add graph variable', 'グラフ変数を追加', '添加图变量'],
+  '그래프 변수를 찾지 못했습니다.': ['Graph variable not found.', 'グラフ変数が見つかりません。', '未找到图变量。'],
   '그래프 변수의 type은 bool, int, float 중 하나입니다': [
     "a graph variable's type is bool, int or float",
     'グラフ変数のtypeはbool、int、floatのいずれかです',
@@ -2680,6 +2672,7 @@ export const fromKorean: Record<string, readonly [string, string, string]> = {
   ],
   '그래프 전체 보기': ['Zoom to fit graph', 'グラフ全体を表示', '缩放以适应图表'],
   '그래프 편집': ['Edit graph', 'グラフの編集', '编辑图表'],
+  '그래프에 있음': ['In the graph', 'グラフにある', '图中存在'],
   '글자 크기 {n}%': ['Text size {n}%', '文字サイズ {n}%', '文字大小 {n}%'],
   기능: ['Feature', '機能', '功能'],
   '기능 · ': ['Feature · ', '機能 · ', '功能 · '],
@@ -2720,6 +2713,7 @@ export const fromKorean: Record<string, readonly [string, string, string]> = {
   '기본 값': ['Base value', '基本値', '基础值'],
   '기본 공격 데이터': ['Default attack data', '既定の攻撃データ', '默认攻击数据'],
   '기본 공격 데이터 사용': ['Use default attack data', '既定の攻撃データを使用', '使用默认攻击数据'],
+  '기본 수치': ['Default values', '既定の数値', '默认数值'],
   '기본 시점 복귀': ['Reset view', '既定の視点に戻す', '恢复默认视角'],
   '기본 인칭 형식 오류': ['Invalid default view format', '既定の視点形式エラー', '默认视角格式错误'],
   '기본 자세에서 시작': ['Starts from the rest pose', '基本姿勢から開始', '从默认姿势开始'],
@@ -2977,6 +2971,7 @@ export const fromKorean: Record<string, readonly [string, string, string]> = {
     '別の HKX に移らず、この HKX をすぐに終了します（この HKX の終了ブレンドで）。ランタイム 1.0.8 以上。',
     '不转到其他 HKX，而是立即结束此 HKX（以此 HKX 的结束混合）。运行时 1.0.8 或更高版本。',
   ],
+  '다른 곳이 씀': ['Written elsewhere', '他で書き込む', '由其他地方写入'],
   '다른 노드 값 가져오기': ["Copy another node's values", '他のノードの値を取り込む', '复制其他节点的数值'],
   '다른 노드 값 가져오기…': ["Copy another node's values…", '他のノードの値を取り込む…', '复制其他节点的数值…'],
   '다른 스켈레톤(rig)의 동작으로는 전환할 수 없습니다: ': [
@@ -2990,6 +2985,7 @@ export const fromKorean: Record<string, readonly [string, string, string]> = {
     '腿部保持移动动画，因此播放时可以行走和奔跑。仅在第三人称播放。',
   ],
   '다시 타기까지': ['Before taking it again', '再び使うまで', '再次使用前'],
+  '다시 타기까지 {seconds}초': ['{seconds} s before again', '再び使うまで{seconds}秒', '再次使用前 {seconds} 秒'],
   '다시 타기까지 시간 형식 오류': [
     'Time-before-taking-again format error',
     '再び使うまでの時間の形式エラー',
@@ -3139,32 +3135,6 @@ export const fromKorean: Record<string, readonly [string, string, string]> = {
     'アクションを 1 つ以上追加してください。',
     '请至少添加一个动作。',
   ],
-  '그래프 변수 등록은 1~256개입니다.': [
-    'A file registers 1 to 256 graph variables.',
-    'グラフ変数の登録は 1～256 個です。',
-    '图变量注册数量为 1～256 个。',
-  ],
-  '그래프 변수 이름은 영문·숫자·밑줄 1~64자입니다: ': [
-    'A graph variable name uses 1–64 letters, digits or underscores: ',
-    'グラフ変数名は英数字とアンダースコア 1～64 文字です: ',
-    '图变量名称为 1～64 个字母、数字或下划线：',
-  ],
-  '같은 그래프 변수를 두 번 등록했습니다: ': [
-    'The same graph variable is registered twice: ',
-    '同じグラフ変数が 2 回登録されています: ',
-    '同一图变量注册了两次：',
-  ],
-  '입력을 받는 그래프 변수는 int 형식이어야 합니다: ': [
-    'A graph variable that takes the input must be an int: ',
-    '入力を受け取るグラフ変数は int 型である必要があります: ',
-    '接收输入的图变量必须是 int 类型：',
-  ],
-  '그래프 변수 등록 형식 오류': [
-    'Graph variable registration format error',
-    'グラフ変数登録の形式エラー',
-    '图变量注册格式错误',
-  ],
-  '그래프 변수 등록': ['Graph variable registration', 'グラフ変数の登録', '图变量注册'],
   '동작이 끝나면 되돌림': ['Restore when the action ends', '動作が終わったら戻す', '动作结束时恢复'],
   '되돌림은 전역 값 설정에서만 씁니다.': [
     'Restore is used by Set global only.',
@@ -3304,6 +3274,17 @@ export const fromKorean: Record<string, readonly [string, string, string]> = {
     'ランタイムがこの XML を拒否しました。',
     '运行时拒绝了此 XML。',
   ],
+  '런타임이 플레이어의 이동 키 방향을 씁니다: 0 없음, 1 앞, 2 오른쪽, 3 뒤, 4 왼쪽. NPC는 늘 0입니다.': [
+    "The runtime writes the player's move key direction: 0 none, 1 forward, 2 right, 3 back, 4 left. Always 0 for NPCs.",
+    'ランタイムがプレイヤーの移動キーの方向を書き込みます: 0 なし、1 前、2 右、3 後ろ、4 左。NPC は常に 0 です。',
+    '运行时写入玩家的移动键方向：0 无、1 前、2 右、3 后、4 左。NPC 始终为 0。',
+  ],
+  '런타임이 플레이어의 이동 키 방향을 씁니다: 0 없음, 1 앞, 2 오른쪽, 3 뒤, 4 왼쪽. True Directional Movement가 캐릭터를 돌리는 동안은 0, NPC는 늘 0입니다.':
+    [
+      "The runtime writes the player's move key direction: 0 none, 1 forward, 2 right, 3 back, 4 left. 0 while True Directional Movement turns the character; always 0 for NPCs.",
+      'ランタイムがプレイヤーの移動キーの方向を書き込みます: 0 なし、1 前、2 右、3 後ろ、4 左。True Directional Movement がキャラクターを回している間は 0、NPC は常に 0 です。',
+      '运行时写入玩家的移动键方向：0 无、1 前、2 右、3 后、4 左。True Directional Movement 转动角色期间为 0，NPC 始终为 0。',
+    ],
   레벨: ['Level', 'レベル', '等级'],
   '레이아웃 좌표': ['Layout coordinates', 'レイアウト座標', '布局坐标'],
   '레이아웃 좌표 또는 코멘트 형식 오류': [
@@ -3751,7 +3732,26 @@ export const fromKorean: Record<string, readonly [string, string, string]> = {
     '範囲の終了値は開始値以上である必要があります。',
     '范围的结束值必须大于或等于起始值。',
   ],
+  변수: ['Variables', '変数', '变量'],
+  '변수 값': ['Variable value', '変数の値', '变量值'],
+  '변수 등록은 파일당 256개까지입니다': [
+    'Up to 256 variable registrations per file',
+    '変数登録は 1 ファイルにつき 256 個までです',
+    '每个文件最多注册 256 个变量',
+  ],
+  '변수 등록이 비어 있습니다. <Variable name="…" type="…"/>를 쓰세요': [
+    'The variable registry is empty: write <Variable name="…" type="…"/>',
+    '変数登録が空です。<Variable name="…" type="…"/> を書いてください',
+    '变量注册为空：请写入 <Variable name="…" type="…"/>',
+  ],
+  '변수 삭제': ['Delete variable', '変数を削除', '删除变量'],
   '변수 이름': ['Variable name', '変数名', '变量名'],
+  '변수 이름은 영문·숫자·밑줄 1~64자입니다: ': [
+    'A variable name uses 1–64 letters, digits or underscores: ',
+    '変数名は英数字とアンダースコア 1～64 文字です: ',
+    '变量名称为 1～64 个字母、数字或下划线：',
+  ],
+  '변수 종류': ['Variable type', '変数の型', '变量类型'],
   '변수 형식': ['Variable type', '変数の形式', '变量类型'],
   변화: ['Alteration', '変性', '变化'],
   '보관 설정': ['Archived settings', '保管設定', '归档设置'],
@@ -4058,6 +4058,7 @@ export const fromKorean: Record<string, readonly [string, string, string]> = {
     '選択カードと直接接続されたカードを画面に合わせます。',
     '将与选中卡片直接相连的卡片适配到屏幕。',
   ],
+  '선택 클립': ['Optional clip', '任意クリップ', '可选剪辑'],
   '선택 해제': ['Deselect', '選択解除', '取消选择'],
   '선택…': ['Choose…', '選択…', '选择…'],
   선택하세요: ['Select', '選択してください', '请选择'],
@@ -4105,6 +4106,7 @@ export const fromKorean: Record<string, readonly [string, string, string]> = {
     '若在设置的概率内则通过，否则失败。在同一次执行请求中等待转换并重新检查时，保留抽选结果。',
   ],
   '설정할 항목을 선택하세요': ['Select an item to configure', '設定する項目を選択してください', '请选择要配置的项目'],
+  '설치된 경우만': ['Only when installed', 'インストール時のみ', '仅在已安装时'],
   성공: ['Success', '成功', '成功'],
   '성공 결과를 그대로 씁니다.': [
     'Uses the success result as is.',
@@ -4218,6 +4220,12 @@ export const fromKorean: Record<string, readonly [string, string, string]> = {
     '数值为空时，即使此 HKX 发出 {event} 也不会执行。',
   ],
   '수치를 넣으세요': ['Enter values', '数値を入力してください', '请输入数值'],
+  '수치를 주지 않는 HKX가 이 이벤트를 보내면 이 값으로 실행합니다(다른 모드의 동작이 재생하는 클립 등). HKX 카드에서 수치를 정하면 그 HKX는 이 값 대신 자기 값 전체를 씁니다. 끄면 등록에 수치를 쓰지 않습니다.':
+    [
+      "When an HKX that gives no values sends this event, it runs with these (a clip another mod's action plays, for example). An HKX card that sets its own values uses all of them instead. Off: the registry holds no values.",
+      '数値を指定しない HKX がこのイベントを送ると、この値で実行します(他の MOD の動作が再生するクリップなど)。HKX カードで数値を決めると、その HKX はこの値の代わりに自分の値をすべて使います。オフにすると登録に数値を書きません。',
+      '未提供数值的 HKX 发送此事件时，按这些数值执行（例如其他 MOD 的动作播放的剪辑）。在 HKX 卡片中设定数值后，该 HKX 改用自己的全部数值。关闭后注册中不写入数值。',
+    ],
   '순서 {v0}키': ['Sequence {v0} keys', 'シーケンス {v0} キー', '顺序 {v0} 键'],
   '순서 입력은 2~8개를 지정하세요.': [
     'Specify 2–8 inputs for sequence input.',
@@ -5006,6 +5014,11 @@ export const fromKorean: Record<string, readonly [string, string, string]> = {
   '움직임 속도': ['Motion speed', '動きの速度', '动作速度'],
   웅크리기: ['Sneak', '隠密', '潜行'],
   '원본 미지정': ['No source chosen', '原本未指定', '未指定源文件'],
+  '원본 없음 · OAR 등이 넣는 클립이면 ＋ 설정의 「선택 클립」': [
+    'No source · a clip OAR or another mod installs: ＋ Setting → 「Optional clip」',
+    '原本なし · OAR などが入れるクリップなら ＋ 設定の「任意クリップ」',
+    '无源文件 · 若是 OAR 等放入的剪辑，请用 ＋ 设置中的「可选剪辑」',
+  ],
   '원본 파일': ['Source file', '原本ファイル', '源文件'],
   '원본 파일은 0 초과~64 MB여야 합니다.': [
     'A source file must be larger than 0 and at most 64 MB.',
@@ -5075,6 +5088,12 @@ export const fromKorean: Record<string, readonly [string, string, string]> = {
       'Shared for this HKX: shares input detection of the source HKX with other key transitions of this HKX. This transition only: keeps open/close separate for this transition.',
       'この HKX 共通: 開始 HKX の入力検出をこの HKX の他のキー遷移と共有します。この遷移のみ: この遷移の開始・終了を個別に設定します。',
       '此 HKX 共享：将起始 HKX 的输入检测与此 HKX 的其他按键过渡共同使用。仅此过渡：为此过渡单独设置开启/关闭。',
+    ],
+  '이 HKX 파일이 기본 경로에도, OAR·DAR 폴더 어디에도 없으면 런타임이 이 동작을 만들지 않고, 이 동작으로 가는 전환·조건 행은 건너뜁니다(다음 행으로). 무브셋마다 있을 수도 없을 수도 있는 클립(MCO의 차지·전환 클립 등)에 씁니다. 런타임 1.1.0 이상.':
+    [
+      "When this HKX file is neither at its own path nor in any OAR or DAR folder, the runtime does not make this action and passes over the transitions and condition rows going to it (on to the next row). For clips a moveset may or may not have (MCO's charge and transition clips and the like). Runtime 1.1.0 or later.",
+      'このHKXファイルが既定のパスにも、OAR・DARのどのフォルダーにもない場合、ランタイムはこの動作を作らず、この動作へ向かう遷移・条件行は飛ばします(次の行へ)。ムーブセットによってあったりなかったりするクリップ(MCOのチャージ・遷移クリップなど)に使います。ランタイム1.1.0以上。',
+      '当此 HKX 文件既不在默认路径、也不在任何 OAR·DAR 文件夹中时，运行时不会创建此动作，并跳过通往它的转换·条件行（转到下一行）。用于招式组可能有也可能没有的剪辑（MCO 的蓄力·过渡剪辑等）。运行时 1.1.0 以上。',
     ],
   '이 HKX가 끝날 때': ['When this HKX ends', 'このHKXが終わるとき', '此 HKX 结束时'],
   '이 HKX가 보내는 이벤트가 없습니다(HKX 원본을 연결하면 보입니다).': [
@@ -5277,6 +5296,7 @@ export const fromKorean: Record<string, readonly [string, string, string]> = {
     'このプロジェクトでこのイベントを送信する HKX',
     '在此项目中发送此事件的 HKX',
   ],
+  '이 프로젝트에서 읽는 곳': ['Read in this project', 'このプロジェクトで読む場所', '本项目中的读取位置'],
   '이 핀 조합은 연결할 수 없습니다. 시작·조건·전환 카드의 핀에서 HKX나 조건 카드로 이으세요.': [
     "These pins cannot be connected. Connect from a start, condition or transition card's pin to an HKX or a condition card.",
     'このピンの組み合わせはつなげません。開始・条件・遷移カードのピンからHKXか条件カードへつないでください。',
@@ -5312,7 +5332,14 @@ export const fromKorean: Record<string, readonly [string, string, string]> = {
     '移動の宣言は別のプロジェクトに置きます。新しい移動プロジェクトを作成しました。',
     '移动声明放在单独的项目中。已新建移动项目。',
   ],
+  '이동 입력': ['Move input', '移動入力', '移动输入'],
   '이동 입력 방향': ['Movement input direction', '移動入力方向', '移动输入方向'],
+  '이동 입력 방향(옆·뒤로 움직일 때만)': [
+    'Move input direction (only while moving sideways·back)',
+    '移動入力の方向(横·後ろへ動く間のみ)',
+    '移动输入方向（仅侧向·后退移动时）',
+  ],
+  '이동 입력(옆·뒤만)': ['Move input (sideways·back only)', '移動入力(横·後ろのみ)', '移动输入（仅侧向·后退）'],
   '이동 전환': ['Move transition', '移動遷移', '移动转换'],
   '이동 전환 추가': ['Add move transition', '移動遷移を追加', '添加移动转换'],
   '이동 전환(on="move")에는 키를 쓰지 않습니다': [
@@ -5348,6 +5375,11 @@ export const fromKorean: Record<string, readonly [string, string, string]> = {
     '名前と英字アクション ID を入力してください。',
     '请输入名称和英文动作 ID。',
   ],
+  '이름만 그래프에 넣습니다. 값은 다른 곳(SKSE 플러그인·PIE 주석 등)이 쓰고, 처음 값은 0입니다.': [
+    'Only the name goes into the graph. Something else writes the value (an SKSE plugin, PIE annotations…); it starts at 0.',
+    '名前だけをグラフに入れます。値は他(SKSE プラグイン·PIE 注釈など)が書き込み、初期値は 0 です。',
+    '只把名称放入图中。数值由其他地方（SKSE 插件·PIE 注释等）写入，初始值为 0。',
+  ],
   '이미 등록된 이벤트입니다.': ['Event is already registered.', '既に登録されているイベントです。', '该事件已注册。'],
   '이미 목적지가 있는 시작 카드입니다. 목적지를 비운 뒤 QTE에 이으세요.': [
     'This start card already has a destination. Clear it, then connect it to the QTE.',
@@ -5374,7 +5406,6 @@ export const fromKorean: Record<string, readonly [string, string, string]> = {
     'イベント登録 ID または機能数エラー',
     '事件注册 ID 或功能数量错误',
   ],
-  '이벤트 등록 · 전역': ['Event registry · Global', 'イベント登録 · グローバル', '事件注册 · 全局'],
   '이벤트 등록 값 형식 오류': ['Invalid event registry value format', 'イベント登録値形式エラー', '事件注册值格式错误'],
   '이벤트 등록 카드 보기': ['show the Event registry card', 'イベント登録カードを表示', '显示事件注册卡片'],
   '이벤트 등록 카드에서 이 이벤트 보기': [
@@ -5472,7 +5503,17 @@ export const fromKorean: Record<string, readonly [string, string, string]> = {
     'イベント（{via}）で接続された線です。QTE 結果設定でイベントを変更するか、「続行」に変更してください。',
     '此线通过事件 ({via}) 连接。请在 QTE 结果设置中更改事件或更改为“继续”。',
   ],
-  '이벤트·기능·용도 검색': ['Search events·features·usages', 'イベント·機能·用途を検索', '搜索事件·功能·用途'],
+  '이벤트·기능·용도·변수 검색': [
+    'Search events·features·usages·variables',
+    'イベント·機能·用途·変数を検索',
+    '搜索事件·功能·用途·变量',
+  ],
+  '이벤트·변수 등록': ['Event·variable registry', 'イベント·変数登録', '事件·变量注册'],
+  '이벤트·변수 등록 · 전역': [
+    'Event·variable registry · Global',
+    'イベント·変数登録 · グローバル',
+    '事件·变量注册 · 全局',
+  ],
   이벤트로: ['On an event', 'イベントで', '通过事件'],
   '이벤트로 시작하는 QTE는 HKX에 붙지 않습니다.': [
     'Event-triggered QTE does not attach to HKX.',
@@ -5606,6 +5647,11 @@ export const fromKorean: Record<string, readonly [string, string, string]> = {
       '入力・条件・HKX・遷移を一行に繋ぎ、繋がっていないグループはグラフ枠の比率に合わせて配置します。イベント登録は一番左です。Ctrl+Z で元に戻せます。',
       '将输入、条件、HKX 和过渡连接成一条线，未连接的分组按图性格网比例排列。事件注册位于最左侧。可使用 Ctrl+Z 撤销。',
     ],
+  '입력을 받는 그래프 변수는 int 형식이어야 합니다: ': [
+    'A graph variable that takes the input must be an int: ',
+    '入力を受け取るグラフ変数は int 型である必要があります: ',
+    '接收输入的图变量必须是 int 类型：',
+  ],
   '입력을 찾지 못했습니다.': ['Could not find input.', '入力が見つかりませんでした。', '未找到输入。'],
   '자기 자신이나 자식 그룹으로 이동할 수 없습니다.': [
     'Cannot move to itself or its child groups.',
@@ -5946,12 +5992,18 @@ export const fromKorean: Record<string, readonly [string, string, string]> = {
     '条件カードに再生先がありません。行・True・False のいずれかをHKXにつないでください。',
     '条件卡没有可播放的去向。请把某一行、True 或 False 连接到 HKX。',
   ],
+  '조건 카드의 그래프 변수 검사입니다. OAR 조건·HKX 주석이 읽는 것은 에디터가 알 수 없습니다.': [
+    "Condition cards' graph variable checks. The editor cannot see what OAR conditions or HKX annotations read.",
+    '条件カードのグラフ変数チェックです。OAR 条件·HKX 注釈が読むものはエディターには分かりません。',
+    '条件卡片中的图变量检查。编辑器无法得知 OAR 条件·HKX 注释读取的内容。',
+  ],
   '조건 카드의 조건이 너무 많습니다(런타임 한도).': [
     'The condition card has too many conditions (runtime limit).',
     '条件カードの条件が多すぎます（ランタイムの上限）。',
     '条件卡的条件过多（运行时上限）。',
   ],
   '조건 형식 오류': ['Condition format error', '条件の形式エラー', '条件格式错误'],
+  '조건에 맞는 변수가 없습니다.': ['No variable matches.', '条件に合う変数がありません。', '没有符合条件的变量。'],
   '조건에 맞는 이벤트가 없습니다.': [
     'No events match the criteria.',
     '条件に一致するイベントがありません。',
@@ -6000,6 +6052,7 @@ export const fromKorean: Record<string, readonly [string, string, string]> = {
   '종료 시점 · {name}': ['End timing · {name}', '終了タイミング · {name}', '结束时机 · {name}'],
   '종료 이벤트': ['Exit event', '終了イベント', '结束事件'],
   '종료 후 운반': ['Carry after exit', '終了後に運搬', '结束后搬运'],
+  종류: ['Type', '型', '类型'],
   '종류 · 인칭 · 부위': ['Kind · View · Part', '種類 · 視点 · 部位', '类型 · 视角 · 部位'],
   종족: ['Race', '種族', '种族'],
   '종족에 등록된 공격 데이터를 선택합니다. 목록은 Skyrim.esm 기준이며 설치 모드·종족에 따라 달라집니다. 이름만 선택하며 피해나 타격 이벤트를 생성하지 않습니다. 기본값보다 이 HKX 설정이 우선합니다.':
@@ -6108,6 +6161,11 @@ export const fromKorean: Record<string, readonly [string, string, string]> = {
     'Unsupported XML format. Use the current AnimationSet XML.',
     'サポートされていない XML 形式です。現在の AnimationSet XML を使用してください。',
     '不支持的 XML 格式。请使用当前的 AnimationSet XML。',
+  ],
+  '지원하지 않는 source 값입니다: ': [
+    'source value is not supported: ',
+    'サポートされていない source の値です: ',
+    '不支持的 source 值：',
   ],
   '지원하지 않는 동작 유형입니다.': [
     'Unsupported action kind.',

@@ -38,6 +38,15 @@ function load(path: string): Promise<void> {
   }
   return p;
 }
+/** A picked or dropped file is read again (11-30: a file changed on disk kept its first reading for the session, so
+ *  Precision's recoil clip, picked again over a test copy at the same path, still showed the copy's events). */
+export function forgetAnnotations(paths: string[]) {
+  for (const p of paths) {
+    cache.delete(p);
+    durations.delete(p);
+    pending.delete(p);
+  }
+}
 export const clipKey = (clip: string) => clip.replaceAll('/', '\\').toLowerCase();
 /** Clip path (clipKey) -> its HKX annotations, for every clip with a local source (desktop only).
  *  A clip without a readable source is missing from the map. */

@@ -19,6 +19,7 @@ import {TimeField} from './TimeField.tsx';
 import {EventPicker} from './EventPicker.tsx';
 import {StepFiles, ViewFields, type ViewRow} from './ViewFields.tsx';
 import {markerNames} from './markerCatalog.ts';
+import {useEventChoices} from '../../graph/MomentFields.tsx';
 import {ClipWindowFields, ExitField} from './ClipWindowFields.tsx';
 import {AnglePreview} from './AnglePreview.tsx';
 import {AttackDataField} from './AttackDataField.tsx';
@@ -66,6 +67,9 @@ export function StateDetails({
   const focused = useContext(DetailFocus);
   // A pair's two roles' skeletons as its HKX tells them (graph/pairFacing.ts), once read.
   const pairInfo = usePairInfo(a.pair ? pairSourcePath(w, a) : '');
+  // An event to end at or to open and close a window by: the project's names and the ones this HKX sends (11-30:
+  // Precision's recoil clip sends recoilStop, which could not be picked until it was registered by hand).
+  const eventChoices = useEventChoices(w, a, markerNames(w));
   const p = a.config,
     pair = a.pair,
     d = createProject(),
@@ -97,7 +101,7 @@ export function StateDetails({
   );
   // The end trigger's own lines (시점, 종료), not inside another named row (docs/mockup-layout-fixes ②).
   const clock = (_id: 'exitTime', value: Project['exit'], change: (m: Project['exit']) => void) => (
-    <ExitField w={w} action={a} value={value} change={change} events={markerNames(w)} />
+    <ExitField w={w} action={a} value={value} change={change} events={eventChoices} />
   );
   return (
     <DetailPanel>
@@ -156,7 +160,7 @@ export function StateDetails({
               value={s.label}
               change={label => patch({steps: p.steps.map(x => (x.id === s.id ? {...x, label} : x))})}
             />
-            {!pair && <ClipWindowFields w={w} action={a} step={s.id} change={change} events={markerNames(w)} />}
+            {!pair && <ClipWindowFields w={w} action={a} step={s.id} change={change} events={eventChoices} />}
           </Category>
         ))}
       {integrated && !pair && (
@@ -166,7 +170,7 @@ export function StateDetails({
           title={tr('입력 감지')}
           summary={tr('선택한 HKX의 연결 키에 적용')}
         >
-          <ClipWindowFields w={w} action={a} step={stepId || p.entry} change={change} events={markerNames(w)} />
+          <ClipWindowFields w={w} action={a} step={stepId || p.entry} change={change} events={eventChoices} />
         </Category>
       )}
       {integrated && (

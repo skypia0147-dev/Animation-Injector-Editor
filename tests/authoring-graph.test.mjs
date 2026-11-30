@@ -130,3 +130,9 @@ test('a transition with no destination yet, or to a condition card, survives the
     assert.equal(lowerGraph(h.present).links[0].to, link.to, label);
   }
 });
+
+// 11-30: an HKX name that starts with a digit keeps it in the Action ID behind Clip_ (Precision's 1hmsrecoil.hkx).
+test('a file name starting with a digit gives Clip_ and the whole name as the Action ID', () => {
+  assert.equal(fileActionId([], 'a1', 'Animations/Precision/1hmsrecoil.hkx'), 'Clip_1hmsrecoil');
+  assert.equal(fileActionId([], 'a1', 'Animations/MCO_attack1.hkx'), 'MCO_attack1');
+});

@@ -71,10 +71,14 @@ function Fields({s, settings}: {s: Setting; settings: Settings}) {
   const removable = !!s.reset && !s.fixed && !s.always;
   return (
     <div className={'set-edit nodrag nopan' + (removable ? ' removable' : '')} onClick={e => e.stopPropagation()}>
-      {/* A card's panel: no search line of its own (as an HKX card's rows). */}
-      <NestedDetailPanel.Provider value={true}>
-        <DetailPanel>{s.fields()}</DetailPanel>
-      </NestedDetailPanel.Provider>
+      {/* A card's panel: no search line of its own (as an HKX card's rows). Its rows are one block: a removable
+          setting lays the block and its trash out as two grid columns, and a second row there went into the trash's
+          column over the first (11-28, a start's 바닐라 차단 with its 차단 시점). */}
+      <div className="set-rows">
+        <NestedDetailPanel.Provider value={true}>
+          <DetailPanel>{s.fields()}</DetailPanel>
+        </NestedDetailPanel.Provider>
+      </div>
       {/* The same trash as a feature row's, at the first row's end (11-11 audit ⑨): back at its default, the setting
           is off the card. */}
       {removable && (

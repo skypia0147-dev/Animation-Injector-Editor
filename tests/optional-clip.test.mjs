@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {mkdirSync, writeFileSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
-import {compileWorkspace, validateWorkspace} from '../src/workspace.ts';
+import {compileWorkspace, parseWorkspace, validateWorkspace} from '../src/workspace.ts';
 import {importWorkspaceXml} from '../src/importXml.ts';
 import {cardIssues} from '../src/cardChecks.ts';
 import {checker, needsChecker} from './local.mjs';
@@ -64,4 +64,17 @@ test('what the runtime refuses about optional clips and existence checks is refu
     MCO.replace('maxHold="600">', 'maxHold="600" body="upper">'),
   ])
     assert.throws(() => importWorkspaceXml(bad));
+});
+
+// 11-30: the MCO add-on's 268 actions laid out on the graph put more than 500 cards in its layout, and the project then
+// failed its own check ("레이아웃 형식 오류") at every compile and save. A graph holds as many cards as the actions and
+// links allow.
+test('a graph layout with more cards than the old 500 is a valid project', () => {
+  const w = importWorkspaceXml(MCO);
+  const nodes = {};
+  for (let i = 0; i < 1200; i++) nodes['card' + i] = {x: i, y: -i};
+  w.layout = {...w.layout, main: nodes};
+  const back = parseWorkspace(JSON.stringify(w));
+  assert.equal(Object.keys(back.layout.main).length, 1200);
+  assert.equal(compileWorkspace(back), compileWorkspace(w));
 });

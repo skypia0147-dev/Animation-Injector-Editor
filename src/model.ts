@@ -154,6 +154,10 @@ export const mark = (seconds = 0, basis: Mark['basis'] = 'seconds'): Mark => ({
   fallback: false,
   fallbackBasis: basis === 'end' ? 'end' : 'seconds',
 });
+/** A new transition's window before it is edited: open a little after the start, close at the clip's end (until=
+ *  omitted, the runtime's default). A fixed close time read as "until 1.5 s" whatever the clip's length (11-28,
+ *  rebuilding the stagger set by hand: an event-opened window wrote until="1.5" where the set meant the end). */
+export const newLinkWindow = () => ({open: mark(0.3), close: mark(0, 'end'), buffered: true});
 const range = (until = 0.3, enabled = false): RangeSlot => ({enabled, from: mark(), until: mark(until)});
 const idPattern = /^[A-Za-z][A-Za-z0-9_]{0,63}$/;
 const text = (v: unknown): v is string =>

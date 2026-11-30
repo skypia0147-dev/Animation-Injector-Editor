@@ -56,12 +56,15 @@ export function StrikeFields({
   setMany,
   kinds,
   numbers,
+  duration = true,
 }: {
   values: Record<string, string>;
   set: (key: string, value: string | undefined) => void;
   setMany: (patch: Record<string, string | undefined>) => void;
   kinds: boolean;
   numbers: boolean;
+  /** Its 구간 (a node's or a clip time's): a registry's default numbers have none (runtime 1.1.0). */
+  duration?: boolean;
 }) {
   const area = (v.pick ?? 'combatTarget') === 'area',
     fixed = v.amount !== undefined && v.amount !== '';
@@ -301,7 +304,7 @@ export function StrikeFields({
         ),
       ])}
       {group(tr('때'), [
-        numbers && (
+        numbers && duration && (
           <DetailRow
             key="duration"
             label={tr('구간')}

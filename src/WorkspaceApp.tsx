@@ -19,7 +19,8 @@ import {FlowConnections} from './ui/details/FlowConnections.tsx';
 import {ProjectDetails} from './ui/details/ProjectDetails.tsx';
 import {InputDetails, ParameterDetails} from './ui/details/ResourceDetails.tsx';
 import {addEventRow, newEventName} from './eventRegistry.ts';
-import {showRegistry} from './graph/RegistryCard.tsx';
+import {showRegistry, showVariable} from './graph/RegistryCard.tsx';
+import {addVariable, newVariableName} from './variables.ts';
 import {showLocomotion} from './graph/LocomotionCard.tsx';
 import {LOCOMOTION_NODE, locomotionEmpty} from './locomotion.ts';
 import {deleteSharedInput, inputReferences} from './sharedSettings.ts';
@@ -804,6 +805,16 @@ function Editor() {
   };
   // An event is registered and edited on the registry card alone (11-12): the menu and the project tree add it there
   // and open its row, as the card's own 「+ 이벤트」 does.
+  // A graph variable (<VariableRegistry>), added and shown in the registry card's 변수 section.
+  const addGraphVariable = () => {
+    try {
+      const name = newVariableName(w);
+      edit(w => addVariable(w, name));
+      showVariable(name);
+    } catch (e) {
+      notify(errorText(e), 'error');
+    }
+  };
   const addMarker = () => {
     try {
       const name = newEventName(w);
@@ -1820,6 +1831,10 @@ function Editor() {
                         onOpenMarker={stable('tree.marker', (name?: string) => {
                           if (name) showRegistry(name);
                           else addMarker();
+                        })}
+                        onOpenVariable={stable('tree.variable', (name?: string) => {
+                          if (name) showVariable(name);
+                          else addGraphVariable();
                         })}
                         // The locomotion ladder card: made (empty) when the project has none, then shown. A project
                         // with actions or registered events cannot hold it (the game reads the locomotion from a file

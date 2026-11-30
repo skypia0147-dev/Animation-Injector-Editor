@@ -50,6 +50,7 @@ export function EffectDetails({
   self = false,
   pair = false,
   valuesOnly = false,
+  noDuration = false,
 }: {
   effect: Effect;
   change: (e: Effect) => void;
@@ -61,6 +62,9 @@ export function EffectDetails({
   pair?: boolean;
   /** A registered function's numbers on an HKX node (runtime 0.12.281): what it acts with is the registry's. */
   valuesOnly?: boolean;
+  /** A registered function's own numbers (its defaults, runtime 1.1.0): no duration, which the runtime refuses in the
+   *  registry outside a window's span. */
+  noDuration?: boolean;
 }) {
   const v = effect.values,
     set = (key: string, value: string | undefined) => {
@@ -219,9 +223,9 @@ export function EffectDetails({
     );
   };
   // A window's span is a registered function's own (runtime 11-02).
-  const fields = valuesOnly
-    ? valueFields(v.op)
-    : [...fieldsOf(v.op), ...(registry && windowOns.includes(v.op) ? ['duration'] : [])];
+  const fields = (
+    valuesOnly ? valueFields(v.op) : [...fieldsOf(v.op), ...(registry && windowOns.includes(v.op) ? ['duration'] : [])]
+  ).filter(k => !(noDuration && k === 'duration'));
   return (
     <>
       {!timeline && (
@@ -275,7 +279,14 @@ export function EffectDetails({
       )}
       {v.op === 'strike' ? (
         // Whom and how are the registry's, the numbers a node's (runtime 0.12.281); a clip-time strike holds both.
-        <StrikeFields values={v} set={set} setMany={setMany} kinds={!valuesOnly} numbers={!registry} />
+        <StrikeFields
+          values={v}
+          set={set}
+          setMany={setMany}
+          kinds={!valuesOnly}
+          numbers={!registry}
+          duration={!noDuration}
+        />
       ) : (
         fields.filter(k => !advanced.includes(k)).map(field)
       )}

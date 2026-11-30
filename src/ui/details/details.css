@@ -272,6 +272,7 @@
   font-size: var(--fs-xs);
 }
 .asset-main select,
+.asset-main .asset-typed,
 .key-main input {
   flex: 1;
   min-width: 0;
