@@ -5,6 +5,14 @@ import {pairedRigs} from './pairedRigs.ts';
 /** A new action shot: on the attack button's release, no clip time (an event shot is a registry function). */
 /** when '' until chosen (11-02: added, it chooses nothing for the user). */
 export type Suppression = {events: string[]; when: 'startable' | 'active' | 'both' | ''};
+/** Events the runtime sends to the player's graph by itself (runtime 1.1.1, core/LocomotionDrive.h): a turn on the
+ *  opposite movement key while running. Offered among a start's events though no card of the project sends them. */
+export const runtimeStartEvents = [
+  'AI_Turn_RightToLeft',
+  'AI_Turn_LeftToRight',
+  'AI_Turn_ForwardToBack',
+  'AI_Turn_BackToForward',
+] as const;
 export const equippedTypes = [
   'bow',
   'crossbow',

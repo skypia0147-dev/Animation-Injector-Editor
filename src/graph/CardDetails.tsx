@@ -20,7 +20,7 @@ import {WindowFields} from '../ui/details/ClipWindowFields.tsx';
 import {useEventChoices} from './MomentFields.tsx';
 import {markerNames} from '../ui/details/markerCatalog.ts';
 import {sharesSourceWindow} from './playback.ts';
-import {eventListError, uniqueEvents} from '../runtimeExtensions.ts';
+import {eventListError, runtimeStartEvents, uniqueEvents} from '../runtimeExtensions.ts';
 import {tr} from '../i18n/korean.ts';
 import {gamepadXml, gameControlLabel, type GameControl} from '../keys.ts';
 import {timingLabel} from '../model.ts';
@@ -151,7 +151,7 @@ export function useStartSettings(w: Workspace, uid: string, edit: Edit): Setting
               <EventPicker
                 label={tr('이벤트')}
                 value={s.event}
-                events={markerNames(w)}
+                events={[...markerNames(w), ...runtimeStartEvents]}
                 change={event => change({event})}
               />
             </DetailRow>
