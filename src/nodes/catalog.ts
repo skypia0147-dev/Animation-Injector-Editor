@@ -17,7 +17,7 @@ export const nodeCatalog = {
   },
   markerReceive: {
     layer: 'rule',
-    fields: ['config.start.event', 'config.start.actor', 'event'],
+    fields: ['config.start.event', 'event'],
     inputs: [],
     outputs: ['trigger'],
   },

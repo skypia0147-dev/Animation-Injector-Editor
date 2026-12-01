@@ -278,16 +278,14 @@ test('a dropped or picked file: its folder decides the person and the view follo
 test('warnings: a view nothing can play', () => {
   let w = importWorkspaceXml(
     xml(
-      `<Start event="HitStart" actor="npc" to="Hit"/>
+      `<Start event="HitStart" to="Hit"/>
 <Action id="Hit" clip="a.hkx"><Transition to="Follow" event="Go"/></Action>
 <Action id="Follow" clip="b.hkx" view="third"/>`,
       ' view="first"'
     )
   );
   const messages = viewIssues(w).map(i => i.message);
-  assert.ok(messages.some(m => /NPC는 1인칭/.test(m)));
   assert.ok(messages.some(m => /Hit → Follow.*1인칭 → 3인칭/.test(m)));
-  assert.ok(validateWorkspace(w).some(i => i.level === 'warning' && /NPC는 1인칭/.test(i.message)));
   w = setActionView(w, byId(w, 'Follow').uid, 'both');
   assert.ok(!viewIssues(w).some(i => /→/.test(i.message)), 'both plays wherever its source does');
   assert.deepEqual(

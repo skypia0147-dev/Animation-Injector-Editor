@@ -160,33 +160,6 @@ export function useStartSettings(w: Workspace, uid: string, edit: Edit): Setting
       ),
     },
     {
-      id: 'actor',
-      label: tr('보낸 쪽'),
-      value:
-        s.actor === 'player'
-          ? tr('플레이어')
-          : s.actor === 'npc'
-            ? 'NPC'
-            : s.actor === 'both'
-              ? tr('둘 다')
-              : tr('선택…'),
-      set: s.actor !== 'both',
-      applies: !input && !combat,
-      // Added, it chooses nothing (11-02): the user picks who sends it.
-      add: () => change({actor: ''}),
-      reset: () => change(startDefaults.actor),
-      fields: () => (
-        <DetailRow label={tr('보낸 쪽')} hint={tr('이 이벤트를 보낸 액터가 플레이어일 때, NPC일 때, 둘 다.')}>
-          <select value={s.actor} onChange={e => change({actor: e.target.value as StartCard['actor']})}>
-            <Unchosen />
-            <option value="both">{tr('둘 다')}</option>
-            <option value="player">{tr('플레이어')}</option>
-            <option value="npc">NPC</option>
-          </select>
-        </DetailRow>
-      ),
-    },
-    {
       id: 'partner',
       label: tr('페어 상대'),
       value: s.target === 'combatTarget' ? tr('전투 대상') : s.target === '' ? tr('선택…') : tr('가장 가까운 액터'),

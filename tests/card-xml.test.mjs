@@ -63,15 +63,11 @@ const scenarios = [
   ['S1 키', DDS, w => patchStart(w, 'start1', {key: 'Num7'}), [START + 'key="Num7" cooldown="0.2"'], ['key="Mouse2"']],
   ['S2 짧게', DDS, w => patchStart(w, 'start1', {press: 'tap'}), [START + 'key="Mouse2" press="tap"'], []],
   [
-    'S3 이벤트로 · 보낸 쪽',
+    'S3 이벤트로',
     DDS,
-    w =>
-      patchStart(patchStart(w, 'start1', startMode(w.starts[0], 'event')), 'start1', {
-        event: 'MyEvent',
-        actor: 'player',
-      }),
-    [START + 'event="MyEvent" actor="player" cooldown="0.2"'],
-    ['key="Mouse2"'],
+    w => patchStart(patchStart(w, 'start1', startMode(w.starts[0], 'event')), 'start1', {event: 'MyEvent'}),
+    [START + 'event="MyEvent" cooldown="0.2"'],
+    ['key="Mouse2"', 'actor='],
   ],
   [
     'S4 쿨다운 기본값으로',
@@ -123,13 +119,6 @@ const scenarios = [
     GRAPPLE,
     w => patchStart(w, 'start1', startDefaults.partner),
     ['<Start to="GrappleFront" event="Grapple_ContactFront" cooldown="0.2"/>'],
-    [],
-  ],
-  [
-    'P2 보낸 쪽 NPC',
-    GRAPPLE,
-    w => patchStart(w, 'start1', {actor: 'npc'}),
-    ['event="Grapple_ContactFront" actor="npc"'],
     [],
   ],
   // ── 전환 카드 (⑨) ──

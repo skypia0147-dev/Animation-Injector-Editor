@@ -212,8 +212,6 @@ export function presentCard(w: Workspace, n: FlatNode): CardPresentation {
                   tr('키 미지정'),
             },
     ];
-    if (start.mode === 'event' && start.actor !== 'both')
-      rows.push({label: tr('보낸 쪽'), value: start.actor === 'player' ? tr('플레이어') : 'NPC'});
     // A start choosing among ordinary actions names its target (mockup ⑨); a pair's names the combat target only.
     if (start.mode === 'combat') rows.push({label: tr('대상'), value: tr('전투 대상')});
     else if (choosesOrdinary(w, start))

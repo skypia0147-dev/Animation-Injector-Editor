@@ -201,17 +201,6 @@ export function viewIssues(w: Workspace): Issue[] {
           v1: label[a.view],
         })
       );
-    // Only an event start names its actor; an input start is the player's.
-    if (
-      view === 'first' &&
-      w.starts.some(s => s.mode === 'event' && s.actor === 'npc' && s.to && 'action' in s.to && s.to.action === a.uid)
-    )
-      warn(
-        a.uid,
-        tr('{v0}: NPC는 1인칭 동작을 재생하지 않습니다. 시작 대상을 플레이어로 바꾸거나 인칭을 바꾸세요.', {
-          v0: name(a),
-        })
-      );
     // The clip is the path under Actors\Character (third) and under _1stPerson (first person).
     for (const s of a.config.steps)
       if (isFirstPersonClip(s.clip))

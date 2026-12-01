@@ -144,7 +144,7 @@ export function startXml(x: Writer, s: StartCard): Xml {
     ...(s.mode === 'combat'
       ? {combat: 'npc', every: s.every !== undefined && s.every !== 0.5 ? String(s.every) : undefined}
       : s.mode === 'event'
-        ? {event: s.event, actor: s.actor === 'both' ? undefined : s.actor}
+        ? {event: s.event}
         : s.control
           ? {control: s.control}
           : {key: s.key || undefined, gamepad: s.gamepad ? gamepadXml(s.gamepad) : undefined}),

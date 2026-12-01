@@ -44,9 +44,9 @@ export type StartCard = {
   gamepad: number;
   /** A game control instead of the key and button (runtime 0.12.292): every device's binding. */
   control?: GameControl;
+  /** An event start plays on the actor that sent the event, the player or an NPC alike (runtime 1.1.1, user decision
+   *  12-01): who may start it is a condition (actorType). The old sender field (`actor`) is dropped on reading. */
   event: string;
-  /** '' while just added from 「＋ 설정」 and not chosen yet (11-02: nothing is chosen for the user). */
-  actor: 'both' | 'player' | 'npc' | '';
   /** A pair's event start: the actor's combat target as the partner. A start whose card plays no pair (runtime
    *  0.12.299): 'nearest' is the actor ahead (range, angle), 'combatTarget' the sender's combat target. */
   target: 'nearest' | 'combatTarget' | '';
@@ -275,7 +275,6 @@ export function newStart(w: Workspace, position: Position, mode: StartCard['mode
     key: '',
     gamepad: 0,
     event: '',
-    actor: 'both',
     target: 'nearest',
     press: mode === 'input' ? '' : 'down',
     cooldown: 0,

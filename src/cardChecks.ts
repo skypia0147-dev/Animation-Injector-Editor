@@ -56,6 +56,9 @@ export const checkKinds = [
 export function checkCards(w: any) {
   const {starts, cards, order} = w;
   if (!Array.isArray(starts) || starts.length > 500) throw Error(tr('시작 카드 목록 형식 오류'));
+  // An event start's sender (`actor`, editor 1.0.6 and before) is read and dropped: the runtime plays an event start
+  // on whoever sends it (1.1.1, user decision 12-01), so an older project opens as both.
+  for (const s of starts) if (s && typeof s === 'object' && 'actor' in s) delete s.actor;
   if (!Array.isArray(cards) || cards.length > 2000) throw Error(tr('조건 카드 목록 형식 오류'));
   if (!Array.isArray(order) || order.length > 5000 || order.some((u: unknown) => typeof u !== 'string'))
     throw Error(tr('순서 형식 오류'));
@@ -73,7 +76,6 @@ export function checkCards(w: any) {
       !number(s.gamepad, 0, 65535) ||
       (s.control !== undefined && !isGameControl(s.control)) ||
       typeof s.event !== 'string' ||
-      !['both', 'player', 'npc', ''].includes(s.actor) ||
       !['nearest', 'combatTarget', ''].includes(s.target) ||
       (s.range !== undefined && !number(s.range, 1, 2000)) ||
       (s.angle !== undefined && !number(s.angle, 1, 360)) ||
@@ -97,7 +99,6 @@ export function checkCards(w: any) {
             'gamepad',
             'control',
             'event',
-            'actor',
             'target',
             'range',
             'angle',
@@ -302,7 +303,6 @@ export function cardIssues(w: Workspace): Issue[] {
       if (s.block) err(s.uid, tr('전투 중 NPC 시작에는 바닐라 차단을 쓰지 않습니다.'));
     } else if (!eventOk(s.event)) err(s.uid, tr('시작 이벤트 이름을 입력하세요.'));
     // A setting just added from 「＋ 설정」 and not chosen yet (11-02).
-    if (s.mode === 'event' && s.actor === '') err(s.uid, tr('보낸 쪽을 선택하세요.'));
     if (s.target === '') err(s.uid, tr('대상을 선택하세요.'));
     if (s.block) {
       const e = eventListError(s.block.events);

@@ -26,7 +26,6 @@ export const startMode = (s: StartCard, mode: StartCard['mode']): Partial<StartC
         gamepad: 0,
         control: undefined,
         event: '',
-        actor: 'both',
         target: 'nearest',
         range: undefined,
         angle: undefined,
@@ -36,10 +35,9 @@ export const startMode = (s: StartCard, mode: StartCard['mode']): Partial<StartC
     : mode === 'event'
       ? {mode: 'event', key: '', gamepad: 0, press: 'down', every: undefined}
       : // The key and its press are the user's to pick (11-02).
-        {mode: 'input', event: '', actor: 'both', target: 'nearest', key: s.key, press: '', every: undefined};
+        {mode: 'input', event: '', target: 'nearest', key: s.key, press: '', every: undefined};
 /** A start's setting back to its default (「기본값으로」): it leaves the card. */
 export const startDefaults = {
-  actor: {actor: 'both'},
   partner: {target: 'nearest'},
   target: {target: 'nearest', range: undefined, angle: undefined},
   cooldown: {cooldown: 0},

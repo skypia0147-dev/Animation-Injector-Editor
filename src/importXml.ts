@@ -589,7 +589,6 @@ export function importWorkspaceXml(text: string): Workspace {
       gamepad: k.gamepad,
       ...(k.control ? {control: k.control} : {}),
       event,
-      actor: choice(n, 'actor', ['both', 'player', 'npc'], 'both'),
       target: choice(n, 'target', ['nearest', 'combatTarget'], 'nearest'),
       ...(n.attrs.range !== undefined ? {range: num(n, 'range', 200)} : {}),
       ...(n.attrs.angle !== undefined ? {angle: num(n, 'angle', 90)} : {}),
