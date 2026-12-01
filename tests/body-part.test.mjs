@@ -102,6 +102,112 @@ test(
   }
 );
 
+// body="lower" (runtime 1.1.1): the pelvis and legs, read and written back, loaded by the runtime's checker; facing
+// stays the upper body's.
+test('a lower body action reads in, writes back unchanged and is what the runtime loads', needsChecker, () => {
+  const lower = `<?xml version="1.0" encoding="utf-8"?>
+<AnimationSet version="6" id="PivotTurn">
+  <Start event="AI_Turn_RightToLeft" actor="player" to="TurnRightToLeft"/>
+  <Action id="TurnRightToLeft" clip="Animations\\turn_r_to_l.hkx" body="lower" enter="0.05">
+    <Exit at="end-0" blend="0.1"/>
+  </Action>
+</AnimationSet>
+`;
+  const w = importWorkspaceXml(lower);
+  assert.deepEqual(errors(w), []);
+  assert.equal(byId(w, 'TurnRightToLeft').config.body, 'lower');
+  assert.equal(bodyChipValue(byId(w, 'TurnRightToLeft')), '하체');
+  const xml = compileWorkspace(w);
+  assert.equal(compileWorkspace(importWorkspaceXml(xml)), xml);
+  assert.match(xml, /<Action id="TurnRightToLeft"[^>]*body="lower"/);
+  mkdirSync('tests/generated/body', {recursive: true});
+  writeFileSync('tests/generated/body/Lower.xml', xml);
+  execFileSync(checker, ['tests/generated/body/Lower.xml']);
+  assert.throws(() => setActionFacing(w, byId(w, 'TurnRightToLeft').uid, true));
+  assert.throws(() => importWorkspaceXml(lower.replace('body="lower"', 'body="lower" facing="camera"')));
+});
+
+// A lower action's move cancel (runtime 1.1.1, 12-01): offered and kept on the lower body only, in seconds.
+test('a lower action takes a move cancel in seconds; the other parts do not', needsChecker, () => {
+  const turn = `<?xml version="1.0" encoding="utf-8"?>
+<AnimationSet version="6" id="PivotTurn">
+  <Start event="AI_Turn_ForwardToBack" actor="player" to="Turn"/>
+  <Action id="Turn" clip="Animations\\turn_f_to_b_l.hkx" body="lower" enter="0.12">
+    <MoveCancel at="0.7" blend="0.2"/>
+    <Exit blend="0.2"/>
+  </Action>
+</AnimationSet>
+`;
+  const w = importWorkspaceXml(turn);
+  assert.deepEqual(errors(w), []);
+  const xml = compileWorkspace(w);
+  assert.equal(compileWorkspace(importWorkspaceXml(xml)), xml);
+  assert.match(xml, /<MoveCancel at="0.7"/);
+  mkdirSync('tests/generated/body', {recursive: true});
+  writeFileSync('tests/generated/body/LowerMoveCancel.xml', xml);
+  execFileSync(checker, ['tests/generated/body/LowerMoveCancel.xml']);
+  const graph = flatGraph(w);
+  const card = graph.nodes.find(n => n.kind === 'hkxPlay' && n.action === byId(w, 'Turn').uid).id;
+  const recoveryOffer = contextualAdds(w, card, graph).find(o => o.kind === 'notify:recovery');
+  assert.ok(recoveryOffer, 'offered on the lower body');
+  // On an event: the card's problem. On an arm: not allowed on a part action.
+  const onEvent = importWorkspaceXml(turn);
+  byId(onEvent, 'Turn').config.recovery.at = {...byId(onEvent, 'Turn').config.recovery.at, basis: 'event', event: 'Go'};
+  assert.ok(bodyIssues(onEvent).some(i => i.message.includes('초로 정합니다')));
+  const whole = importWorkspaceXml(turn);
+  const arm = setActionBody(whole, byId(whole, 'Turn').uid, 'rightArm');
+  assert.ok(bodyIssues(arm).some(i => i.message.includes('이동키 취소')));
+});
+
+// A lower action's rotation window (runtime 1.1.1, 12-01): offered and kept on the lower body only, as a window.
+test('a lower action takes a rotation window; not locked, and not on the other parts', needsChecker, () => {
+  const turn = `<?xml version="1.0" encoding="utf-8"?>
+<AnimationSet version="6" id="PivotTurn">
+  <Start event="AI_Turn_ForwardToBack" actor="player" to="Turn"/>
+  <Action id="Turn" clip="Animations\\turn_f_to_b_l.hkx" body="lower" enter="0.12">
+    <Rotate from="0.1" until="end-0.2"/>
+    <Exit blend="0.2"/>
+  </Action>
+</AnimationSet>
+`;
+  const w = importWorkspaceXml(turn);
+  assert.deepEqual(errors(w), []);
+  const xml = compileWorkspace(w);
+  assert.equal(compileWorkspace(importWorkspaceXml(xml)), xml);
+  assert.match(xml, /<Rotate from="0.1" until="end-0.2"/);
+  mkdirSync('tests/generated/body', {recursive: true});
+  writeFileSync('tests/generated/body/LowerRotate.xml', xml);
+  execFileSync(checker, ['tests/generated/body/LowerRotate.xml']);
+  const graph = flatGraph(w);
+  const card = graph.nodes.find(n => n.kind === 'hkxPlay' && n.action === byId(w, 'Turn').uid).id;
+  const offers = contextualAdds(w, card, graph).map(o => o.kind);
+  assert.ok(
+    offers.includes('notify:rotate') || !!w.actions[0].config.slots.rotate.enabled,
+    'rotation on the lower body'
+  );
+  const locked = importWorkspaceXml(turn);
+  byId(locked, 'Turn').config.rotationLocked = true;
+  assert.ok(bodyIssues(locked).some(i => i.message.includes('구간 허용으로만')));
+  const whole = importWorkspaceXml(turn);
+  const upper = setActionBody(whole, byId(whole, 'Turn').uid, 'upper');
+  assert.ok(bodyIssues(upper).some(i => i.message.includes('회전 허용')));
+});
+
+test('a lower card offers the rotation window it does not have yet', () => {
+  const w = importWorkspaceXml(`<?xml version="1.0" encoding="utf-8"?>
+<AnimationSet version="6" id="PivotTurn">
+  <Start event="AI_Turn_ForwardToBack" actor="player" to="Turn"/>
+  <Action id="Turn" clip="Animations\\turn_f_to_b_l.hkx" body="lower"/>
+</AnimationSet>
+`);
+  const graph = flatGraph(w);
+  const card = graph.nodes.find(n => n.kind === 'hkxPlay' && n.action === byId(w, 'Turn').uid).id;
+  const offers = contextualAdds(w, card, graph).map(o => o.kind);
+  assert.ok(offers.includes('notify:rotate'));
+  assert.ok(offers.includes('notify:recovery'));
+  assert.ok(!offers.includes('notify:iframe'));
+});
+
 test('picking a part drops what a part action does not take; a pair, putdown or creature stays whole', () => {
   let w = importWorkspaceXml(
     PARTS.replace(

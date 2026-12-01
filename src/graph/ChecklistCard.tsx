@@ -846,15 +846,19 @@ function BodyFields({
           <option value="">{tr('전신 (기본)')}</option>
           {bodyParts.map(b => (
             <option key={b} value={b}>
-              {b === 'upper' ? tr('상체 — 척추부터 위') : bodyLabel(b)}
+              {b === 'upper' ? tr('상체 — 척추부터 위') : b === 'lower' ? tr('하체 — 골반·다리') : bodyLabel(b)}
             </option>
           ))}
         </select>
       </DetailRow>
       <p className="set-help">
-        {action.config.body
-          ? tr('다리는 이동 애니메이션 그대로라 재생하는 동안 걷고 달릴 수 있습니다. 3인칭에서만 재생합니다.')
-          : tr('상체나 한쪽 팔을 고르면 재생하는 동안 걷고 달릴 수 있습니다(3인칭).')}
+        {action.config.body === 'lower'
+          ? tr(
+              '골반·다리만 이 HKX이고 상체는 지금 무기 자세 그대로라, 클립 하나가 모든 무기에 맞습니다. 재생하는 동안 HKX의 AMR 주석(animmotion)으로 움직입니다. 3인칭에서만, 잠행 중에는 시작하지 않습니다.'
+            )
+          : action.config.body
+            ? tr('다리는 이동 애니메이션 그대로라 재생하는 동안 걷고 달릴 수 있습니다. 3인칭에서만 재생합니다.')
+            : tr('상체나 한쪽 팔을 고르면 재생하는 동안 걷고 달릴 수 있습니다(3인칭).')}
       </p>
       {action.config.body === 'upper' && (
         <>

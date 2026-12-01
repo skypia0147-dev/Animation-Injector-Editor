@@ -149,7 +149,7 @@ export function NotifyDetails({
           </select>
         </DetailRow>
       )}
-      {id === 'rotate' && !pair && (
+      {id === 'rotate' && !pair && p.body !== 'lower' && (
         <DetailRow label={tr('회전 방식')} hint={t('tip.rotationRecovery')}>
           <select
             aria-label={tr('회전 방식')}

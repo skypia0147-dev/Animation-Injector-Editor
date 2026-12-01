@@ -99,9 +99,9 @@ export function stripExtensions(value: any): unknown {
     if (typeof p.rig !== 'string' || p.rig === 'character' || !pairedRigs.some(r => r.id === p.rig)) fail();
     delete p.rig;
   }
-  // A part action (runtime 1.0.9): the upper body or one arm.
+  // A part action (runtime 1.0.9): the upper body or one arm; the lower body (runtime 1.1.1).
   if (p?.body !== undefined) {
-    if (!['upper', 'rightArm', 'leftArm'].includes(p.body)) fail();
+    if (!['upper', 'rightArm', 'leftArm', 'lower'].includes(p.body)) fail();
     delete p.body;
   }
   // The upper body's direction: camera only (the legs' heading is the default, not written).

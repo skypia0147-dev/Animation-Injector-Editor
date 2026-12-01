@@ -1277,10 +1277,10 @@ export const fromKorean: Record<string, readonly [string, string, string]> = {
     'blockWhen は block と一緒に書きます',
     'blockWhen 需与 block 一起写',
   ],
-  'body는 upper, rightArm, leftArm 중 하나입니다: ': [
-    'body is one of upper, rightArm, leftArm: ',
-    'bodyはupper、rightArm、leftArmのいずれかです: ',
-    'body为upper、rightArm、leftArm之一: ',
+  'body는 upper, rightArm, leftArm, lower 중 하나입니다: ': [
+    'body is one of upper, rightArm, leftArm, lower: ',
+    'bodyはupper、rightArm、leftArm、lowerのいずれかです: ',
+    'body为upper、rightArm、leftArm、lower之一: ',
   ],
   'body는 사람(character) 동작에만 씁니다': [
     'body is for character actions only',
@@ -1866,6 +1866,16 @@ export const fromKorean: Record<string, readonly [string, string, string]> = {
     "{v0}: a transition into or out of a part action takes no blend (the destination's start blend carries it).",
     '{v0}: 部位動作に入る・出る遷移にはブレンドを使いません(到着動作の開始ブレンドでつながります)。',
     '{v0}: 进入或离开部位动作的转换不使用混合(由目标动作的开始混合衔接)。',
+  ],
+  '{v0}: 하체 동작의 회전은 구간 허용으로만 정합니다.': [
+    "{v0}: a lower body action's rotation is set only as a window.",
+    '{v0}: 下半身動作の回転は区間許可でのみ指定します。',
+    '{v0}: 下半身动作的旋转只能以区间允许指定。',
+  ],
+  '{v0}: 하체 동작의 이동키 취소는 클립 시작부터의 초로 정합니다.': [
+    "{v0}: a lower body action's move cancel is set in seconds from the clip's start.",
+    '{v0}: 下半身動作の移動キー取消はクリップ開始からの秒で指定します。',
+    '{v0}: 下半身动作的移动键取消以从片段开始的秒数指定。',
   ],
   '{v0}: 부위 동작에는 쓸 수 없습니다: {items}': [
     '{v0}: not allowed on a part action: {items}',
@@ -3996,6 +4006,14 @@ export const fromKorean: Record<string, readonly [string, string, string]> = {
   ],
   상체: ['Upper body', '上半身', '上半身'],
   '상체 — 척추부터 위': ['Upper body — the spine and up', '上半身 — 背骨から上', '上半身 — 脊柱以上'],
+  '하체 — 골반·다리': ['Lower body — the pelvis and legs', '下半身 — 骨盤と脚', '下半身 — 骨盆和腿'],
+  하체: ['Lower body', '下半身', '下半身'],
+  '골반·다리만 이 HKX이고 상체는 지금 무기 자세 그대로라, 클립 하나가 모든 무기에 맞습니다. 재생하는 동안 HKX의 AMR 주석(animmotion)으로 움직입니다. 3인칭에서만, 잠행 중에는 시작하지 않습니다.':
+    [
+      "Only the pelvis and legs are this HKX's and the upper body keeps the weapon's stance, so one clip fits every weapon. While it plays, the actor moves by the HKX's AMR annotations (animmotion). Third person only; it does not start while sneaking.",
+      'このHKXは骨盤と脚だけで、上半身は今の武器の構えのままなので、1つのクリップがすべての武器に合います。再生中はHKXのAMR注釈(animmotion)で移動します。3人称のみ、スニーク中は始まりません。',
+      '此HKX只作用于骨盆和腿，上半身保持当前武器的姿势，因此一个剪辑适用于所有武器。播放期间按HKX的AMR注释(animmotion)移动。仅第三人称，潜行时不会开始。',
+    ],
   '상체 방향': ['Upper body direction', '上半身の向き', '上半身朝向'],
   '상체 방향은 부위가 상체일 때만 정합니다.': [
     "The upper body's direction is set only when the part is the upper body.",

@@ -1,6 +1,7 @@
 // Part actions (runtime 1.0.9, <Action body="upper|rightArm|leftArm">, AnimationInjector runtime/BodyPart.h): the
 // HKX plays on the upper body or one arm while the legs keep the locomotion, so the player moves freely. Third person
-// only. Its transitions are a full-body action's (charge, 11-20: a start and hold on the upper body while walking, the
+// only. body="lower" (runtime 1.1.1): the other way round, the HKX's pelvis and legs under the stance the graph plays
+// (one clip for every weapon); the actor moves by the HKX's AMR annotations and it does not start while sneaking. Its transitions are a full-body action's (charge, 11-20: a start and hold on the upper body while walking, the
 // release on the whole body), except a movement transition (it plays while moving) and a transition's blend (the
 // destination's enter blend crosses). Never a pair, a carry's putdown or a creature's action.
 import type {Action, Workspace} from './workspace.ts';
@@ -9,10 +10,18 @@ import {clone} from './model.ts';
 import {tr} from './i18n/korean.ts';
 import {isCreatureRig, actionRig} from './creatureRig.ts';
 
-export type BodyPart = 'upper' | 'rightArm' | 'leftArm';
-export const bodyParts: readonly BodyPart[] = ['upper', 'rightArm', 'leftArm'];
+export type BodyPart = 'upper' | 'rightArm' | 'leftArm' | 'lower';
+export const bodyParts: readonly BodyPart[] = ['upper', 'rightArm', 'leftArm', 'lower'];
 export const bodyLabel = (part: BodyPart | undefined) =>
-  part === 'upper' ? tr('상체') : part === 'rightArm' ? tr('오른팔') : part === 'leftArm' ? tr('왼팔') : tr('전신');
+  part === 'upper'
+    ? tr('상체')
+    : part === 'rightArm'
+      ? tr('오른팔')
+      : part === 'leftArm'
+        ? tr('왼팔')
+        : part === 'lower'
+          ? tr('하체')
+          : tr('전신');
 /** The part an action plays on; undefined = the whole body. */
 export const actionBody = (a: Action): BodyPart | undefined => a.config.body;
 export const isPart = (a: Action | undefined) => !!a?.config.body;
@@ -50,6 +59,11 @@ export const partHiddenAdds: readonly string[] = [
   'notify:cost',
   'notify:recovery',
 ];
+/** Whether a part action's 「+ 기능」 menu leaves `kind` out: a lower action takes the movement (and the engine locks
+ *  the turn while it does), so it alone keeps the move cancel and the rotation window (runtime 1.1.1, 12-01). */
+const lowerKeeps = ['notify:recovery', 'notify:rotate'];
+export const partHides = (body: BodyPart, kind: string) =>
+  partHiddenAdds.includes(kind) && !(body === 'lower' && lowerKeeps.includes(kind));
 
 /** A part loop's maxHold when the XML names none: 3 s with a charge release from it (on="release"), else until it
  *  is ended (0). */
@@ -108,12 +122,16 @@ export function bodyIssues(w: Workspace): Issue[] {
     if (fixed) err(a.uid, name(a) + ': ' + fixedWholeReason(fixed));
     const p = a.config,
       items: string[] = [];
-    if (p.slots.rotate.enabled) items.push(tr('회전 허용'));
+    if ((p.slots.rotate.enabled || p.rotationLocked) && p.body !== 'lower') items.push(tr('회전 허용'));
+    if (p.body === 'lower' && p.rotationLocked)
+      err(a.uid, tr('{v0}: 하체 동작의 회전은 구간 허용으로만 정합니다.', {v0: name(a)}));
     if (p.slots.iframe.enabled) items.push(tr('피해 면역'));
     if (p.slots.armor.enabled) items.push(tr('스태거 면역'));
     if (p.slots.time.enabled) items.push(tr('시간 배율'));
     if (p.cost.enabled) items.push(tr('자원 소모'));
-    if (p.recovery.enabled) items.push(tr('이동키 취소'));
+    if (p.recovery.enabled && p.body !== 'lower') items.push(tr('이동키 취소'));
+    if (p.recovery.enabled && p.body === 'lower' && p.recovery.at.basis !== 'seconds')
+      err(a.uid, tr('{v0}: 하체 동작의 이동키 취소는 클립 시작부터의 초로 정합니다.', {v0: name(a)}));
     if (p.suppress) items.push(tr('이벤트 차단'));
     if (a.cameraEnabled) items.push(tr('카메라 복구'));
     if (w.qtes?.some(q => q.owner === a.uid)) items.push('QTE');

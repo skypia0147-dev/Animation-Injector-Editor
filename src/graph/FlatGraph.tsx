@@ -369,12 +369,17 @@ const RegistryCardBody = memo(function RegistryCardBody(_: {w: Workspace}) {
 function GatedRegistry() {
   return <RegistryCardBody w={useContext(CardGate)!.w} />;
 }
-// The locomotion ladders draw only when they change.
-const LocomotionCardBody = memo(function LocomotionCardBody(_: {locomotion: Workspace['locomotion']}) {
+// The locomotion ladders draw only when they or the HKX library change: the own trees' and stances' file counts
+// are read from the library (a dropped HKX left 「전용 파일 0/18」 until something else redrew the card).
+const LocomotionCardBody = memo(function LocomotionCardBody(_: {
+  locomotion: Workspace['locomotion'];
+  assets: Workspace['assets'];
+}) {
   return <LocomotionBody />;
 });
 function GatedLocomotion() {
-  return <LocomotionCardBody locomotion={useContext(CardGate)!.w.locomotion} />;
+  const w = useContext(CardGate)!.w;
+  return <LocomotionCardBody locomotion={w.locomotion} assets={w.assets} />;
 }
 /** The "시작" row under an HKX card's title (mockup A, 10-20): how the action starts. A key or event picks its start
  *  card; nothing yet offers a start key or event (as the card's right-click menu does). */

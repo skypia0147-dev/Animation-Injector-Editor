@@ -309,7 +309,10 @@ const pieces = [
   {en: 'blockWhen goes together with block', ...trFragment('blockWhen은 block과 함께 씁니다')},
   {en: 'body is for character actions only', ...trFragment('body는 사람(character) 동작에만 씁니다')},
   {en: 'body is for ordinary actions (Action) only', ...trFragment('body는 일반 동작(Action)에만 씁니다')},
-  {en: 'body is one of upper, rightArm, leftArm: ', ...trFragment('body는 upper, rightArm, leftArm 중 하나입니다: ')},
+  {
+    en: 'body is one of upper, rightArm, leftArm, lower: ',
+    ...trFragment('body는 upper, rightArm, leftArm, lower 중 하나입니다: '),
+  },
   {
     en: 'bufferFrom goes with a buffered window that opens later (from)',
     ...trFragment('bufferFrom은 선입력을 받고 나중에 열리는(from) 구간과 함께 씁니다'),
