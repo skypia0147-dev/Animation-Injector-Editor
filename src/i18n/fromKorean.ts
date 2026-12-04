@@ -38,9 +38,7 @@ export const fromKorean: Record<string, readonly [string, string, string]> = {
   ' · 상대': [' · partner', ' · 相手', ' · 搭档'],
   ' · 새 이벤트 이름': [' · New event name', ' · 新規イベント名', ' · 新事件名称'],
   ' · 수렴선': [' · Converging lines', ' · 収束線', ' · 汇聚线'],
-  ' · 쓰이지 않음': [' · not used', ' · 使われません', ' · 未使用'],
   ' · 이 카드로 이동': [' · go to this card', ' · このカードへ移動', ' · 转到此卡片'],
-  ' · 이동 거리 주석 {n}': [' · movement annotations {n}', ' · 移動距離の注釈 {n}', ' · 移动距离注释 {n}'],
   ' · 이전 동작에서 전환': [' · transition from previous action', ' · 前のアクションから遷移', ' · 从前一动作过渡'],
   ' · 주석 확인 {n}': [' · check annotations {n}', ' · 注釈を確認 {n}', ' · 检查注释 {n}'],
   ' · 카메라 복구': [' · Camera restore', ' · カメラ復帰', ' · 恢复相机'],
@@ -116,6 +114,11 @@ export const fromKorean: Record<string, readonly [string, string, string]> = {
     '0.05 to 5. 1 is normal speed, 0.5 half speed. It changes only when the player plays it.',
     '0.05〜5。1 が通常速度、0.5 で半分の速度です。プレイヤーが再生するときだけ変わります。',
     '0.05~5。1 为正常速度，0.5 为一半速度。仅在玩家播放时改变。',
+  ],
+  '0.15초에 걸쳐 방향 사이를 섞음': [
+    'Mixes between directions over 0.15 s',
+    '0.15 秒かけて方向の間を混ぜる',
+    '在 0.15 秒内混合方向之间',
   ],
   '0은 작은 경직, 1은 큰 경직입니다. 감쇠가 곱해집니다.': [
     '0 is a small stagger, 1 a large one. The falloff is applied.',
@@ -285,6 +288,11 @@ export const fromKorean: Record<string, readonly [string, string, string]> = {
   ],
   '>를 쓰지 않습니다': ['> is not used', '>は使いません', '>不使用'],
   'A · 수축 원형': ['A · Shrinking Circle', 'A · 収縮サークル', 'A · 汇聚圆形'],
+  'AI_Turn_* 이벤트 (하체 전환 동작용)': [
+    'AI_Turn_* events (for lower body turn actions)',
+    'AI_Turn_* イベント（下半身の切り替え動作用）',
+    'AI_Turn_* 事件（用于下半身转向动作）',
+  ],
   'AI는 주석 명령 전용 이벤트 이름입니다(0.12.274): AI.CamShake|세기|시간': [
     'AI is the event name reserved for annotation commands (0.12.274): AI.CamShake|strength|duration',
     'AI は注釈コマンド専用のイベント名です(0.12.274): AI.CamShake|強さ|時間',
@@ -1380,11 +1388,6 @@ export const fromKorean: Record<string, readonly [string, string, string]> = {
     'form は 16 進数の ID である必要があります',
     'form 必须是十六进制 ID',
   ],
-  'full은 from보다 커야 합니다': [
-    'full must be greater than from',
-    'full は from より大きくなければなりません',
-    'full 必须大于 from',
-  ],
   'input, key·gamepad, control 중 하나만 씁니다': [
     'Write only one of input, key/gamepad or control',
     'input、key・gamepad、control のうち一つだけ書きます',
@@ -1520,11 +1523,6 @@ export const fromKorean: Record<string, readonly [string, string, string]> = {
       'set 为 1HM, 2HM, 2HW, H2H, Bow, CrossBow, Magic, MagicCast, Sheathed, Sneak, Block1HM, Block2HM, Block2HW, BlockH2H, BlockBow, BlockSneak 之一: ',
     ],
   'set은 {sets} 중 하나입니다: ': ['set is one of {sets}: ', 'set は {sets} のいずれかです: ', 'set 为 {sets} 之一: '],
-  'side는 right 또는 left입니다: ': [
-    'side is right or left: ',
-    'side は right か left です：',
-    'side 为 right 或 left：',
-  ],
   'signal은 사람(캐릭터) 동작에만 씁니다': [
     'signal is only for human (character) actions',
     'signal は人間（キャラクター）のアクション専用です',
@@ -1631,16 +1629,6 @@ export const fromKorean: Record<string, readonly [string, string, string]> = {
     'view is one of third, first and both',
     'view は third・first・both のいずれかです',
     'view 为 third、first、both 之一',
-  ],
-  'walk·run은 방향 이름 앞까지의 경로입니다(예: Animations\\bowdrawn_walk): ': [
-    'walk and run are paths up to the direction name (for example Animations\\bowdrawn_walk): ',
-    'walk・run は方向名の手前までのパスです（例：Animations\\bowdrawn_walk）：',
-    'walk·run 是到方向名之前的路径（例：Animations\\bowdrawn_walk）：',
-  ],
-  'walk나 run 중 하나는 지정해야 합니다': [
-    'Set walk or run',
-    'walk か run のどちらかを指定してください',
-    '必须指定 walk 或 run',
   ],
   'weapon은 2HW 또는 H2H입니다: ': ['weapon is 2HW or H2H: ', 'weapon は 2HW か H2H です: ', 'weapon 为 2HW 或 H2H: '],
   'without에 쓸 수 있는 것은 enchantment·poison·perks·impact·hitEvent입니다: ': [
@@ -1832,11 +1820,6 @@ export const fromKorean: Record<string, readonly [string, string, string]> = {
       '{v0}: HKX パスが {FIRST_PERSON_FOLDER} フォルダから始まっています。一人称ファイルは一人称ファイル欄に指定してください（パスは {FIRST_PERSON_FOLDER} を除いた相対パス）。',
       '{v0}：HKX 路径从 {FIRST_PERSON_FOLDER} 文件夹开始。请在第一人称文件栏中指定第一人称文件（路径为去除 {FIRST_PERSON_FOLDER} 的相对路径）。',
     ],
-  '{v0}: NPC는 1인칭 동작을 재생하지 않습니다. 시작 대상을 플레이어로 바꾸거나 인칭을 바꾸세요.': [
-    '{v0}: NPCs cannot play first-person actions. Change the starter to the player or change the view.',
-    '{v0}: NPC は一人称アクションを再生しません。開始対象をプレイヤーに変更するか視点を変更してください。',
-    '{v0}：NPC 不会播放第一人称动作。请将起始目标更改为玩家或更改视角。',
-  ],
   '{v0}: OAR 신호 이름은 영문·숫자·_ 1~32자입니다: {v1}': [
     '{v0}: an OAR signal name is 1–32 letters, digits or _: {v1}',
     '{v0}: OAR シグナル名は英数字・_ の 1～32 文字です: {v1}',
@@ -1866,16 +1849,6 @@ export const fromKorean: Record<string, readonly [string, string, string]> = {
     "{v0}: a transition into or out of a part action takes no blend (the destination's start blend carries it).",
     '{v0}: 部位動作に入る・出る遷移にはブレンドを使いません(到着動作の開始ブレンドでつながります)。',
     '{v0}: 进入或离开部位动作的转换不使用混合(由目标动作的开始混合衔接)。',
-  ],
-  '{v0}: 하체 동작의 회전은 구간 허용으로만 정합니다.': [
-    "{v0}: a lower body action's rotation is set only as a window.",
-    '{v0}: 下半身動作の回転は区間許可でのみ指定します。',
-    '{v0}: 下半身动作的旋转只能以区间允许指定。',
-  ],
-  '{v0}: 하체 동작의 이동키 취소는 클립 시작부터의 초로 정합니다.': [
-    "{v0}: a lower body action's move cancel is set in seconds from the clip's start.",
-    '{v0}: 下半身動作の移動キー取消はクリップ開始からの秒で指定します。',
-    '{v0}: 下半身动作的移动键取消以从片段开始的秒数指定。',
   ],
   '{v0}: 부위 동작에는 쓸 수 없습니다: {items}': [
     '{v0}: not allowed on a part action: {items}',
@@ -1917,6 +1890,16 @@ export const fromKorean: Record<string, readonly [string, string, string]> = {
     '{v0}: a pair cannot transition to a part action.',
     '{v0}: ペアから部位動作へは遷移できません。',
     '{v0}: 配对不能转换到部位动作。',
+  ],
+  '{v0}: 하체 동작의 이동키 취소는 클립 시작부터의 초로 정합니다.': [
+    "{v0}: a lower body action's move cancel is set in seconds from the clip's start.",
+    '{v0}: 下半身動作の移動キー取消はクリップ開始からの秒で指定します。',
+    '{v0}: 下半身动作的移动键取消以从片段开始的秒数指定。',
+  ],
+  '{v0}: 하체 동작의 회전은 구간 허용으로만 정합니다.': [
+    "{v0}: a lower body action's rotation is set only as a window.",
+    '{v0}: 下半身動作の回転は区間許可でのみ指定します。',
+    '{v0}: 下半身动作的旋转只能以区间允许指定。',
   ],
   '{v0}을(를) 다른 설정으로 두 번 실행합니다.': [
     'Runs {v0} twice with different settings.',
@@ -1977,8 +1960,6 @@ export const fromKorean: Record<string, readonly [string, string, string]> = {
     '{where}：未知手柄按钮 {text}（A B X Y LB RB LT RT LS RS Start Back Up Down Left Right 或 code:数字）',
   ],
   '{where}: 없는 HKX {id}': ['{where}: no HKX {id}', '{where}: 存在しない HKX {id}', '{where}：不存在的 HKX {id}'],
-  '° 부터': ['° from', '° から', '° 起'],
-  '° 에서 전부': ['° wholly at', '° で完全', '° 时完全'],
   '· 값': ['· Values', '· 値', '· 值'],
   '→ 전환': ['→ Transition', '→ 遷移', '→ 过渡'],
   '● 시뮬레이션 보는 중': ['● Showing simulation', '● シミュレーション表示中', '● 正在查看模拟'],
@@ -2082,11 +2063,6 @@ export const fromKorean: Record<string, readonly [string, string, string]> = {
     'The same set is left out twice: ',
     '同じ set を 2 回除外しました: ',
     '同一 set 被排除了两次: ',
-  ],
-  '같은 side를 두 번 지정했습니다: ': [
-    'The same side is set twice: ',
-    '同じ side が2回指定されています：',
-    '同一 side 指定了两次：',
   ],
   '같은 weapon을 두 번 지정했습니다: ': [
     'The same weapon is named twice: ',
@@ -2248,8 +2224,8 @@ export const fromKorean: Record<string, readonly [string, string, string]> = {
   거짓: ['False', '偽', '为假'],
   걷기: ['Walk', '歩行', '行走'],
   '걷기 → 정지': ['Walk → stop', '歩き → 停止', '行走 → 停止'],
-  '걷기 파일': ['Walk files', '歩きファイル', '走路文件'],
   '걷기·뛰기': ['Walk / run', '歩く・走る', '行走·奔跑'],
+  '걷는 중 방향 전환': ['Turning while walking', '歩行中の方向転換', '行走中转向'],
   검: ['Sword', '剣', '剑'],
   '검사 값': ['Test value', '判定値', '检测值'],
   '검사 대상': ['Check target', '検査対象', '检查目标'],
@@ -2404,11 +2380,17 @@ export const fromKorean: Record<string, readonly [string, string, string]> = {
     'ゲーム内では画面に表示されません。プレビューでは入力確認用に薄く表示されます。',
     '游戏中不会在屏幕上显示。预览中以淡化形式显示以供确认输入。',
   ],
-  '게임은 이동 선언을 SKSE/Plugins/AnimationInjector/Locomotion/Locomotion.xml 한 파일에서만 읽습니다. 여러 모드가 이 파일을 넣으면 모드 관리자에서 우선순위가 높은 모드의 파일 하나가 통째로 쓰입니다. 재생 빠르기는 캐릭터의 실제 속도를 따라가고, 걷기와 달리기는 서로 바꿀 때와 멈출 때만 섞입니다. 적을 숫자는 없습니다.':
+  '게임은 걸을 때도 방향 값을 0.08초 만에 바꿔 방향이 끊겨 보입니다. 걷는 속도(초당 60~200)에서는 방향 블렌드가 0.15초 시간 상수로 따라갑니다. 달리기·출발·정지·반대 방향 전환은 그대로입니다.':
     [
-      "The game reads the locomotion from one file only: SKSE/Plugins/AnimationInjector/Locomotion/Locomotion.xml. When several mods ship it, the file of the mod with the highest priority in the mod manager is used whole. Playback follows the character's actual speed, and walk and run mix only while changing between them and while stopping. There are no numbers to write.",
-      'ゲームは移動の宣言を SKSE/Plugins/AnimationInjector/Locomotion/Locomotion.xml の 1 ファイルからだけ読みます。複数の Mod がこのファイルを入れると、Mod マネージャーで優先度が高い Mod のファイル 1 つが丸ごと使われます。再生の速さはキャラクターの実際の速度に追従し、歩きと走りは切り替えるときと止まるときだけ混ざります。書く数値はありません。',
-      '游戏只从 SKSE/Plugins/AnimationInjector/Locomotion/Locomotion.xml 这一个文件读取移动声明。多个模组都带有此文件时，模组管理器中优先级最高的模组的文件会被整个采用。播放速度跟随角色的实际速度，行走与奔跑只在相互切换和停下时混合。没有需要填写的数值。',
+      'The game changes the direction value in 0.08 s even when walking, so the direction seems to cut. At walking speeds (60 to 200 a second) the direction blend follows it with a 0.15 s time constant. Running, starting, stopping and opposite turns are unchanged.',
+      'ゲームは歩くときも方向の値を 0.08 秒で変えるため、方向が途切れて見えます。歩く速さ（毎秒 60〜200）では方向のブレンドが 0.15 秒の時定数で追従します。走り・出発・停止・反対方向への切り替えはそのままです。',
+      '游戏在行走时也会在 0.08 秒内改变方向值，方向看起来会断开。在行走速度（每秒 60~200）下，方向混合以 0.15 秒的时间常数跟随。奔跑、起步、停止和反向转向保持不变。',
+    ],
+  '게임은 이동 선언을 SKSE/Plugins/AnimationInjector/Locomotion/Locomotion.xml 한 파일에서만 읽습니다. 여러 모드가 이 파일을 넣으면 모드 관리자에서 우선순위가 높은 모드의 파일 하나가 통째로 쓰입니다. 걷기·달리기 섞기와 재생 빠르기는 바닐라 그대로입니다. 적을 숫자는 없습니다.':
+    [
+      'The game reads the locomotion from one file only: SKSE/Plugins/AnimationInjector/Locomotion/Locomotion.xml. When several mods ship it, the file of the mod with the highest priority in the mod manager is used whole. The walk/run mix and the playback speed stay vanilla. There are no numbers to write.',
+      'ゲームは移動の宣言を SKSE/Plugins/AnimationInjector/Locomotion/Locomotion.xml の 1 ファイルからだけ読みます。複数の Mod がこのファイルを入れると、Mod マネージャーで優先度が高い Mod のファイル 1 つが丸ごと使われます。歩きと走りの混ざり方と再生の速さはバニラのままです。書く数値はありません。',
+      '游戏只从 SKSE/Plugins/AnimationInjector/Locomotion/Locomotion.xml 这一个文件读取移动声明。多个模组都带有此文件时，模组管理器中优先级最高的模组的文件会被整个采用。行走与奔跑的混合和播放速度保持原版。没有需要填写的数值。',
     ],
   게임패드: ['Gamepad', 'ゲームパッド', '手柄'],
   '게임패드 버튼은 정수입니다.': [
@@ -2475,6 +2457,12 @@ export const fromKorean: Record<string, readonly [string, string, string]> = {
   고정값: ['Fixed', '固定値', '固定值'],
   '고정할 팔': ['Held arm', '固定する腕', '固定手臂'],
   골반: ['Pelvis', '骨盤', '骨盆'],
+  '골반·다리만 이 HKX이고 상체는 지금 무기 자세 그대로라, 클립 하나가 모든 무기에 맞습니다. 재생하는 동안 HKX의 AMR 주석(animmotion)으로 움직입니다. 3인칭에서만, 잠행 중에는 시작하지 않습니다.':
+    [
+      "Only the pelvis and legs are this HKX's and the upper body keeps the weapon's stance, so one clip fits every weapon. While it plays, the actor moves by the HKX's AMR annotations (animmotion). Third person only; it does not start while sneaking.",
+      'このHKXは骨盤と脚だけで、上半身は今の武器の構えのままなので、1つのクリップがすべての武器に合います。再生中はHKXのAMR注釈(animmotion)で移動します。3人称のみ、スニーク中は始まりません。',
+      '此HKX只作用于骨盆和腿，上半身保持当前武器的姿势，因此一个剪辑适用于所有武器。播放期间按HKX的AMR注释(animmotion)移动。仅第三人称，潜行时不会开始。',
+    ],
   곰: ['Bear', 'クマ', '熊'],
   공간: ['Space', '空間', '空间'],
   '공간 설정은 공간 조건에서만 사용하세요.': [
@@ -2621,6 +2609,11 @@ export const fromKorean: Record<string, readonly [string, string, string]> = {
     "To use the HKX's while-playing block and the start's block together, they must be the same events",
     'その HKX の再生中の遮断（block）と開始の遮断を一緒に使うには同じイベントでなければなりません',
     '要同时使用该 HKX 播放中的阻止（block）与开始的阻止，必须是相同的事件',
+  ],
+  '그 순간 자세에서 0.2초 교차 블렌드': [
+    '0.2 s cross blend from the pose at that moment',
+    'その瞬間の姿勢から 0.2 秒のクロスブレンド',
+    '从当时的姿势进行 0.2 秒交叉混合',
   ],
   '그 앞': ['Before that', 'その前', '更前'],
   '그 외 종족 · 기본 게임': ['Other races · base game', 'その他の種族 · ベースゲーム', '其他种族 · 基础游戏'],
@@ -3033,7 +3026,7 @@ export const fromKorean: Record<string, readonly [string, string, string]> = {
   '닫힘 이벤트': ['Close event', '閉じるイベント', '关闭事件'],
   달리기: ['Run', '走行', '奔跑'],
   '달리기 → 급정지': ['Run → sudden stop', '走り → 急停止', '奔跑 → 急停'],
-  '달리기 파일': ['Run files', '走りファイル', '跑步文件'],
+  '달리다 반대 키': ['Opposite key while running', '走行中の反対キー', '奔跑时按反方向键'],
   닭: ['Chicken', 'ニワトリ', '鸡'],
   대검: ['Greatsword', '大剣', '巨剑'],
   대상: ['Target', '対象', '目标'],
@@ -3404,6 +3397,12 @@ export const fromKorean: Record<string, readonly [string, string, string]> = {
       '徒手的移动。与 1HM 相同:和原版一样使用单手武器的移动。徒手专用树:复制该移动供徒手单独使用,有 H2H_*.hkx 文件时播放这些文件(包括格挡中的移动)。使用专用树时,移动中手臂也跟随移动动画(原版中手臂保持一个固定姿势)。没有文件的方向会连同手臂一起播放单手武器的动画。',
     ],
   머리: ['Head', '頭', '头部'],
+  '멈추는 동안 가던 방향 애니메이션': [
+    'The direction it was moving in, while stopping',
+    '止まる間は進んでいた方向のアニメーション',
+    '停下期间保持原来方向的动画',
+  ],
+  '멈출 때 방향 유지': ['Direction held on a stop', '止まるときの方向維持', '停下时保持方向'],
   메뉴: ['Menu', 'メニュー', '菜单'],
   '메뉴를 여는 게임 동작(wait·favorites·tweenMenu)은 누르는 순간 메뉴가 열려 press="down"만 씁니다': [
     'a game control that opens a menu (wait, favorites, tweenMenu) opens it as it goes down: press="down" only',
@@ -3599,7 +3598,6 @@ export const fromKorean: Record<string, readonly [string, string, string]> = {
   밀쳐내기: ['Push', '押し飛ばし', '推开'],
   '밀쳐내는 힘': ['Push force', '押し飛ばす力', '推开的力'],
   바닐라: ['Vanilla', 'バニラ', '原版'],
-  '바닐라 (사용 안 함)': ['Vanilla (off)', 'バニラ（使わない）', '原版（不使用）'],
   '바닐라 (위 몸체와의 관절)': [
     'Vanilla (the joint to the body above)',
     'バニラ (上のボディとの関節)',
@@ -3611,6 +3609,12 @@ export const fromKorean: Record<string, readonly [string, string, string]> = {
     'バニラまたは一般的なイベント名です。登録した機能がゲーム全体のアニメーションで実行されます。MOD 固有の接頭辞を推奨します。',
     '这是原版或常见的事件名称。注册的功能将在整个游戏动画中运行。建议使用模组专属前缀。',
   ],
+  '바닐라는 멈추는 동안 방향 값이 바뀌어 다른 방향 애니메이션을 훑고 지나갑니다. 이동 선언이 있으면 멈출 때 가던 방향을 유지합니다.':
+    [
+      "In vanilla the direction value changes while stopping, so the stop sweeps through other directions' animations. With the locomotion, a stop keeps the direction it was moving in.",
+      'バニラでは止まる間に方向の値が変わり、ほかの方向のアニメーションをなぞって通ります。移動の宣言があると、止まるときに進んでいた方向を保ちます。',
+      '原版在停下时方向值会变化，会扫过其他方向的动画。有移动声明时，停下时保持原来的方向。',
+    ],
   바닐라처럼: ['As vanilla', 'バニラ通り', '与原版相同'],
   '바닥 충돌': ['Floor collision', '床の衝突', '地面碰撞'],
   '바이너리 응답 머리글 길이가 올바르지 않습니다.': [
@@ -3639,6 +3643,7 @@ export const fromKorean: Record<string, readonly [string, string, string]> = {
     '半径・角度・高さ・減衰・当たる対象は、対象が「範囲」のときだけ使います。',
     '半径、角度、高度、衰减和命中对象仅在目标为「范围」时使用。',
   ],
+  '반대 방향 전환': ['Turning to the opposite way', '反対方向への切り替え', '转向相反方向'],
   '반대편에게 적대적': ['Hostile to other side', '相手に敵対的', '对对方敌对'],
   '반복 동작에는 끝이 없어 Exit at을 쓸 수 없습니다': [
     'a loop has no end: no Exit at',
@@ -3714,11 +3719,6 @@ export const fromKorean: Record<string, readonly [string, string, string]> = {
   '방패 밀치기': ['Bash', 'シールドバッシュ', '盾击'],
   방향: ['Direction', '方向', '方向'],
   '방향 상관없음': ['Either way', '向きは問わない', '方向不限'],
-  '방향 이름(Forward … BackwardRight)으로 끝나는 파일을 고르세요: {clip}': [
-    'Pick a file whose name ends in a direction (Forward … BackwardRight): {clip}',
-    '方向名（Forward … BackwardRight）で終わるファイルを選んでください：{clip}',
-    '请选择以方向名（Forward … BackwardRight）结尾的文件：{clip}',
-  ],
   '방향은 래그돌의 아래·위·앞·뒤·왼쪽·오른쪽입니다.': [
     "The direction is a ragdoll's down, up, forward, backward, left or right.",
     '方向はラグドールの下・上・前・後・左・右です。',
@@ -3770,8 +3770,6 @@ export const fromKorean: Record<string, readonly [string, string, string]> = {
   '보내는 HKX': ['Sent by', '送信する HKX', '发送的 HKX'],
   '보내는 이벤트 없음': ['Sends no events', '送るイベントなし', '不发送事件'],
   '보내는 쪽': ['Sent by', '送る側', '发送方'],
-  '보낸 쪽': ['Sender', '送信側', '发送方'],
-  '보낸 쪽을 선택하세요.': ['Choose the sender.', '送信側を選択してください。', '请选择发送方。'],
   '보호 대상': ['Protected target', 'Protected 対象', 'Protected 目标'],
   '보호 상태': ['Protection', '保護状態', '保护状态'],
   '복구 이벤트 기준': ['Restore event basis', '復帰イベント基準', '恢复事件基准'],
@@ -4006,26 +4004,12 @@ export const fromKorean: Record<string, readonly [string, string, string]> = {
   ],
   상체: ['Upper body', '上半身', '上半身'],
   '상체 — 척추부터 위': ['Upper body — the spine and up', '上半身 — 背骨から上', '上半身 — 脊柱以上'],
-  '하체 — 골반·다리': ['Lower body — the pelvis and legs', '下半身 — 骨盤と脚', '下半身 — 骨盆和腿'],
-  하체: ['Lower body', '下半身', '下半身'],
-  '골반·다리만 이 HKX이고 상체는 지금 무기 자세 그대로라, 클립 하나가 모든 무기에 맞습니다. 재생하는 동안 HKX의 AMR 주석(animmotion)으로 움직입니다. 3인칭에서만, 잠행 중에는 시작하지 않습니다.':
-    [
-      "Only the pelvis and legs are this HKX's and the upper body keeps the weapon's stance, so one clip fits every weapon. While it plays, the actor moves by the HKX's AMR annotations (animmotion). Third person only; it does not start while sneaking.",
-      'このHKXは骨盤と脚だけで、上半身は今の武器の構えのままなので、1つのクリップがすべての武器に合います。再生中はHKXのAMR注釈(animmotion)で移動します。3人称のみ、スニーク中は始まりません。',
-      '此HKX只作用于骨盆和腿，上半身保持当前武器的姿势，因此一个剪辑适用于所有武器。播放期间按HKX的AMR注释(animmotion)移动。仅第三人称，潜行时不会开始。',
-    ],
   '상체 방향': ['Upper body direction', '上半身の向き', '上半身朝向'],
   '상체 방향은 부위가 상체일 때만 정합니다.': [
     "The upper body's direction is set only when the part is the upper body.",
     '上半身の向きは部位が上半身のときだけ設定します。',
     '仅当部位为上半身时才设置上半身朝向。',
   ],
-  '상체 부위 동작(부위: 상체)이 재생되는 동안, 그 HKX가 가슴을 그쪽으로 튼 각도만큼 하체를 아래 걷기·달리기로 바꿉니다(정한 각도 사이에서 섞임). 활 조준·차지처럼 상체를 옆으로 튼 동작이 정면 이동 위에서 허리가 꺾여 보이지 않게 합니다. 잠행·막기 이동에는 쓰지 않습니다.':
-    [
-      'While an upper-body part action (Body part: Upper body) plays, the legs move onto the walk and run below by how far its HKX turns the chest that way (mixed between the angles set). An action that turns the upper body aside, such as aiming a bow or a charge, then does not bend at the waist over the forward locomotion. Not used while sneaking or moving while blocking.',
-      '上半身の部位動作（部位：上半身）の再生中、そのHKXが胸をその向きにひねった角度に応じて、下半身を下の歩き・走りに切り替えます（設定した角度の間で混ぜます）。弓の照準やチャージのように上半身を横にひねる動作が、正面向きの移動の上で腰から折れて見えなくなります。スニーク・ガード中の移動には使いません。',
-      '播放上半身部位动作（部位：上半身）时，按该 HKX 将胸部朝该方向扭转的角度，把下半身换成下面的走·跑（在设定的角度之间混合）。像弓瞄准、蓄力这样把上半身侧转的动作，在正面移动上就不会在腰部折断。潜行、格挡移动不使用。',
-    ],
   '상체가 다리의 기울기·흔들림은 받지 않고 몸통 방향만 따라 돕니다(차지·물약·우산처럼 자세를 몸에 싣는 동작).': [
     "The upper body takes none of the legs' tilt and sway and only turns with the torso's heading (for actions that carry a pose: a charge, a potion, an umbrella).",
     '上半身は脚の傾きや揺れを受けず、胴体の向きにだけ合わせて回ります（チャージ・薬・傘のように姿勢を体に乗せる動作）。',
@@ -4058,8 +4042,6 @@ export const fromKorean: Record<string, readonly [string, string, string]> = {
   '서리 거미': ['Frostbite Spider', 'フロストバイト・スパイダー', '霜噬蜘蛛'],
   '서리 아트로나크': ['Frost Atronach', '氷のアトロナック', '霜元素'],
   석궁: ['Crossbow', 'クロスボウ', '弩'],
-  '섞기 시작 각도': ['Angle where mixing starts', '混ぜ始める角度', '开始混合的角度'],
-  '섞는 각도': ['Mixing angles', '混ぜる角度', '混合角度'],
   선입력: ['Input buffer', '先行入力', '预输入'],
   '선입력 시작 (초)': ['Buffer from (s)', '先行入力の開始 (秒)', '预输入起始（秒）'],
   '선입력 시작 형식 오류': ['Buffer-from format error', '先行入力の開始の形式エラー', '预输入起始格式错误'],
@@ -4574,6 +4556,11 @@ export const fromKorean: Record<string, readonly [string, string, string]> = {
   '알 수 없는 키 이름: ': ['Unknown key name: ', '不明なキー名: ', '未知的按键名称：'],
   '알 수 없는 패드 버튼: ': ['Unknown pad button: ', '不明なパッドボタン: ', '未知的手柄按钮：'],
   앞: ['Front', '前', '前'],
+  '앞↔뒤, 좌↔우로 돌 때 다른 방향을 거치지 않고 그 순간의 자세에서 0.2초 동안 섞습니다.': [
+    'A turn between forward and back or left and right mixes from the pose at that moment for 0.2 s, without passing through the other directions.',
+    '前↔後、左↔右に向きを変えるとき、ほかの方向を通らずその瞬間の姿勢から 0.2 秒かけて混ぜます。',
+    '前↔后、左↔右转向时不经过其他方向，从当时的姿势混合 0.2 秒。',
+  ],
   '앞에 블렌드 추가': ['Add blend before', '前にブレンドを追加', '在前面添加混合'],
   '앞에 조건 카드 추가': ['Add condition card in front', '前に条件カードを追加', '在前面添加条件卡'],
   '앞으로 이동': ['Move forward', '前へ移動', '向前移动'],
@@ -4842,8 +4829,6 @@ export const fromKorean: Record<string, readonly [string, string, string]> = {
     '用途で使用中 — 先に参照を変更してください',
     '正在用途中使用 — 请先更改引用',
   ],
-  우측: ['Right', '右', '右'],
-  '우측 상체': ['Upper body turned right', '上半身・右向き', '上半身朝右'],
   운반: ['Carry', '運搬', '搬运'],
   '운반 고정': ['Carry fix', '運搬固定', '搬运固定'],
   '운반 고정 시점': ['Carry fix time', '運搬固定時点', '搬运固定时刻'],
@@ -5205,11 +5190,11 @@ export const fromKorean: Record<string, readonly [string, string, string]> = {
       'このボディと上のボディの間にあるボディのないボーンです。関節軸をそのボーンに移し、そのボーンも一緒に回します。空ならバニラの関節です。',
       '此身体与上方身体之间无身体的骨骼。关节轴移到该骨骼上并一起转动。留空则为原版关节。',
     ],
-  '이 무기의 전용 트리가 재생하는 파일입니다. 게임은 meshes/actors/character/animations의 이 이름들을 찾고, 없는 파일은 같은 자리의 {from} 파일을 재생합니다. 발 박자와 발소리는 파일 안의 FootLeft·FootRight 주석을 씁니다. 파일에 이동 거리 주석(animmotion)이 있으면 그 거리와 시각으로 게임 속도에 맞춰 재생하고(괄호 안은 이 파일의 걸음이 1초에 가는 거리), 없으면 {from} 파일과 같은 걸음으로 보고 재생합니다. 등록한 파일은 모드 폴더로 내보낼 때 함께 복사됩니다.':
+  '이 무기의 전용 트리가 재생하는 파일입니다. 게임은 meshes/actors/character/animations의 이 이름들을 찾고, 없는 파일은 같은 자리의 {from} 파일을 재생합니다. 발 박자와 발소리는 파일 안의 FootLeft·FootRight 주석을 씁니다. 파일은 그 자리의 {from} 파일과 같은 빠르기로 재생하고 다른 방향과 바닐라처럼 섞이므로, 발이 미끄러지지 않으려면 디딘 발이 뒤로 가는 속도와 한 주기 길이(왼발·오른발 한 번씩)를 {from} 파일과 맞추세요. 등록한 파일은 모드 폴더로 내보낼 때 함께 복사됩니다.':
     [
-      "The files this weapon's own tree plays. The game looks for these names in meshes/actors/character/animations and plays the {from} file of the same place for one that is missing. Foot timing and footsteps come from the file's own FootLeft and FootRight annotations. A file with movement annotations (animmotion) is played to match the game's speed from their distance and time (in brackets: the distance this file's step covers in a second); one without is played as if its step were the {from} file's. Registered files are copied when the mod folder is exported.",
-      'この武器の専用ツリーが再生するファイルです。ゲームは meshes/actors/character/animations でこれらの名前を探し、ないファイルは同じ位置の {from} ファイルを再生します。足の拍子と足音はファイル内の FootLeft・FootRight 注釈を使います。ファイルに移動距離の注釈 (animmotion) があればその距離と時刻からゲームの速度に合わせて再生し（括弧内はこのファイルの歩みが 1 秒に進む距離）、なければ {from} ファイルと同じ歩みとみなして再生します。登録したファイルは Mod フォルダーへの書き出しで一緒にコピーされます。',
-      '此武器的专用树播放的文件。游戏在 meshes/actors/character/animations 中查找这些名称，缺少的文件播放同一位置的 {from} 文件。脚步节拍和脚步声使用文件内的 FootLeft、FootRight 注释。文件带有移动距离注释 (animmotion) 时，按其距离和时刻配合游戏速度播放（括号内是此文件的步伐每秒行进的距离）；没有时按与 {from} 文件相同的步伐播放。已登记的文件会在导出到模组文件夹时一并复制。',
+      "The files this weapon's own tree plays. The game looks for these names in meshes/actors/character/animations and plays the {from} file of the same place for one that is missing. Foot timing and footsteps come from the file's own FootLeft and FootRight annotations. A file plays at the speed of the {from} file in its place and mixes with the other directions as in vanilla, so for the feet not to slide, match the speed a planted foot moves back at and the cycle length (each foot once) to the {from} file. Registered files are copied when the mod folder is exported.",
+      'この武器の専用ツリーが再生するファイルです。ゲームは meshes/actors/character/animations でこれらの名前を探し、ないファイルは同じ位置の {from} ファイルを再生します。足の拍子と足音はファイル内の FootLeft・FootRight 注釈を使います。ファイルはその位置の {from} ファイルと同じ速さで再生され、ほかの方向とバニラのように混ざるので、足が滑らないようにするには、着いた足が後ろへ動く速さと 1 周期の長さ（左足・右足を 1 回ずつ）を {from} ファイルに合わせてください。登録したファイルは Mod フォルダーへの書き出しで一緒にコピーされます。',
+      '此武器的专用树播放的文件。游戏在 meshes/actors/character/animations 中查找这些名称，缺少的文件播放同一位置的 {from} 文件。脚步节拍和脚步声使用文件内的 FootLeft、FootRight 注释。文件以该位置 {from} 文件的速度播放，并像原版一样与其他方向混合，因此要让脚不打滑，请让落地脚向后移动的速度和一个周期的长度（左右脚各一次）与 {from} 文件一致。已登记的文件会在导出到模组文件夹时一并复制。',
     ],
   '이 선은 끊을 수 없습니다. 카드를 지우세요.': [
     'This line cannot be cut. Delete the card.',
@@ -5261,11 +5246,6 @@ export const fromKorean: Record<string, readonly [string, string, string]> = {
   ],
   '이 이벤트는 HKX에서': ['This event is sent from HKX on the', 'このイベントは HKX で', '此事件在 HKX 中由'],
   '이 이벤트를 보내는 HKX': ['HKX sending this event', 'このイベントを送信する HKX', '发送此事件的 HKX'],
-  '이 이벤트를 보낸 액터가 플레이어일 때, NPC일 때, 둘 다.': [
-    'When the actor sending this event is the player, an NPC, or either.',
-    'このイベントを送ったアクターがプレイヤーのとき、NPCのとき、両方。',
-    '发送此事件的角色为玩家时、为 NPC 时，或两者皆可。',
-  ],
   '이 전환만': ['This transition only', 'この遷移のみ', '仅此过渡'],
   '이 전환으로 들어갈 때의 블렌드(초). 없으면 도착 HKX의 시작 블렌드.': [
     "The blend (seconds) when entering through this transition. Without it, the destination HKX's start blend.",
@@ -5327,16 +5307,6 @@ export const fromKorean: Record<string, readonly [string, string, string]> = {
   ],
   이동: ['Moving', '移動', '移动'],
   '이동 · 전역': ['Locomotion · global', '移動 · 全体', '移动 · 全局'],
-  '이동 거리 주석 ✓ (초당 {speed})': [
-    'movement annotation ✓ ({speed} a second)',
-    '移動距離の注釈 ✓ (毎秒 {speed})',
-    '移动距离注释 ✓（每秒 {speed}）',
-  ],
-  '이동 거리 주석 없음 · {from} 걸음으로 재생': [
-    'no movement annotation · played as the {from} step',
-    '移動距離の注釈なし · {from} の歩みで再生',
-    '无移动距离注释 · 按 {from} 的步伐播放',
-  ],
   '이동 선언 지우기': ['Remove the locomotion', '移動の宣言を削除', '删除移动声明'],
   '이동 선언 형식 오류': ['The locomotion is not in the expected form', '移動の宣言の形式エラー', '移动声明格式错误'],
   '이동 선언은 Locomotion.xml 한 파일에만 둡니다. 동작·이벤트 등록과 같은 프로젝트에 둘 수 없으니, 이동 선언만 있는 프로젝트로 따로 만드세요.':
@@ -5349,6 +5319,11 @@ export const fromKorean: Record<string, readonly [string, string, string]> = {
     'The locomotion goes in a project of its own. A new locomotion project was created.',
     '移動の宣言は別のプロジェクトに置きます。新しい移動プロジェクトを作成しました。',
     '移动声明放在单独的项目中。已新建移动项目。',
+  ],
+  '이동 선언이 체크한 무기 상태에 자동으로 붙이는 동작입니다. 정할 값은 없습니다.': [
+    'What the locomotion adds by itself to the checked weapon states. There is nothing to set.',
+    '移動の宣言がチェックした武器状態に自動で付ける動作です。決める値はありません。',
+    '移动声明自动为勾选的武器状态附加的行为。没有需要设定的值。',
   ],
   '이동 입력': ['Move input', '移動入力', '移动输入'],
   '이동 입력 방향': ['Movement input direction', '移動入力方向', '移动输入方向'],
@@ -5699,7 +5674,6 @@ export const fromKorean: Record<string, readonly [string, string, string]> = {
       '姿勢のまま: 持ち上げの最後の姿勢のまま付いて回ります。ぶら下がり: つかむ所ひとつだけを手に固定し、残りは物理で揺れます(ラグドール欄の値、決めなければバニラ)。ラグドールを準備できない場合は姿勢のまま運搬します。',
       '保持姿势：目标以抬起的最后姿势附着移动。悬挂：只将抓握处固定在手上，其余部分随物理摆动（布娃娃组的值，未设置时为原版）。无法准备布娃娃时按原姿势搬运。',
     ],
-  '자세 이동': ['Stance', '構え移動', '姿态移动'],
   '자세를 따라감(물리 끔)': ['Follows the pose (physics off)', '姿勢に従う(物理オフ)', '跟随姿势（物理关闭）'],
   자원: ['Resource', 'リソース', '资源'],
   '자원 비교': ['Resource comparison', 'リソース比較', '资源比较'],
@@ -5766,7 +5740,6 @@ export const fromKorean: Record<string, readonly [string, string, string]> = {
     '前方目标 · {range} · {angle}°',
   ],
   전부: ['Everyone', 'すべて', '全部'],
-  '전부 바뀌는 각도': ['Angle where it is whole', '完全に切り替わる角度', '完全切换的角度'],
   전신: ['Whole body', '全身', '全身'],
   '전신 (기본)': ['Whole body (default)', '全身 (既定)', '全身 (默认)'],
   전역: ['Global', 'グローバル', '全局'],
@@ -6079,8 +6052,6 @@ export const fromKorean: Record<string, readonly [string, string, string]> = {
       '種族に登録されている攻撃データを選択します。一覧は Skyrim.esm を基準としており、導入 MOD や種族によって異なります。名前の選択のみを行い、ダメージやヒットイベントを生成することはありません。既定値よりこの HKX の設定が優先されます。',
       '选择已注册到该种族的攻击数据。列表基于 Skyrim.esm，并因已安装模组和种族而异。此处仅选择名称，不会生成伤害或打击事件。此 HKX 设置优先于默认值。',
     ],
-  좌측: ['Left', '左', '左'],
-  '좌측 상체': ['Upper body turned left', '上半身・左向き', '上半身朝左'],
   좌표: ['Coordinates', '座標', '坐标'],
   '좌표 범위가 잘못되었습니다.': ['Coordinates out of range.', '座標範囲が無効です。', '坐标超出有效范围。'],
   주문: ['Spell', '呪文', '法术'],
@@ -6366,6 +6337,11 @@ export const fromKorean: Record<string, readonly [string, string, string]> = {
       'チェックするとこの条件の真偽結果を反転します。対象やデータを確認できない判定不能時は反転せず失敗として処理します。',
       '勾选后反转此条件的真假结果。无法确认目标或数据的不可判定情况不会反转，均按失败处理。',
     ],
+  '체크한 무기 상태에 붙는 것': [
+    'Added to the checked weapon states',
+    'チェックした武器状態に付くもの',
+    '勾选的武器状态附带的功能',
+  ],
   '체크한 무기 상태에 적용합니다. 체크를 끄면 그 상태는 바닐라 그대로 움직입니다. 2HW·H2H와 그 막기 세트는 그 무기가 전용 트리일 때만 있습니다.':
     [
       'Applies to the checked weapon states. An unchecked state moves as in vanilla. 2HW, H2H and their blocking sets exist only while that weapon has its own tree.',
@@ -6675,7 +6651,6 @@ export const fromKorean: Record<string, readonly [string, string, string]> = {
       '强力攻击数据(attackPowerStart…)会在每次命中(HitFrame)时由引擎扣除原版强力攻击的耐力。与此动作的耐力消耗一起会扣两次。',
     ],
   파일: ['File', 'ファイル', '文件'],
-  '파일 {n}개를 등록했습니다.': ['Registered {n} files.', '{n}個のファイルを登録しました。', '已登记 {n} 个文件。'],
   '파일 검증': ['File verification', 'ファイル検証', '文件校验'],
   '파일 미지정': ['No file', 'ファイル未指定', '未指定文件'],
   '파일 없음 또는 접근 불가': [
@@ -6688,12 +6663,6 @@ export const fromKorean: Record<string, readonly [string, string, string]> = {
     '検査中にファイルサイズが変更されました。',
     '检查过程中文件大小发生变化。',
   ],
-  '파일: 경로 뒤에 Forward·ForwardLeft·Left·BackwardLeft·Backward·BackwardRight·Right·ForwardRight와 .hkx를 붙여 찾고, 없는 방향은 원래 이동을 씁니다. 파일은 한 주기(왼발·오른발 한 번씩)로, FootLeft·FootRight 주석과 이동 거리 주석(animmotion, 디딘 발 속도)을 넣습니다.':
-    [
-      "Files: Forward, ForwardLeft, Left, BackwardLeft, Backward, BackwardRight, Right and ForwardRight and .hkx are appended to the path; a direction without its file keeps its own locomotion. Make each file one cycle (each foot once) with FootLeft and FootRight annotations and travel annotations (animmotion, at the planted foot's speed).",
-      'ファイル：パスの後ろに Forward・ForwardLeft・Left・BackwardLeft・Backward・BackwardRight・Right・ForwardRight と .hkx を付けて探し、ない方向は元の移動を使います。ファイルは1周期（左足・右足を1回ずつ）にし、FootLeft・FootRight 注釈と移動距離注釈（animmotion、接地した足の速さ）を入れます。',
-      '文件：在路径后加上 Forward·ForwardLeft·Left·BackwardLeft·Backward·BackwardRight·Right·ForwardRight 和 .hkx 查找，缺少的方向使用原来的移动。文件做成一个周期（左脚、右脚各一次），并加入 FootLeft·FootRight 注释和移动距离注释（animmotion，按着地脚的速度）。',
-    ],
   '파일은 4 MB 이하여야 합니다.': [
     'File must be 4 MB or smaller.',
     'ファイルは 4 MB 以下である必要があります。',
@@ -6910,6 +6879,12 @@ export const fromKorean: Record<string, readonly [string, string, string]> = {
     'プレイヤー: プレイヤーがどの役割でも。加害者・被害者: その役割がプレイヤーの時のみ。',
     '玩家：无论玩家是何种角色。加害者·受害者：仅当该角色为玩家时。',
   ],
+  '플레이어가 달리다 반대 키를 누르면 AI_Turn_RightToLeft·AI_Turn_LeftToRight·AI_Turn_ForwardToBack·AI_Turn_BackToForward 이벤트를 보냅니다. 이 이벤트로 시작하는 동작(부위: 하체)을 만들면 방향 전환 동작이 됩니다. 받는 동작이 없으면 아무 일도 없습니다.':
+    [
+      'When the player runs and presses the opposite key, the runtime sends AI_Turn_RightToLeft, AI_Turn_LeftToRight, AI_Turn_ForwardToBack or AI_Turn_BackToForward. An action started by one of them (body: lower) becomes a turn action. Without one, nothing happens.',
+      'プレイヤーが走っていて反対のキーを押すと、AI_Turn_RightToLeft・AI_Turn_LeftToRight・AI_Turn_ForwardToBack・AI_Turn_BackToForward イベントを送ります。このイベントで始まる動作（部位: 下半身）を作ると方向切り替えの動作になります。受ける動作がなければ何も起きません。',
+      '玩家奔跑时按下反方向键，会发送 AI_Turn_RightToLeft、AI_Turn_LeftToRight、AI_Turn_ForwardToBack、AI_Turn_BackToForward 事件。用这些事件启动的动作（部位：下半身）即为转向动作。没有接收的动作则什么也不会发生。',
+    ],
   '플레이어는 플레이어 캐릭터인지(런타임 0.12.267), 나머지는 ActorType 키워드로 검사합니다. 여러 분류에 동시에 해당할 수 있으며(플레이어도 NPC 분류에 해당), 모션의 리그 호환 여부와는 별개입니다.':
     [
       "Player checks for the player character (runtime 0.12.267); the others check ActorType keywords. An actor can match several (the player also matches NPC), and this is separate from whether a motion's rig fits.",
@@ -6950,6 +6925,8 @@ export const fromKorean: Record<string, readonly [string, string, string]> = {
   '하나 이상 충족 OR': ['Any met OR', '1つ以上満たす OR', '满足任一 OR'],
   '하나라도 거짓': ['Any false', 'どれかが偽', '任一为假'],
   '하나라도 맞으면': ['When any holds', 'どれか1つでも満たすと', '任一满足时'],
+  하체: ['Lower body', '下半身', '下半身'],
+  '하체 — 골반·다리': ['Lower body — the pelvis and legs', '下半身 — 骨盤と脚', '下半身 — 骨盆和腿'],
   '하체 따라감 (기본)': ['Follow the legs (default)', '下半身に合わせる（既定）', '跟随下半身（默认）'],
   '한 번 입력·연타를 화면 안내 없이 애니메이션 연출로 쓸 때 켭니다.': [
     'Turn on when using single press or rapid press as animation staging without on-screen prompts.',

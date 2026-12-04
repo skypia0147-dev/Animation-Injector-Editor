@@ -389,7 +389,6 @@ const pieces = [
   },
   {en: 'force is used by ragdoll and strike only', ...trFragment('force는 ragdoll·strike에서만 씁니다')},
   {en: 'form must be a hexadecimal ID', ...trFragment('form은 16진수 ID여야 합니다')},
-  {en: 'full must be greater than from', ...trFragment('full은 from보다 커야 합니다')},
   {
     en: 'Give only one of a key (input, key/gamepad or control), an event or combat="npc"',
     ...trFragment('키(input, key·gamepad 또는 control), event, combat="npc" 중 하나만 지정합니다'),
@@ -483,9 +482,7 @@ const pieces = [
       'set은 1HM, 2HM, 2HW, H2H, Bow, CrossBow, Magic, MagicCast, Sheathed, Sneak, Block1HM, Block2HM, Block2HW, BlockH2H, BlockBow, BlockSneak 중 하나입니다: '
     ),
   },
-  {en: 'Set walk or run', ...trFragment('walk나 run 중 하나는 지정해야 합니다')},
   {en: 'Several links on the same event are ambiguous', ...trFragment('같은 이벤트에 여러 연결이 있어 모호합니다')},
-  {en: 'side is right or left: ', ...trFragment('side는 right 또는 left입니다: ')},
   {en: 'signal is for ordinary actions (Action) only', ...trFragment('signal은 일반 동작(Action)에만 씁니다')},
   {en: 'signal is only for human (character) actions', ...trFragment('signal은 사람(캐릭터) 동작에만 씁니다')},
   {en: 'Smithing', ...trFragment('제련')},
@@ -502,7 +499,6 @@ const pieces = [
     ...trFragment('sound의 file은 Data 아래 상대 경로입니다(sound\\fx\\…\\a.wav)'),
   },
   {en: 'source value is not supported: ', ...trFragment('지원하지 않는 source 값입니다: ')},
-  {en: 'Stance', ...trFragment('자세 이동')},
   {en: 'Success', ...trFragment('성공')},
   {
     en: 'target is used only on an event start or a condition-card start that chooses among ordinary actions',
@@ -541,7 +537,6 @@ const pieces = [
   },
   {en: 'The same bone is given twice: ', ...trFragment('같은 뼈가 두 번 지정되었습니다: ')},
   {en: 'The same set is left out twice: ', ...trFragment('같은 set을 두 번 뺐습니다: ')},
-  {en: 'The same side is set twice: ', ...trFragment('같은 side를 두 번 지정했습니다: ')},
   {en: 'The same weapon is named twice: ', ...trFragment('같은 weapon을 두 번 지정했습니다: ')},
   {
     en: 'The variable registry is empty: write <Variable name="…" type="…"/>',
@@ -585,10 +580,6 @@ const pieces = [
   {en: 'variable requires graphVariable', ...trFragment('variable은 graphVariable에서만 씁니다')},
   {en: 'view is one of third, first and both', ...trFragment('view는 third, first, both 중 하나입니다')},
   {en: 'view is used only with gripHold and gripRelease', ...trFragment('view는 gripHold·gripRelease에서만 씁니다')},
-  {
-    en: 'walk and run are paths up to the direction name (for example Animations\\bowdrawn_walk): ',
-    ...trFragment('walk·run은 방향 이름 앞까지의 경로입니다(예: Animations\\bowdrawn_walk): '),
-  },
   {en: 'weapon is 2HW or H2H: ', ...trFragment('weapon은 2HW 또는 H2H입니다: ')},
   {
     en: 'Where condition is written, no card content is written',
