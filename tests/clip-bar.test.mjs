@@ -40,7 +40,7 @@ test('a drag draws to the start, the end and the annotation ticks nearby', () =>
   assert.equal(snapTime(0.02, 2, [0.67], 0.05), 0);
   assert.equal(snapTime(1.234, 2, [0.67], 0.05), 1.23);
 });
-test('a typed value: seconds or 끝/end, nothing else', () => {
+test('a typed value: seconds, 끝/end or a time before the end, nothing else', () => {
   assert.equal(readTyped('0.87'), 0.87);
   assert.equal(readTyped(' 1.5초 '), 1.5);
   assert.deepEqual(readTyped('끝'), atEnd);
@@ -48,6 +48,17 @@ test('a typed value: seconds or 끝/end, nothing else', () => {
   assert.equal(readTyped('abc'), undefined);
   assert.equal(readTyped('-1'), undefined);
   assert.equal(readTyped(''), undefined);
+  // A time before the end, as the bar writes it, with no clip length needed (12-06, MCO transition clips).
+  assert.deepEqual(readTyped('끝 − 0.1초'), {end: 0.1});
+  assert.deepEqual(readTyped('끝-0.1'), {end: 0.1});
+  assert.deepEqual(readTyped('end - 0.25s'), {end: 0.25});
+  assert.deepEqual(readTyped('End–0.1'), {end: 0.1});
+  assert.deepEqual(readTyped('끝 − 0초'), atEnd);
+  assert.equal(readTyped('끝 − '), undefined);
+  assert.equal(readTyped('끝 + 0.1'), undefined);
+  assert.equal(readTyped('끝0.1'), undefined);
+  // Typed into an end trigger without the HKX, it is the XML's at="end-0.1".
+  assert.deepEqual(barToExit(mark(0.05, 'end'), readTyped('끝 − 0.1초')), {...mark(0.1, 'end'), fallbackBasis: 'end'});
 });
 test('marks: 「끝」 is the end itself, a time from the start a clip time; never an event', () => {
   assert.deepEqual(markToBar(mark(0.3)), 0.3);

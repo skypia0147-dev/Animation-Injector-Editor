@@ -3,8 +3,9 @@ import {fmt} from './hkxMoments.ts';
 import {tr} from '../i18n/korean.ts';
 
 // The one-line clip bar (docs/mockup-clip-bar): a moment or a window on the clip, its value written at the end of the
-// line. A time is seconds from the clip's start, or counted from the end: {end: 0} is 「끝」, an older {end: 0.2} stays
-// until it is moved while the clip's length is known. There is no 「끝나기 전」 to choose any more.
+// line. A time is seconds from the clip's start, or counted from the end: {end: 0} is 「끝」, {end: 0.2} is 「끝 − 0.2초」
+// (typed so, or kept from the XML until it is dragged while the clip's length is known). There is no 「끝나기 전」 basis
+// to choose any more.
 
 export type BarTime = number | {end: number};
 export const atEnd: BarTime = {end: 0};
@@ -33,10 +34,23 @@ export function snapTime(t: number, length: number, points: number[], near: numb
     if (Math.abs(t - p) <= near && (best === undefined || Math.abs(t - p) < Math.abs(t - best))) best = p;
   return best ?? Math.round(Math.min(length, Math.max(0, t)) * 100) / 100;
 }
-/** What a typed value means: seconds, or 「끝」/end. Anything else is not a time. */
+/** What a typed value means: seconds, 「끝」/end, or a time before the end as the bar writes it (「끝 − 0.1초」, end-0.1).
+ *  The last needs no clip length: a clip whose HKX is not at hand (an OAR/DAR clip of another mod) can still stop
+ *  0.1 s before its end (12-06, rebuilding the MCO add-on by hand: its transition clips' Exit at="end-0.1"). */
 export function readTyped(text: string): BarTime | undefined {
-  const s = text.trim().replace(/초$/, '').trim();
-  if (s === tr('끝') || s.toLowerCase() === 'end') return atEnd;
+  const s = text
+    .trim()
+    .replace(/초$|s$/i, '')
+    .trim();
+  const ends = [tr('끝'), 'end'];
+  if (ends.some(e => s.toLowerCase() === e.toLowerCase())) return atEnd;
+  for (const e of ends) {
+    if (!s.toLowerCase().startsWith(e.toLowerCase())) continue;
+    const m = /^\s*[-−–]\s*(\d+(?:\.\d+)?)$/.exec(s.slice(e.length));
+    if (!m) continue;
+    const before = Math.round(Number(m[1]) * 1000) / 1000;
+    return before <= endSlack ? atEnd : {end: before};
+  }
   if (s === '') return undefined;
   const n = Number(s);
   return Number.isFinite(n) && n >= 0 ? Math.round(n * 1000) / 1000 : undefined;

@@ -77,7 +77,9 @@ export function WindowFields({
       : closeBasis === 'seconds'
         ? {...barToMark(value.close, barToSeconds(t, length, value.close.seconds))}
         : barToMark(value.close, t);
-  const openMark = (t: BarTime) => barToMark(value.open, barToSeconds(t, length, 0));
+  // An opening counted from the end (「끝」, 「끝 − 0.1초」) needs the clip's length; without it the opening stays.
+  const openMark = (t: BarTime) =>
+    barToMark(value.open, barToSeconds(t, length, value.open.basis === 'seconds' ? value.open.seconds : 0));
   return (
     <div className="clip-window-fields moment-fields" data-clip-window={id}>
       <WhenSwitch
