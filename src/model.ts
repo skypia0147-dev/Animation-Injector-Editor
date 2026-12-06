@@ -57,6 +57,11 @@ export type Project = {
    *  clips): when no file is installed for it anywhere, the runtime does not make it and passes over what goes to it.
    *  Absent = always made. Never on a pair, a part or a creature's action. */
   optional?: boolean;
+  /** Playback speed (runtime 1.1.7 <Action speed>): the clip plays at this graph float variable's value, and every
+   *  time in the action counts clip time. Absent = 1. Never on a pair, a part or a creature's action. */
+  speed?: string;
+  /** With speed (runtime speedStart): the variable is set to this each time the action starts. Absent = left as is. */
+  speedStart?: number;
   /** Vanilla events blocked while it plays (XML format 6 <Action block>; `when` is always 'active'). A start's own
    *  block is the start card's (cards.ts StartCard). */
   suppress?: Suppression;
@@ -411,6 +416,8 @@ export function validate(p: Project): Issue[] {
   for (const message of extensionErrors(p)) error('project', message);
   return out;
 }
+/** A playback speed's graph variable (runtime 1.1.7 speed=): 1~64 of A-Z a-z 0-9 _. */
+export const validSpeedName = (name: string) => /^[A-Za-z0-9_]{1,64}$/.test(name);
 export const timingLabel = (m: Mark) =>
   m.basis === 'event'
     ? m.event || tr('이벤트 미지정')

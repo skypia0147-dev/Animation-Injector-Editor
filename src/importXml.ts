@@ -5,7 +5,7 @@ import {pairedRigs} from './pairedRigs.ts';
 import {XML_FORMAT_VERSION} from './xmlFormat.ts';
 import {selfDirections} from './graph/conditions.ts';
 import {valuesError} from './graph/multiValue.ts';
-import {createProject, fullBodyGraph, mark, newLinkWindow} from './model.ts';
+import {createProject, fullBodyGraph, mark, newLinkWindow, validSpeedName} from './model.ts';
 import type {Mark, Input} from './model.ts';
 import {gamepadFromXml, gameControlFromXml, type GameControl} from './keys.ts';
 import {
@@ -200,7 +200,9 @@ export function importWorkspaceXml(text: string): Workspace {
         'loop',
         'maxHold',
         'rig',
-        ...(pair ? ['lostBlend', 'reorient', 'interruptOnHit'] : ['body', 'facing', 'signal', 'optional']),
+        ...(pair
+          ? ['lostBlend', 'reorient', 'interruptOnHit']
+          : ['body', 'facing', 'signal', 'optional', 'speed', 'speedStart']),
       ],
       [
         'Exit',
@@ -276,6 +278,26 @@ export function importWorkspaceXml(text: string): Workspace {
           tr('{v0}: 선택 클립(optional)은 캐릭터의 전신 동작에만 씁니다.', {v0: p.actionId || n.attrs.id})
         );
       p.optional = true;
+    }
+    // Playback speed (runtime 1.1.7): a graph float variable, on a character's full-body action only.
+    if (!pair && n.attrs.speed !== undefined) {
+      if (!validSpeedName(n.attrs.speed))
+        throw new Error(
+          tr('Action: 재생 빠르기(speed)는 그래프 변수 이름(영문·숫자·_ 1~64자)입니다: {v0}', {v0: n.attrs.speed})
+        );
+      if (p.body || (p.rig && p.rig !== 'character'))
+        throw new Error(
+          tr('{v0}: 재생 빠르기(speed)는 캐릭터의 전신 동작에만 씁니다.', {v0: p.actionId || n.attrs.id})
+        );
+      p.speed = n.attrs.speed;
+    }
+    if (!pair && n.attrs.speedStart !== undefined) {
+      if (p.speed === undefined)
+        throw new Error(tr('{v0}: speedStart는 speed와 함께 씁니다.', {v0: p.actionId || n.attrs.id}));
+      const start = num(n, 'speedStart', 1);
+      if (!(start >= 0.05 && start <= 10))
+        throw new Error(tr('{v0}: speedStart는 0.05~10입니다.', {v0: p.actionId || n.attrs.id}));
+      p.speedStart = start;
     }
     const air = choice(n, 'air', ['both', 'only'] as const, 'both');
     p.air = n.attrs.air === undefined ? 'deny' : air === 'both' ? 'allow' : 'only';

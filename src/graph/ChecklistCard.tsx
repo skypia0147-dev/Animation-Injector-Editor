@@ -47,7 +47,7 @@ import {
   fixedThird,
   fixedThirdReason,
 } from '../view.ts';
-import {timingLabel} from '../model.ts';
+import {timingLabel, validSpeedName} from '../model.ts';
 import {playbackState, resetAir, resetAttack, resetDetection, resetExit} from './playbackSettings.ts';
 import {exitSummary} from '../ui/details/inspectorModel.ts';
 import {sourceWindow} from './clipWindows.ts';
@@ -336,6 +336,18 @@ export function ChecklistBody({node, fold = false}: {node: FlatNode; fold?: bool
             )}
           </p>
         ),
+      },
+      {
+        // Playback speed (runtime 1.1.7 <Action speed>): the clip plays at a graph float variable's value.
+        id: 'speed',
+        label: tr('재생 빠르기'),
+        value:
+          p.speedStart !== undefined ? tr('{v0} · 시작 {v1}', {v0: p.speed ?? '', v1: p.speedStart}) : (p.speed ?? ''),
+        set: p.speed !== undefined,
+        applies: p.speed !== undefined || (!a.pair && !p.body && !isCreatureRig(actionRig(a))),
+        add: () => edit(w => putAction(w, {...a, config: {...a.config, speed: 'weaponSpeedMult'}})),
+        reset: () => edit(w => putAction(w, {...a, config: {...a.config, speed: undefined, speedStart: undefined}})),
+        fields: () => <SpeedFields action={a} edit={edit} />,
       },
       {
         // An OAR signal (runtime 1.0.9, signal.ts): its chip shows the name; the graph variable is in its fields.
@@ -822,6 +834,52 @@ function SignalFields({
           {tr('같은 신호: {v0}', {v0: others.map(a => a.config.name || a.config.actionId).join(', ')})}
         </p>
       )}
+    </div>
+  );
+}
+
+/** An action's playback speed (runtime 1.1.7 speed=, speedStart=): the graph float variable the clip plays at, and the
+ *  value it is set to when the action starts. */
+function SpeedFields({action, edit}: {action: Action; edit: (fn: (w: Workspace) => Workspace) => void}) {
+  const name = action.config.speed ?? '',
+    start = action.config.speedStart;
+  const put = (config: Partial<Action['config']>) =>
+    edit(w => putAction(w, {...action, config: {...action.config, ...config}}));
+  return (
+    <div className="signal-fields">
+      <DetailRow label={tr('그래프 변수')}>
+        <input
+          aria-label={tr('재생 빠르기 변수')}
+          value={name}
+          maxLength={64}
+          placeholder="weaponSpeedMult"
+          list="speed-variables"
+          onChange={e => put({speed: e.target.value})}
+        />
+        <datalist id="speed-variables">
+          <option value="weaponSpeedMult" />
+          <option value="MCO_AttackSpeed" />
+        </datalist>
+      </DetailRow>
+      {name && !validSpeedName(name) && <p className="set-help signal-bad">{tr('영문·숫자·_ 1~64자로 씁니다.')}</p>}
+      <DetailRow label={tr('시작 값 지정')} hint={tr('동작을 시작할 때마다 변수를 이 값으로 둡니다.')}>
+        <input
+          type="checkbox"
+          aria-label={tr('시작 값 지정')}
+          checked={start !== undefined}
+          onChange={e => put({speedStart: e.target.checked ? 1 : undefined})}
+        />
+      </DetailRow>
+      {start !== undefined && (
+        <DetailRow label={tr('시작 값')}>
+          <NumberInput value={start} min={0.05} max={10} step={0.1} change={speedStart => put({speedStart})} />
+        </DetailRow>
+      )}
+      <p className="set-help">
+        {tr(
+          '클립을 이 그래프 변수의 값으로 재생합니다(1 = 원래 빠르기). 재생 중에 바뀐 값도 따라갑니다. 바닐라 공격처럼 무기 속도·특전·주문을 따르려면 weaponSpeedMult, HKX 주석(@SGVF)으로 빠르기를 정하는 무브셋은 그 변수(MCO DXP는 MCO_AttackSpeed, 시작 값 1)를 씁니다. 동작 안의 시각(입력 감지·기능 구간·주석 시점)은 클립 시간으로 셉니다. 런타임 1.1.7 이상.'
+        )}
+      </p>
     </div>
   );
 }

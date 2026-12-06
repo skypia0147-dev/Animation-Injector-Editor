@@ -26,6 +26,7 @@ import {
   newLinkWindow,
   parseProject,
   validate,
+  validSpeedName,
   windowMarksOk,
 } from './model.ts';
 import type {Project, Mark, Position, Issue, Input} from './model.ts';
@@ -838,6 +839,16 @@ export function validateWorkspace(w: Workspace): Issue[] {
   out.push(...viewIssues(w));
   out.push(...bodyIssues(w));
   out.push(...signalIssues(w));
+  // Playback speed (runtime 1.1.7): a graph variable's name, on a character's full-body action only.
+  for (const a of w.actions) {
+    const s = a.config.speed;
+    if (s === undefined) continue;
+    const name = a.config.name || a.config.actionId;
+    if (!validSpeedName(s))
+      err(a.uid, tr('Action: 재생 빠르기(speed)는 그래프 변수 이름(영문·숫자·_ 1~64자)입니다: {v0}', {v0: s}));
+    if (a.pair || a.config.body || (a.config.rig && a.config.rig !== 'character'))
+      err(a.uid, tr('{v0}: 재생 빠르기(speed)는 캐릭터의 전신 동작에만 씁니다.', {v0: name}));
+  }
   // A creature's own action (runtime 1.1.0): what the runtime refuses on it, and transitions across skeletons.
   for (const a of w.actions) {
     const limits = creatureLimits(w, a);

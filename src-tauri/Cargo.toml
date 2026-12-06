@@ -1,6 +1,6 @@
 [package]
 name = "animation-injector-editor"
-version = "1.0.8"
+version = "1.0.9"
 description = "Animation Injector graph authoring editor"
 authors = ["Smooth"]
 edition = "2021"

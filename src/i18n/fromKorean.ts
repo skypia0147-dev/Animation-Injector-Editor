@@ -318,6 +318,11 @@ export const fromKorean: Record<string, readonly [string, string, string]> = {
     'Action: facing は上半身の部位動作（body="upper"）にのみ使います。',
     'Action: facing 仅用于上半身部位动作（body="upper"）。',
   ],
+  'Action: 재생 빠르기(speed)는 그래프 변수 이름(영문·숫자·_ 1~64자)입니다: {v0}': [
+    'Action: speed is a graph variable name (1–64 letters, digits or _): {v0}',
+    'Action: 再生速度(speed)はグラフ変数名(英数字・_ 1〜64 文字)です: {v0}',
+    'Action：播放速度（speed）是图变量名（1~64 个字母、数字或 _）：{v0}',
+  ],
   'AnimationSet 루트가 필요합니다': [
     'An AnimationSet root is required',
     'AnimationSet ルートが必要です',
@@ -1548,6 +1553,21 @@ export const fromKorean: Record<string, readonly [string, string, string]> = {
     'sound の file は Data 以下の相対パスです（sound\\fx\\…\\a.wav）',
     'sound 的 file 是 Data 下的相对路径（sound\\fx\\…\\a.wav）',
   ],
+  'speedStart는 speed와 함께 씁니다': [
+    'speedStart goes with speed',
+    'speedStart は speed と一緒に使います',
+    'speedStart 需与 speed 一起使用',
+  ],
+  'speed는 그래프 변수 이름(영문·숫자·_)입니다: ': [
+    'speed is a graph variable name (letters, digits, _): ',
+    'speed はグラフ変数名(英数字・_)です: ',
+    'speed 是图变量名（字母、数字、_）：',
+  ],
+  'speed는 캐릭터의 일반 전신 동작에만 씁니다(Action, body·rig 없이)': [
+    "speed is for a character's ordinary full-body actions (Action, no body or rig)",
+    'speed はキャラクターの通常の全身動作にのみ使います(Action、body・rig なし)',
+    'speed 只用于角色的普通全身动作（Action，不带 body·rig）',
+  ],
   'strike에는 ratio(무기 데미지 비율)와 amount(고정 피해) 중 하나만 씁니다': [
     'a strike takes either ratio (weapon damage ratio) or amount (fixed damage), not both',
     'strike には ratio（武器ダメージの割合）と amount（固定ダメージ）のどちらか一方だけを書きます',
@@ -1790,6 +1810,7 @@ export const fromKorean: Record<string, readonly [string, string, string]> = {
     '{size} 個のアクション · {length} 件のルール · {v2} · {speed}×',
     '{size} 个动作 · {length} 条规则 · {v2} · {speed}×',
   ],
+  '{v0} · 시작 {v1}': ['{v0} · starts at {v1}', '{v0} · 開始 {v1}', '{v0} · 起始 {v1}'],
   '{v0} · 화면': ['{v0} · Camera', '{v0} · 画面', '{v0} · 画面'],
   '{v0} → {v1}: 인칭이 맞지 않아 이어지지 않을 수 있습니다({v2} → {v3}).': [
     '{v0} → {v1}: Mismatched views may prevent continuity ({v2} → {v3}).',
@@ -1829,6 +1850,16 @@ export const fromKorean: Record<string, readonly [string, string, string]> = {
     '{v0}: maxHold goes with loop="true".',
     '{v0}: maxHold は loop="true" と一緒に使います。',
     '{v0}: maxHold 需与 loop="true" 一起使用。',
+  ],
+  '{v0}: speedStart는 0.05~10입니다.': [
+    '{v0}: speedStart is 0.05–10.',
+    '{v0}: speedStart は 0.05〜10 です。',
+    '{v0}：speedStart 为 0.05~10。',
+  ],
+  '{v0}: speedStart는 speed와 함께 씁니다.': [
+    '{v0}: speedStart goes with speed.',
+    '{v0}: speedStart は speed と一緒に使います。',
+    '{v0}：speedStart 需与 speed 一起使用。',
   ],
   '{v0}: 래그돌 파일이 너무 큽니다.': [
     '{v0}: the ragdoll file is too large.',
@@ -1874,6 +1905,11 @@ export const fromKorean: Record<string, readonly [string, string, string]> = {
     '{v0}: Carry put down actions play in third person. View setting ({v1}) is ignored.',
     '{v0}: 運搬の下ろしアクションは三人称で再生されます。視点設定（{v1}）は使用されません。',
     '{v0}：搬运的放下动作将以第三人称播放。视角设置（{v1}）未生效。',
+  ],
+  '{v0}: 재생 빠르기(speed)는 캐릭터의 전신 동작에만 씁니다.': [
+    "{v0}: speed is for a character's full-body actions only.",
+    '{v0}: 再生速度(speed)はキャラクターの全身動作にのみ使います。',
+    '{v0}：播放速度（speed）只用于角色的全身动作。',
   ],
   '{v0}: 차지 종료 전환이 있으면 최대 유지 시간을 정하세요(0.1~600초).': [
     '{v0}: with a charge release, set the maximum hold (0.1–600 s).',
@@ -3130,6 +3166,11 @@ export const fromKorean: Record<string, readonly [string, string, string]> = {
     'Make an action to check the project.',
     'アクションを作ると検査できます。',
     '创建动作后即可检查。',
+  ],
+  '동작을 시작할 때마다 변수를 이 값으로 둡니다.': [
+    'Each time the action starts, the variable is set to this value.',
+    '動作を開始するたびに変数をこの値にします。',
+    '每次动作开始时，将变量设为此值。',
   ],
   '동작을 찾을 수 없습니다.': ['Action not found.', 'アクションが見つかりません。', '找不到动作。'],
   '동작을 찾지 못했습니다.': ['Action not found.', 'アクションが見つかりませんでした。', '未找到动作。'],
@@ -4434,6 +4475,8 @@ export const fromKorean: Record<string, readonly [string, string, string]> = {
   '시작 · 이벤트': ['Start · event', '開始 · イベント', '开始 · 事件'],
   '시작 · 전투 중 NPC': ['Start · NPC in combat', '開始 · 戦闘中NPC', '开始 · 战斗中 NPC'],
   '시작 · 키': ['Start · key', '開始 · キー', '开始 · 按键'],
+  '시작 값': ['Start value', '開始値', '起始值'],
+  '시작 값 지정': ['Set a start value', '開始値を指定', '指定起始值'],
   '시작 방법 없음': ['No way to start', '開始方法なし', '无开始方式'],
   '시작 스켈레톤': ['Initiator skeleton', '開始側スケルトン', '发起方骨架'],
   '시작 시점 오류': ['Invalid start time', '開始時点エラー', '起始时刻错误'],
@@ -4741,6 +4784,11 @@ export const fromKorean: Record<string, readonly [string, string, string]> = {
     'Use 1–32 letters, digits or _.',
     '英数字・_ の 1～32 文字で書きます。',
     '使用 1～32 个字母、数字或 _。',
+  ],
+  '영문·숫자·_ 1~64자로 씁니다.': [
+    'Use 1–64 letters, digits or _.',
+    '英数字・_ の 1〜64 文字で書きます。',
+    '使用 1~64 个字母、数字或 _。',
   ],
   '옆 달리기(strafe)': ['Strafe run', '横走り(strafe)', '侧向奔跑(strafe)'],
   '예: FH_Grapple.esp. 설치되지 않았거나 폼 종류가 다르면 검사 불능입니다.': [
@@ -5711,6 +5759,8 @@ export const fromKorean: Record<string, readonly [string, string, string]> = {
   '장비·능력': ['Equipment and abilities', '装備・能力', '装备与能力'],
   '장착 종류': ['Equipment type', '装備の種類', '装备类型'],
   재생: ['Play', '再生', '播放'],
+  '재생 빠르기': ['Playback speed', '再生速度', '播放速度'],
+  '재생 빠르기 변수': ['Playback speed variable', '再生速度の変数', '播放速度变量'],
   '재생 안 함': ['Plays nothing', '再生しない', '不播放'],
   '재생하는 동안 몸이 카메라 쪽으로 돌고, 상체가 카메라의 좌우·위아래를 향합니다(활·석궁·마법 조준). HKX는 정면을 조준하는 자세로 만듭니다. NPC는 하체를 따라갑니다.':
     [
@@ -6538,6 +6588,12 @@ export const fromKorean: Record<string, readonly [string, string, string]> = {
     'クリップボードを読み取れませんでした。入力欄で Ctrl+V を使用してください。',
     '无法读取剪贴板。请在输入框中使用 Ctrl+V。',
   ],
+  '클립을 이 그래프 변수의 값으로 재생합니다(1 = 원래 빠르기). 재생 중에 바뀐 값도 따라갑니다. 바닐라 공격처럼 무기 속도·특전·주문을 따르려면 weaponSpeedMult, HKX 주석(@SGVF)으로 빠르기를 정하는 무브셋은 그 변수(MCO DXP는 MCO_AttackSpeed, 시작 값 1)를 씁니다. 동작 안의 시각(입력 감지·기능 구간·주석 시점)은 클립 시간으로 셉니다. 런타임 1.1.7 이상.':
+    [
+      "The clip plays at this graph variable's value (1 = its own speed), following it as it changes. To follow the weapon's speed, perks and spells as vanilla attacks do, use weaponSpeedMult. A moveset that sets its speed with HKX annotations (@SGVF) uses its own variable (MCO DXP: MCO_AttackSpeed, start value 1). Times inside the action (input detection, feature windows, annotation moments) count clip time. Runtime 1.1.7 or later.",
+      'クリップをこのグラフ変数の値の速さで再生します(1 = 元の速さ)。再生中に変わった値にも従います。バニラ攻撃のように武器速度・パーク・呪文に従うなら weaponSpeedMult、HKX 注釈(@SGVF)で速さを決めるムーブセットはその変数(MCO DXP は MCO_AttackSpeed、開始値 1)を使います。動作内の時刻(入力検知・機能区間・注釈の時点)はクリップ時間で数えます。ランタイム 1.1.7 以上。',
+      '以该图变量的值作为速度播放剪辑（1 = 原速度），播放中值变化也会跟随。若要像原版攻击一样跟随武器速度、天赋和法术，请用 weaponSpeedMult；用 HKX 注释（@SGVF）决定速度的动作集使用其自己的变量（MCO DXP 为 MCO_AttackSpeed，起始值 1）。动作内的时刻（输入检测、功能区间、注释时点）按剪辑时间计算。需要运行时 1.1.7 或更高版本。',
+    ],
   '클립이 없는 동작입니다.': ['Action has no clip.', 'クリップがないアクションです。', '该动作没有片段。'],
   키: ['Key', 'キー', '按键'],
   '키 {key}': ['Key {key}', 'キー {key}', '按键 {key}'],

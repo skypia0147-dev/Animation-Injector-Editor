@@ -127,6 +127,15 @@ export function stripExtensions(value: any): unknown {
     if (p.optional !== true) fail();
     delete p.optional;
   }
+  // Playback speed (runtime 1.1.7 <Action speed speedStart>): a variable name, and the number it starts at.
+  if (p?.speed !== undefined) {
+    if (typeof p.speed !== 'string') fail();
+    delete p.speed;
+  }
+  if (p?.speedStart !== undefined) {
+    if (!Number.isFinite(p.speedStart)) fail();
+    delete p.speedStart;
+  }
   // Charge (runtime 10-30): an optional loop {maxHold}.
   if (p?.loop !== undefined) {
     const l = p.loop;

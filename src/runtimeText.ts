@@ -499,6 +499,15 @@ const pieces = [
     ...trFragment('sound의 file은 Data 아래 상대 경로입니다(sound\\fx\\…\\a.wav)'),
   },
   {en: 'source value is not supported: ', ...trFragment('지원하지 않는 source 값입니다: ')},
+  {
+    en: 'speed is a graph variable name (letters, digits, _): ',
+    ...trFragment('speed는 그래프 변수 이름(영문·숫자·_)입니다: '),
+  },
+  {
+    en: "speed is for a character's ordinary full-body actions (Action, no body or rig)",
+    ...trFragment('speed는 캐릭터의 일반 전신 동작에만 씁니다(Action, body·rig 없이)'),
+  },
+  {en: 'speedStart goes with speed', ...trFragment('speedStart는 speed와 함께 씁니다')},
   {en: 'Success', ...trFragment('성공')},
   {
     en: 'target is used only on an event start or a condition-card start that chooses among ordinary actions',

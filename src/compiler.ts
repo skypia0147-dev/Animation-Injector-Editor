@@ -60,6 +60,9 @@ export function actionXml(p: Project, a: {enterBlendEnabled: boolean; exitBlendE
     maxHold: p.loop && p.loop.maxHold !== 3 ? p.loop.maxHold : undefined,
     // A clip a moveset may not have (runtime 1.1.0): left out when installed nowhere.
     optional: p.optional ? true : undefined,
+    // Playback speed (runtime 1.1.7): a graph float variable, and what it starts at.
+    speed: p.speed || undefined,
+    speedStart: p.speed && p.speedStart !== undefined ? p.speedStart : undefined,
   });
   // An element whose every attribute is the default is left out, unless its presence is the setting.
   const add = (
