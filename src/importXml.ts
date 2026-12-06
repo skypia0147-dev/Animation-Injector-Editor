@@ -196,7 +196,6 @@ export function importWorkspaceXml(text: string): Workspace {
         'attack',
         'enter',
         'block',
-        'safety',
         'loop',
         'maxHold',
         'rig',

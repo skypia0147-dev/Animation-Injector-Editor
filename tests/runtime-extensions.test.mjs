@@ -20,10 +20,7 @@ const folder = 'tests/generated/runtime-extensions';
 fs.mkdirSync(folder, {recursive: true});
 // The Dynamic Dodge Shot port (runtime test data, format 6).
 const source = `${runtimeSource}/tests/data/dynamic-dodge-shot.xml`;
-// The editor leaves Advanced safety out (10-23): the port without it is what an export means.
-const raw = (fs.existsSync(source) ? fs.readFileSync(source, 'utf8') : '')
-  .replace(/ safety="[^"]*"/g, '')
-  .replace(/^[ \t]*<Advanced\/>\r?\n/gm, '');
+const raw = fs.existsSync(source) ? fs.readFileSync(source, 'utf8') : '';
 const runtime = (...args) => {
   const r = spawnSync(checker, args, {encoding: 'utf8'});
   assert.equal(r.status, 0, r.stdout + r.stderr);
