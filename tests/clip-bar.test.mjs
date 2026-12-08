@@ -7,6 +7,7 @@ import {
   barToEndMark,
   barToExit,
   barToMark,
+  barToOpen,
   exitToBar,
   markToBar,
   readTyped,
@@ -91,4 +92,14 @@ test('a ragdoll writes its direction and force and says them; elsewhere they are
   assert.deepEqual(functionErrors({op: 'ragdoll', force: '21'}).length, 1);
   assert.deepEqual(functionErrors({op: 'hide', direction: 'down'}).length, 1);
   assert.deepEqual(functionErrors({op: 'ragdoll', direction: 'up', force: '2'}), []);
+});
+test('a window opening typed as 「끝 − 0.12초」 stays counted from the end, with or without the clip length', () => {
+  const open = mark(0.3);
+  assert.deepEqual(barToOpen(open, {end: 0.12}), {...barToMark(open, {end: 0.12})});
+  assert.equal(barToOpen(open, {end: 0.12}).basis, 'end');
+  assert.equal(barToOpen(open, {end: 0.12}, 2).seconds, 0.12);
+  assert.equal(barToOpen(open, 0.5).basis, 'seconds');
+  // 「끝」 opens nothing: the clip's length, or the opening stays without it
+  assert.equal(barToOpen(open, atEnd, 2).seconds, 2);
+  assert.equal(barToOpen(open, atEnd).seconds, 0.3);
 });

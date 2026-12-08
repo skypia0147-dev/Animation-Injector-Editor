@@ -86,3 +86,10 @@ export function barToEndMark(m: Mark, t: BarTime, length?: number): Mark | undef
 /** A clip-time function's or a point's seconds: 「끝」 is the clip's length (or stays where it was if unknown). */
 export const barToSeconds = (t: BarTime, length: number | undefined, keep: number) =>
   typeof t === 'number' ? t : (barSeconds(t, length) ?? keep);
+/** A detection window's opening: 「끝 − 0.12초」 stays counted from the end (runtime 1.1.8 from="end-…", MCO's charge
+ *  loop: each lap's end on a looping clip, no clip length needed). 「끝」 itself opens nothing: it becomes the clip's
+ *  length, or the opening stays if that is unknown. */
+export const barToOpen = (m: Mark, t: BarTime, length?: number): Mark =>
+  typeof t !== 'number' && !isEnd(t)
+    ? barToMark(m, t)
+    : barToMark(m, barToSeconds(t, length, m.basis === 'seconds' ? m.seconds : 0));

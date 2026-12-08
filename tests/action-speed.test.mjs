@@ -54,7 +54,7 @@ test('what the runtime refuses about an action speed is refused on reading', () 
 // same actions, and the written file loads.
 const editions = ['AMCO', 'ADXP'].map(v => [
   v,
-  join(runtimeSource, 'ports', 'MCOAddon', v, 'SKSE', 'Plugins', 'AnimationInjector', 'MCOAddon', v + '.xml'),
+  join(runtimeSource, 'ports', 'NBTP_MCO', v, 'SKSE', 'Plugins', 'AnimationInjector', 'NBTP_MCO', v + '.xml'),
 ]);
 for (const [edition, path] of editions)
   test(

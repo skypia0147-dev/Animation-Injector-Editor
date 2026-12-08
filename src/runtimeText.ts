@@ -251,6 +251,10 @@ const pieces = [
     ...trFragment('끝나면·차지 종료 전환에는 buffer를 쓰지 않습니다'),
   },
   {
+    en: 'An end-based from needs an end-based until (or none)',
+    ...trFragment('끝 기준 from에는 끝 기준 until을 씁니다(또는 생략)'),
+  },
+  {
     en: 'an ending transition (end="true") does not take on="end"',
     ...trFragment('끝내기 전환(end="true")에는 on="end"를 쓰지 않습니다'),
   },
@@ -349,6 +353,7 @@ const pieces = [
     en: 'control is not written together with key or gamepad',
     ...trFragment('control은 key·gamepad와 함께 쓰지 않습니다'),
   },
+  {en: 'control requires held', ...trFragment('control은 누르고 있음 검사에서만 씁니다')},
   {
     en: 'cost needs stamina, magicka or health',
     ...trFragment('cost에는 stamina, magicka, health 중 하나가 필요합니다'),
@@ -398,6 +403,7 @@ const pieces = [
     ...trFragment('HKX 경로는 ASCII 영문·숫자·기호만 씁니다(한글 등은 게임이 찾지 못함): '),
   },
   {en: 'Illusion', ...trFragment('환영')},
+  {en: 'invalid control', ...trFragment('누르고 있음 검사의 게임 동작이 잘못되었습니다')},
   {en: 'Invalid event name: ', ...trFragment('이벤트 이름이 잘못되었습니다: ')},
   {en: 'invalid graph variable name', ...trFragment('그래프 변수 이름이 잘못되었습니다')},
   {

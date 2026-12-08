@@ -1129,8 +1129,12 @@ export function validateWorkspace(w: Workspace): Issue[] {
           (m.basis === 'event' && (!eventOk(m.event) || (m.fallback && !['seconds', 'end'].includes(m.fallbackBasis))))
         )
           err(l.id, tr('동작 연결 창의 시간 또는 이벤트를 확인하세요.'));
-      if (l.open.basis === 'end' || (l.open.basis === 'event' && l.open.fallback && l.open.fallbackBasis === 'end'))
-        err(l.id, tr('감지 시작은 시작 기준 시간 또는 이벤트를 사용하세요.'));
+      // An end-based opening (runtime 1.1.8, MCO's charge: from="end-0.12") closes at a later end-based time or at
+      // the end, as the runtime checks.
+      if (l.open.basis === 'end') {
+        if (l.close.basis !== 'end') err(l.id, tr('끝 기준 감지 시작은 끝 기준 감지 끝과 함께 씁니다.'));
+        else if (l.open.seconds <= l.close.seconds) err(l.id, tr('닫힘 시각은 열림보다 뒤여야 합니다.'));
+      }
       if (l.open.basis === 'seconds' && l.close.basis === 'seconds' && l.open.seconds >= l.close.seconds)
         err(l.id, tr('닫힘 시각은 열림보다 뒤여야 합니다.'));
     }

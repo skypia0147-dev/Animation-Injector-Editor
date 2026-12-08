@@ -2,6 +2,7 @@ import {pairedRigs} from '../pairedRigs.ts';
 import type {BranchTest} from './conditions.ts';
 import {tr} from '../i18n/korean.ts';
 import {multiValueField, valuesError, valuesOf} from './multiValue.ts';
+import {gameControlLabel, gameControls} from '../keys.ts';
 
 type Definition = {
   label: string;
@@ -524,6 +525,23 @@ export const extensionConditions = {
       );
     },
   },
+  /** Whether the player holds a game control now (runtime 1.1.8, MCO's charge loop): written control="…". */
+  held: {
+    get label() {
+      return tr('누르고 있음');
+    },
+    get category() {
+      return tr('입력');
+    },
+    get choices() {
+      return gameControls.map(c => [c, gameControlLabel(c)] as const);
+    },
+    get hint() {
+      return tr(
+        '그 게임 동작에 묶인 키를 지금 누르고 있는지 봅니다. 플레이어가 바꾼 키와 게임패드도 따라갑니다. 플레이어가 아니면 늘 거짓입니다. 예: MCO 차지는 공격을 아직 누르고 있을 때만 루프로 갑니다. 런타임 1.1.8 이상.'
+      );
+    },
+  },
   gameHour: {
     get label() {
       return tr('게임 시각');
@@ -654,6 +672,7 @@ export const runtimeSubjectless: readonly string[] = [
   'space',
   'ground',
   'heldTime',
+  'held',
 ];
 /** Checked on the actor itself only, by the user's decision (11-02): the space, equipment and ability, and environment
  *  kinds. The runtime still reads a partner subject on them; the editor neither offers nor reads one. */
@@ -805,7 +824,8 @@ export function extensionAttrs(t: BranchTest): Record<string, string> {
   // Whether the graph has the variable at all: no value.
   const exists = t.compare === 'exists';
   return {
-    ...(d.choices ? {option: t.option!} : {}),
+    // A held check names its game control as the runtime reads it: control="…".
+    ...(d.choices ? (t.kind === 'held' ? {control: t.option!} : {option: t.option!}) : {}),
     ...(numeric ? {compare: t.compare!} : {}),
     ...((numeric && !exists) || t.kind === 'chance' ? {value: String(t.value)} : {}),
     ...(numeric && t.compare === 'range' ? {upper: String(t.upper)} : {}),
@@ -820,7 +840,7 @@ export function readExtension(kind: string, attrs: Record<string, string>): Part
     allowed = Object.keys(
       extensionAttrs({kind, compare: attrs.compare as Comparison, measure: attrs.measure} as BranchTest)
     );
-  for (const key of ['option', 'compare', 'measure', 'value', 'upper', 'variable'])
+  for (const key of ['option', 'control', 'compare', 'measure', 'value', 'upper', 'variable'])
     if (attrs[key] !== undefined && !allowed.includes(key)) throw Error(tr('이 조건에서 사용할 수 없는 속성: ') + key);
   if (!d) return {};
   for (const key of allowed) if (!attrs[key]?.trim()) throw Error(tr('조건 설정 누락: ') + key);
@@ -832,7 +852,7 @@ export function readExtension(kind: string, attrs: Record<string, string>): Part
   const compared = d.numeric || (d.optionalNumeric && attrs.compare !== undefined);
   const exists = attrs.compare === 'exists';
   const value: Partial<BranchTest> = {
-    ...(d.choices ? {option: attrs.option} : {}),
+    ...(d.choices ? {option: kind === 'held' ? attrs.control : attrs.option} : {}),
     ...(compared ? {compare: attrs.compare as Comparison} : {}),
     ...((compared && !exists) || kind === 'chance' ? {value: numeric('value')} : {}),
     ...(compared && attrs.compare === 'range' ? {upper: numeric('upper')} : {}),

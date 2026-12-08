@@ -2061,10 +2061,32 @@ export const fromKorean: Record<string, readonly [string, string, string]> = {
     '未找到检测区间的 HKX。',
   ],
   '감지 시작': ['Detection start', '入力受付開始', '检测开始'],
-  '감지 시작은 시작 기준 시간 또는 이벤트를 사용하세요.': [
-    'Detection start must use a start-relative time or an event.',
-    '入力受付開始には開始基準時刻またはイベントを使用してください。',
-    '检测开始必须使用基于开始的时间或事件。',
+  '누르고 있음': ['Held', '押している', '按住'],
+  '누르고 있음 검사의 게임 동작이 잘못되었습니다': [
+    'invalid control',
+    '押している判定のゲーム操作が正しくありません',
+    '按住检查的游戏操作无效',
+  ],
+  'control은 누르고 있음 검사에서만 씁니다': [
+    'control requires held',
+    'control は押している判定でのみ使います',
+    'control 仅用于按住检查',
+  ],
+  '그 게임 동작에 묶인 키를 지금 누르고 있는지 봅니다. 플레이어가 바꾼 키와 게임패드도 따라갑니다. 플레이어가 아니면 늘 거짓입니다. 예: MCO 차지는 공격을 아직 누르고 있을 때만 루프로 갑니다. 런타임 1.1.8 이상.':
+    [
+      "Whether the key bound to that game control is held now. It follows the player's rebinding and the gamepad. Anyone but the player is never holding it. Example: MCO's charge goes into its loop only while the attack is still held. Runtime 1.1.8 or later.",
+      'そのゲーム操作に割り当てられたキーを今押しているかを見ます。プレイヤーが変えたキーとゲームパッドにも従います。プレイヤー以外は常に偽です。例: MCO のチャージは攻撃をまだ押しているときだけループへ進みます。ランタイム 1.1.8 以上。',
+      '检查当前是否按住绑定到该游戏操作的键。会跟随玩家改过的键位和手柄。玩家以外始终为假。例: MCO 蓄力仅在仍按住攻击时进入循环。运行时 1.1.8 及以上。',
+    ],
+  '끝 기준 from에는 끝 기준 until을 씁니다(또는 생략)': [
+    'An end-based from needs an end-based until (or none)',
+    '終了基準の from には終了基準の until を使います(または省略)',
+    '基于结束的 from 需要基于结束的 until(或省略)',
+  ],
+  '끝 기준 감지 시작은 끝 기준 감지 끝과 함께 씁니다.': [
+    'An end-relative detection start needs an end-relative detection end.',
+    '終了基準の入力受付開始には終了基準の入力受付終了を使います。',
+    '基于结束的检测开始需要基于结束的检测结束。',
   ],
   '감지 종료': ['Detection end', '入力受付終了', '检测结束'],
   '감지 창 끝': ['Detection window end', '入力受付区間の終了', '检测区间结束'],

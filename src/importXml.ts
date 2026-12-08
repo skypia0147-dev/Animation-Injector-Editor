@@ -845,9 +845,11 @@ function checkSettings(w: Workspace, n: Xml): Omit<CardTest, 'id'> {
     'ended',
     'events',
     'variable',
+    'control',
   ]);
   const kind = required(n, 'kind');
   if (!checkKinds.includes(kind)) throw Error(tr('지원하지 않는 조건입니다: ') + kind);
+  if (n.attrs.control !== undefined && kind !== 'held') throw Error(tr('control은 누르고 있음 검사에서만 씁니다'));
   if (kind === 'equippedType') {
     required(n, 'hand');
     required(n, 'type');
