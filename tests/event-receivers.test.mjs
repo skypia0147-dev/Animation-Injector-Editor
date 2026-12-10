@@ -116,14 +116,21 @@ test('an HKX joins an event transition card: its own route with the same setting
   );
 });
 
-test('a key transition card, the same source twice, the destination itself or a taken event are refused', async () => {
+test('a key transition card, the same source twice, a blend into itself or a taken event are refused', async () => {
   const {connectFlat, hkxId} = await import('../src/graph/flat.ts');
   let w = s4sample();
   w.links.push({...addLink(w, 'a3', 'a5'), event: 'Shared_Go'});
   const card = 'transition:' + w.links.at(-1).id;
   w = connectFlat(w, hkxId(w, 'a4'), card);
   assert.throws(() => connectFlat(w, hkxId(w, 'a4'), card), /이미 이 전환/);
-  assert.throws(() => connectFlat(w, hkxId(w, 'a5'), card), /자신으로는/);
+  // Its destination joins too: a transition into its own HKX (runtime 1.1.8 plays it again in a second state),
+  // but not with a blend, which the runtime refuses there.
+  assert.ok(
+    connectFlat(w, hkxId(w, 'a5'), card).links.some(l => l.from === 'a5' && l.to === 'a5' && l.event === 'Shared_Go')
+  );
+  const blended = structuredClone(w);
+  blended.links.find(l => 'transition:' + l.id === card).blend = 0.3;
+  assert.throws(() => connectFlat(blended, hkxId(blended, 'a5'), card), /블렌드/);
   const other = structuredClone(w);
   other.links.push({...addLink(other, 'a1', 'a3'), event: 'Shared_Go'});
   assert.throws(() => connectFlat(other, hkxId(other, 'a1'), card), /같은 이벤트의 전환/);

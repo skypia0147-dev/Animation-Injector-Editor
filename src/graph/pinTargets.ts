@@ -167,14 +167,7 @@ export function pinRows(w: Workspace, view: View, id: string): PinRow[] {
               true
             )
           : {
-              ...row(
-                p,
-                [
-                  ...actionTargets(a => (a.uid === link.from ? tr('출발 동작 자신입니다.') : undefined)),
-                  ...cardTargets(),
-                ],
-                true
-              ),
+              ...row(p, [...actionTargets(), ...cardTargets()], true),
               ...(mayEnd(w, link) ? {ending: true} : {}),
               ...(link.end ? {current: END_TARGET, currentLabel: tr('끝내기')} : {}),
             }

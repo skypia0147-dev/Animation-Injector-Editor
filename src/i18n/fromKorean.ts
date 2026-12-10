@@ -2137,11 +2137,6 @@ export const fromKorean: Record<string, readonly [string, string, string]> = {
     '同じ検査値が2回あります。',
     '同一检查值出现了两次。',
   ],
-  '같은 경로에서 자기 자신으로 전환할 수 없습니다.': [
-    'Cannot transition to itself within the same path.',
-    '同じパス内で自身へ遷移することはできません。',
-    '在相同路径中无法过渡到自身。',
-  ],
   '같은 그래프 변수를 두 번 등록했습니다: ': [
     'The same graph variable is registered twice: ',
     '同じグラフ変数が 2 回登録されています: ',
@@ -2232,6 +2227,11 @@ export const fromKorean: Record<string, readonly [string, string, string]> = {
     'Duplicate links found for the same source event.',
     '同じ始点イベントの接続が重複しています。',
     '同一源事件的连接重复。',
+  ],
+  '블렌드가 있는 전환은 출발 HKX 자신으로 이을 수 없습니다. 전환의 블렌드를 먼저 빼세요.': [
+    "A transition with a blend cannot lead back to the HKX it leaves. Remove the transition's blend first.",
+    'ブレンドのある遷移は出発HKX自身にはつなげません。先に遷移のブレンドを外してください。',
+    '带混合的转换不能连回出发HKX本身。请先去掉转换的混合。',
   ],
   '같은 카드끼리는 연결할 수 없습니다.': [
     'A card cannot connect to itself.',
@@ -6470,12 +6470,6 @@ export const fromKorean: Record<string, readonly [string, string, string]> = {
     '出発HKXが見つかりませんでした。',
     '未找到出发 HKX。',
   ],
-  '출발 동작 자신으로는 전환할 수 없습니다.': [
-    'A transition cannot go to its own source action.',
-    '出発動作自身へは遷移できません。',
-    '不能转换到出发动作自身。',
-  ],
-  '출발 동작 자신입니다.': ['Is source action itself.', '出発アクション自身です。', '是起始动作自身。'],
   '출발 동작입니다.': ['Is source action.', '出発アクションです。', '是起始动作。'],
   출처: ['Source', '出所', '来源'],
   카드: ['cards', 'カード', '卡片'],

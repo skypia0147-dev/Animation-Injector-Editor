@@ -418,7 +418,8 @@ export function duplicateAction(w: Workspace, a: Action, name: string): Action {
 export function addLink(w: Workspace, from: string, to: string): Link {
   const a = w.actions.find(a => a.uid === from),
     b = w.actions.find(a => a.uid === to);
-  if (!a || !b || from === to) throw new Error(tr('서로 다른 동작의 핀을 연결하세요.'));
+  // `from` may be `to`: a transition into its own HKX (runtime 1.1.8 restarts it in a second state).
+  if (!a || !b) throw new Error(tr('서로 다른 동작의 핀을 연결하세요.'));
   // A transition stays within one skeleton (creature actions).
   const crossRig = crossRigError(a, b);
   if (crossRig) throw new Error(crossRig);
@@ -1046,14 +1047,21 @@ export function validateWorkspace(w: Workspace): Issue[] {
         err(l.id, tr('끝내기 전환에는 목적지와 블렌드를 두지 않습니다.'));
       if (a.pair) err(l.id, tr('끝내기 전환은 일반 HKX에서만 씁니다.'));
       if (l.mode === 'end') err(l.id, tr('끝나면 전환은 끝내기로 둘 수 없습니다(이미 끝나는 시점입니다).'));
-    } else if (!l.card && (!b || a === b)) {
+    } else if (!l.card && !b) {
+      // A transition into its own HKX is allowed: the runtime restarts the clip in a second state (1.1.8, 12-10), so
+      // Open Animation Replacer picks the file again.
       err(l.id, tr('전환의 목적지(HKX 또는 조건 카드)를 고르세요.'));
       continue;
     }
     if (
       b &&
       l.blend !== undefined &&
-      (!number(l.blend, 0, 5) || a.pair || b.pair || a.config.steps.length !== 1 || b.config.steps.length !== 1)
+      (!number(l.blend, 0, 5) ||
+        a === b ||
+        a.pair ||
+        b.pair ||
+        a.config.steps.length !== 1 ||
+        b.config.steps.length !== 1)
     )
       err(l.id, tr('경로별 블렌드는 단일 일반 HKX 사이에서만 지원합니다.'));
     if (b && l.partnerTo && (!a.pair || b.pair || !partner || partner.pair))

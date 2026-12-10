@@ -39,7 +39,8 @@ test('a new transition lists HKX and condition card destinations and choosing on
   assert.equal(row.current, '');
   assert.ok(row.targets.some(t => t.id === hkx('a4') && t.group === '일반 동작' && !t.disabled));
   assert.ok(row.targets.some(t => t.id === 'conditionCard:card1' && t.group === '조건 카드'));
-  assert.match(row.targets.find(t => t.id === hkx('a3')).disabled, /출발/);
+  // Its own HKX too: a transition into itself (runtime 1.1.8).
+  assert.equal(row.targets.find(t => t.id === hkx('a3')).disabled, undefined);
   w = choose(w, id, 'trigger', hkx('a4'));
   assert.deepEqual(
     w.links.map(l => [l.from, l.to, l.event]),

@@ -320,7 +320,8 @@ export function useTransitionSettings(w: Workspace, id: string, edit: Edit): Set
     edit(w => setLinkKey(w, id, key, gamepad, control));
   const shared = sharesSourceWindow(w, l) && !l.ownWindow;
   const to = w.actions.find(a => a.uid === l.to);
-  const blendable = !!to && !l.card && !from?.pair && !to.pair;
+  // Not into its own HKX: the runtime plays it again in a second state with the enter blend (no blend of its own).
+  const blendable = !!to && !l.card && to !== from && !from?.pair && !to.pair;
   // A key's press, or (charge) a key let go: the key of its own, or the one that started the action.
   const keyed = l.mode === 'input' || (l.mode === 'release' && !!l.input);
   const keyName =

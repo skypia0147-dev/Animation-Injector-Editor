@@ -12,7 +12,7 @@ export function playbackLink(w: Workspace, from: string, to: string, trigger: In
   const n = structuredClone(w),
     a = n.actions.find(a => a.uid === from)!,
     b = n.actions.find(a => a.uid === to)!;
-  if (!a || !b || from === to) throw Error(tr('서로 다른 일반·페어 HKX 재생 카드를 연결하세요.'));
+  if (!a || !b) throw Error(tr('서로 다른 일반·페어 HKX 재생 카드를 연결하세요.'));
   if ('event' in trigger) {
     // The name may still be empty: the transition's details name it (validation reports it until then).
     const event = trigger.event.trim();

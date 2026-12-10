@@ -467,7 +467,6 @@ export function setDestination(w: Workspace, source: string, pin: string | undef
     }
     const a = refAction(to),
       c = refCard(to);
-    if (a === l.from) throw Error(tr('출발 동작 자신으로는 전환할 수 없습니다.'));
     // One HKX waits for an event once (the runtime would take the first).
     if (
       l.mode === 'event' &&
@@ -481,7 +480,8 @@ export function setDestination(w: Workspace, source: string, pin: string | undef
     l.card = c || undefined;
     delete l.end; // connected: it goes on instead of ending its HKX
     if (c || next.actions.find(x => x.uid === a)?.pair) l.partnerTo = '';
-    if (c) delete l.blend;
+    // A blend is a transition's between two HKX: not into a condition card or its own HKX (runtime refuses both).
+    if (c || a === l.from) delete l.blend;
     return next;
   }
   throw Error(tr('갈 곳을 고를 수 있는 카드가 아닙니다.'));
@@ -515,7 +515,10 @@ export function targetRef(w: Workspace, target: string): Ref {
 
 /** A drag from `source` (its pin `port`) to `target`. */
 export function connectFlat(w: Workspace, source: string, target: string, port?: string): Workspace {
-  if (source === target) throw Error(tr('같은 카드끼리는 연결할 수 없습니다.'));
+  // An HKX onto itself is a transition into its own HKX (runtime 1.1.8 restarts the clip in a second state, so Open
+  // Animation Replacer picks the file again); no other card connects to itself.
+  if (source === target && flatNode(w, source)?.kind !== 'hkxPlay')
+    throw Error(tr('같은 카드끼리는 연결할 수 없습니다.'));
   const from = parseNodeId(source),
     to = parseNodeId(target);
   if (from.kind === 'qte' || to.kind === 'qte') {
@@ -540,7 +543,10 @@ export function connectFlat(w: Workspace, source: string, target: string, port?:
   // HKX to HKX or a condition card: a transition (its key or event is chosen on its card).
   if (s?.kind === 'hkxPlay' && s.action && (d?.kind === 'hkxPlay' || to.kind === 'conditionCard')) {
     const r = targetRef(w, target);
-    return addTransition(w, s.action, r, undefined, 'input').workspace;
+    // Its card beside the source card as the canvas draws it (the layout's place, not the action's stored one): a
+    // transition into its own HKX would otherwise land on that card.
+    const at = s.position ? {x: s.position.x + 420, y: s.position.y + 90} : undefined;
+    return addTransition(w, s.action, r, at, 'input').workspace;
   }
   throw Error(tr('이 핀 조합은 연결할 수 없습니다. 시작·조건·전환 카드의 핀에서 HKX나 조건 카드로 이으세요.'));
 }
@@ -559,7 +565,6 @@ export function joinTransition(w: Workspace, from: string, link: string): Worksp
   const l = w.links.find(x => x.id === link);
   if (!l) throw Error(tr('전환을 찾지 못했습니다.'));
   if (!sharable(l)) throw Error(tr('키 전환은 HKX마다 자기 키로 받습니다. 이 HKX에서 도착 카드로 바로 이으세요.'));
-  if (l.to === from) throw Error(tr('출발 동작 자신으로는 전환할 수 없습니다.'));
   const group = w.sharedRules?.find(g => g.kind === 'link' && g.members.includes(link));
   // A group may still name a link some edit removed: only the links there are its members.
   const members = (group?.members ?? [link]).filter(m => w.links.some(x => x.id === m));
@@ -568,6 +573,9 @@ export function joinTransition(w: Workspace, from: string, link: string): Worksp
     throw Error(tr('이 HKX에는 같은 이벤트의 전환이 이미 있습니다.'));
   if (l.mode === 'end' && w.links.some(x => x.from === from && x.mode === 'end'))
     throw Error(tr('끝나면 전환은 HKX마다 하나입니다.'));
+  // Into its own HKX the transition takes no blend (the runtime refuses it), and the card's members share theirs.
+  if (l.to === from && l.blend !== undefined)
+    throw Error(tr('블렌드가 있는 전환은 출발 HKX 자신으로 이을 수 없습니다. 전환의 블렌드를 먼저 빼세요.'));
   // Not an id a group still names either (10-29: a reused link1 joined its group twice and the card's alias pointed
   // at itself).
   const id = uid('link', [...w.links.map(x => x.id), ...(w.sharedRules ?? []).flatMap(g => g.members)]);
@@ -588,7 +596,6 @@ export function addTransition(
 ) {
   const a = w.actions.find(a => a.uid === from);
   if (!a) throw Error(tr('출발 HKX를 찾지 못했습니다.'));
-  if (refAction(to) === from) throw Error(tr('출발 동작 자신으로는 전환할 수 없습니다.'));
   // A transition stays within one skeleton (runtime 1.1.0 creature actions).
   const b = w.actions.find(x => x.uid === refAction(to));
   const crossRig = b && crossRigError(a, b);

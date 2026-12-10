@@ -94,7 +94,6 @@ export function connectQteToEvent(w: Workspace, qteCard: string, pin: string, ta
   // An event QTE has no action: it only sends the event.
   if (!q.owner || q.eventStart !== undefined) return next;
   if (next.links.some(l => l.from === q.owner && l.mode === 'event' && l.event === transition.event)) return next;
-  if (transition.to === q.owner) throw Error(tr('같은 경로에서 자기 자신으로 전환할 수 없습니다.'));
   let i = 1;
   while (next.links.some(l => l.id === 'sharedLink' + i)) i++;
   next.links.push({...structuredClone(transition), id: 'sharedLink' + i, from: q.owner, partnerTo: ''});
