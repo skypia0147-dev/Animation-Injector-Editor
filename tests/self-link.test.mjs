@@ -61,6 +61,29 @@ test('an HKX dragged onto itself makes a transition into itself; its card offers
   assert.ok(own && !own.disabled, JSON.stringify(own));
 });
 
+test('a transition card made by a drag goes clear of the cards drawn beside its HKX', () => {
+  const w = importWorkspaceXml(XML.replace(/\s*<Transition[^>]*\/>/, ''));
+  const hkx = hkxId(w, w.actions[0].uid),
+    s = flatGraph(w).nodes.find(n => n.id === hkx).position;
+  // The HKX card and two transition cards already in the column right of it (ADXP's Power1, 12-10).
+  const occupied = [
+    {x: s.x, y: s.y, w: 380, h: 495},
+    {x: s.x + 444, y: s.y, w: 260, h: 164},
+    {x: s.x + 444, y: s.y + 204, w: 260, h: 164},
+  ];
+  const n = connectFlat(w, hkx, hkx, undefined, occupied);
+  const p = flatGraph(n).nodes.find(x => x.id === transitionId(n.links[0].id)).position,
+    card = {...p, w: 260, h: 164};
+  for (const o of occupied)
+    assert.ok(
+      card.x + card.w <= o.x || o.x + o.w <= card.x || card.y + card.h <= o.y || o.y + o.h <= card.y,
+      JSON.stringify({card, o})
+    );
+  // Without the canvas's cards (a command from elsewhere): beside the HKX as before.
+  const q = flatGraph(connectFlat(w, hkx, hkx)).nodes.find(x => x.id.startsWith('transition:')).position;
+  assert.deepEqual(q, {x: s.x + 420, y: s.y + 90});
+});
+
 test('a condition card still may not connect to itself', () => {
   const w = importWorkspaceXml(`<?xml version="1.0" encoding="utf-8"?>
 <AnimationSet version="6" id="MyMoveset">

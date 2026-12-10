@@ -1,5 +1,6 @@
 import type {Workspace} from '../workspace.ts';
 import type {GraphEdge} from './projection.ts';
+import type {Box} from './placement.ts';
 import {addFlat, connectFlat, setDestination, deleteFlat} from './flat.ts';
 import {addConnected, type AddOption} from './contextAdd.ts';
 import {deleteChecklistNode} from './checklist.ts';
@@ -11,7 +12,7 @@ import {tr} from '../i18n/korean.ts';
 export type GraphCommand =
   | {type: 'add'; owner: string; kind: string; position: {x: number; y: number}}
   | {type: 'addConnected'; source: string; option: AddOption; position: {x: number; y: number}}
-  | {type: 'connect'; source: string; target: string; port?: string}
+  | {type: 'connect'; source: string; target: string; port?: string; occupied?: Box[]}
   | {type: 'disconnect'; edge: GraphEdge}
   | {type: 'delete'; id: string};
 
@@ -91,7 +92,7 @@ export function executeGraphCommand(w: Workspace, command: GraphCommand): {works
     case 'addConnected':
       return addConnected(w, command.source, command.option, command.position);
     case 'connect':
-      return {workspace: connectFlat(w, command.source, command.target, command.port)};
+      return {workspace: connectFlat(w, command.source, command.target, command.port, command.occupied)};
     case 'disconnect':
       return {workspace: disconnectEdge(w, command.edge)};
     case 'delete':

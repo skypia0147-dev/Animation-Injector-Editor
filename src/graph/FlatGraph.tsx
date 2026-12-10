@@ -2241,6 +2241,8 @@ function FlatGraphPanel({
                             port: c.sourceHandle?.startsWith('embedded:')
                               ? c.sourceHandle.split(':').slice(2).join(':')
                               : (c.sourceHandle ?? undefined),
+                            // A new transition card clear of the cards drawn (the flow view draws its own places).
+                            occupied: focusAction ? undefined : (getNodes() as Visual[]).map(box),
                           }).workspace
                       );
                       // Its line is drawn only while it or the card is chosen: say where it went.

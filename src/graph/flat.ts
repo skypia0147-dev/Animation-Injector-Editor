@@ -32,6 +32,7 @@ import {
   type Ref,
 } from '../cards.ts';
 import {conditionName} from './conditionExpression.ts';
+import {dropGrid, type Box} from './placement.ts';
 import {cardSummary} from './cardCommands.ts';
 import {partLoopDefault} from '../body.ts';
 
@@ -513,8 +514,9 @@ export function targetRef(w: Workspace, target: string): Ref {
   throw Error(tr('HKX 카드나 조건 카드에 연결하세요.'));
 }
 
-/** A drag from `source` (its pin `port`) to `target`. */
-export function connectFlat(w: Workspace, source: string, target: string, port?: string): Workspace {
+/** A drag from `source` (its pin `port`) to `target`. `occupied`: the cards as the canvas draws them (flow
+ *  coordinates), so a new transition card goes where none of them is. */
+export function connectFlat(w: Workspace, source: string, target: string, port?: string, occupied?: Box[]): Workspace {
   // An HKX onto itself is a transition into its own HKX (runtime 1.1.8 restarts the clip in a second state, so Open
   // Animation Replacer picks the file again); no other card connects to itself.
   if (source === target && flatNode(w, source)?.kind !== 'hkxPlay')
@@ -544,8 +546,10 @@ export function connectFlat(w: Workspace, source: string, target: string, port?:
   if (s?.kind === 'hkxPlay' && s.action && (d?.kind === 'hkxPlay' || to.kind === 'conditionCard')) {
     const r = targetRef(w, target);
     // Its card beside the source card as the canvas draws it (the layout's place, not the action's stored one): a
-    // transition into its own HKX would otherwise land on that card.
-    const at = s.position ? {x: s.position.x + 420, y: s.position.y + 90} : undefined;
+    // transition into its own HKX would otherwise land on that card. Below the source's other transition cards there
+    // (12-10, ADXP's Power1: it landed on two of them).
+    const want = s.position ? {x: s.position.x + 420, y: s.position.y + 90} : undefined;
+    const at = want && occupied ? dropGrid(want, 1, occupied, {w: 260, h: 170}, 40, 1)[0] : want;
     return addTransition(w, s.action, r, at, 'input').workspace;
   }
   throw Error(tr('이 핀 조합은 연결할 수 없습니다. 시작·조건·전환 카드의 핀에서 HKX나 조건 카드로 이으세요.'));
