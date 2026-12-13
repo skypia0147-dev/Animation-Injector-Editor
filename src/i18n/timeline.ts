@@ -61,7 +61,7 @@ export const timelineKo: Record<keyof typeof timelineEn, string> = {
   'timeline.clip': '타임라인 클립',
   'timeline.animation': 'HKX 내부 애니메이션',
   'timeline.reading': 'HKX 읽는 중…',
-  'timeline.missingWarning': 'HKX에 이벤트이 없습니다: {name}',
+  'timeline.missingWarning': 'HKX에 이벤트가 없습니다: {name}',
   'timeline.markerFixed': '이벤트 기준 항목입니다. 디테일에서 시각 기준을 변경하세요.',
   'timeline.trackLabel': '트랙',
   'notify.recovery': '이동키 취소',

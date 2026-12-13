@@ -78,7 +78,7 @@ const entries: Record<string, [string, string]> = {
     'A named HKX annotation; its timing comes from the animation.',
     'HKX 안의 이름표입니다. 실제 시각은 애니메이션이 정합니다.',
   ],
-  'tip.sender': ['Actor allowed to send the marker.', '이벤트을 보낼 수 있는 배우입니다.'],
+  'tip.sender': ['Actor allowed to send the marker.', '이벤트를 보낼 수 있는 배우입니다.'],
   'tip.condition': ['Conditions required before starting playback.', '재생을 시작하기 전에 확인하는 조건입니다.'],
   'tip.cooldown': [
     'After what this start started ends, this start waits this long before it fires again.',
@@ -126,7 +126,7 @@ const entries: Record<string, [string, string]> = {
   'tip.hit': ['Cancel the pair when hit by a third actor.', '제삼자에게 맞으면 페어를 취소합니다.'],
   'tip.camera': [
     'Restore camera control using the project marker and this action’s policy.',
-    '프로젝트 복구 이벤트과 이 동작의 정책으로 카메라 조작을 복구합니다.',
+    '프로젝트 복구 이벤트와 이 동작의 정책으로 카메라 조작을 복구합니다.',
   ],
   'tip.timeout': ['Maximum recovery wait time.', '복구를 기다리는 최대 시간입니다.'],
   'tip.graphs': [

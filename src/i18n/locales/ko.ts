@@ -192,7 +192,7 @@ export const ko: Record<string, string> = {
   'drop.unsupported': '지원하지 않는 파일',
   'drop.relativePathNeeded': 'meshes/actors/character 아래의 상대경로를 정하세요',
   // shell (P1)
-  'start.subtitle': 'Animation Injector 동작을 동작 그래프으로 만들고 XML 또는 모드 폴더로 내보냅니다.',
+  'start.subtitle': 'Animation Injector 동작을 동작 그래프로 만들고 XML 또는 모드 폴더로 내보냅니다.',
   'start.begin': '시작',
   'actionKind.single': '단일 동작',
   'actionKind.pair': '페어 동작',
