@@ -178,6 +178,7 @@ export const ko: Record<string, string> = {
   'notify.stateOff': '상태 끄기',
   'notify.alreadyPresent': '이 동작에 이미 있음',
   'compile.passed': '컴파일 통과 · 오류 {errors} · 경고 {warnings}',
+  'compile.failed': '컴파일 실패 · 오류 {errors} · 경고 {warnings}',
   'compile.stale': '변경 후 컴파일하지 않았습니다. F7 또는 저장 시 자동 컴파일.',
   'compile.goTo': '이동',
   'compile.noTrigger': '결과에 연결된 트리거가 없습니다. 키 입력 또는 이벤트 수신을 연결하세요.',

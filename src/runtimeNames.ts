@@ -8,6 +8,7 @@ import {tr} from './i18n/korean.ts';
 export const runtimeEventNames = [
   'AI_FullBodyEnter',
   'AI_FullBodyLinkEnter',
+  'AI_FullBodyYield',
   'AI_PairEnterLead',
   'AI_PairEnterSupport',
 ];

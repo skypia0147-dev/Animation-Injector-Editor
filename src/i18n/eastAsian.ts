@@ -165,6 +165,10 @@ export const eastAsian: Record<string, [string, string]> = {
     'コンパイル完了 · エラー {errors} · 警告 {warnings}',
     '编译完成 · {errors} 个错误 · {warnings} 个警告',
   ],
+  'compile.failed': [
+    'コンパイル失敗 · エラー {errors} · 警告 {warnings}',
+    '编译失败 · {errors} 个错误 · {warnings} 个警告',
+  ],
   'compile.stale': [
     '変更後は未コンパイルです。F7 または保存でコンパイルしてください。',
     '修改后尚未编译。按 F7 或保存以编译。',

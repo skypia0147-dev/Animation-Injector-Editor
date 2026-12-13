@@ -1,4 +1,5 @@
 import {t, getLanguage} from '../i18n/index.ts';
+import {compileSummary} from './compileSummary.ts';
 import type {Issue} from '../model.ts';
 import type {Notice} from './Toast.tsx';
 
@@ -22,7 +23,7 @@ export function CompileResults({
       <div className={'res ' + (compiledAt === null ? 'wn' : errors ? 'er' : 'ok')}>
         <span className="ic" />
         <span className="where">{t('panel.compileResults')}</span>
-        <span>{compiledAt === null ? t('compile.stale') : t('compile.passed', {errors, warnings})}</span>
+        <span>{compiledAt === null ? t('compile.stale') : compileSummary(errors, warnings)}</span>
         <span />
       </div>
       {issues.map((i, n) => (

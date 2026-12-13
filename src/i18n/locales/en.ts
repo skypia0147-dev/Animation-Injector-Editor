@@ -191,6 +191,7 @@ export const en: Record<string, string> = {
   'notify.alreadyPresent': 'Already on this action',
   // compile
   'compile.passed': 'Compile passed · {errors} errors · {warnings} warnings',
+  'compile.failed': 'Compile failed · {errors} errors · {warnings} warnings',
   'compile.stale': 'Changed since last compile. Press F7 or save to compile.',
   'compile.goTo': 'Go to',
   'compile.noTrigger': 'Result has no connected trigger. Connect a Key Input or Marker Received.',

@@ -5237,11 +5237,11 @@ export const fromKorean: Record<string, readonly [string, string, string]> = {
     'このアクションの作成パラメータを先に削除してください。',
     '请先删除此动作的制作参数。',
   ],
-  '이 동작이 재생되는 동안 액터의 그래프 변수가 true입니다. OAR 하위 모드 조건(CompareValues: 그래프 변수 Bool == 1)에 이 이름을 쓰면 그동안 이동 애니메이션을 바꿀 수 있습니다. 같은 이름의 동작끼리 이어지면 끊기지 않습니다. 이름은 모든 모드가 함께 쓰므로 모드 이름을 앞에 붙이세요(예: MyBow_Charge).':
+  '이 동작이 재생되는 동안 액터의 그래프 변수가 true입니다. OAR 하위 모드 조건(CompareValues: 그래프 변수 Bool == 1)에 이 이름을 쓰면 그동안 이동 애니메이션을 바꿀 수 있습니다. 같은 이름의 동작끼리 이어지면 끊기지 않습니다. 이름은 모든 모드가 함께 쓰므로 모드 이름을 앞에 붙이세요(예: MyBow_Charge). 경직을 재생하는 동작에는 Staggered를 쓰세요. 닷지로 끊기지 않고 「스태거」 조건이 참이 됩니다(런타임 1.1.9 이상).':
     [
-      "While this action plays, the actor's graph variable is true. Use this name in an OAR submod condition (CompareValues: graph variable Bool == 1) to swap the locomotion meanwhile. Actions of the same name that follow one another keep it on without a break. Every mod shares the names, so put your mod's name in front (MyBow_Charge, for example).",
-      'このアクションの再生中、アクターのグラフ変数が true になります。OAR サブモッドの条件（CompareValues: グラフ変数 Bool == 1）にこの名前を使うと、その間の移動アニメーションを差し替えられます。同じ名前のアクション同士が続くと途切れません。名前はすべての MOD で共有されるため、MOD 名を先頭に付けてください（例: MyBow_Charge）。',
-      '此动作播放期间，角色的图变量为 true。在 OAR 子模组条件（CompareValues：图变量 Bool == 1）中使用此名称，即可在此期间替换移动动画。同名动作相互衔接时不会中断。名称由所有模组共用，请在前面加上模组名（例如 MyBow_Charge）。',
+      "While this action plays, the actor's graph variable is true. Use this name in an OAR submod condition (CompareValues: graph variable Bool == 1) to swap the locomotion meanwhile. Actions of the same name that follow one another keep it on without a break. Every mod shares the names, so put your mod's name in front (MyBow_Charge, for example). For an action that is a stagger use Staggered: no dodge ends it, and the 「Stagger」 condition holds while it plays (runtime 1.1.9 or later).",
+      'このアクションの再生中、アクターのグラフ変数が true になります。OAR サブモッドの条件（CompareValues: グラフ変数 Bool == 1）にこの名前を使うと、その間の移動アニメーションを差し替えられます。同じ名前のアクション同士が続くと途切れません。名前はすべての MOD で共有されるため、MOD 名を先頭に付けてください（例: MyBow_Charge）。よろめきを再生するアクションには Staggered を使ってください。回避で中断されず、「よろめき」条件が真になります（ランタイム 1.1.9 以降）。',
+      '此动作播放期间，角色的图变量为 true。在 OAR 子模组条件（CompareValues：图变量 Bool == 1）中使用此名称，即可在此期间替换移动动画。同名动作相互衔接时不会中断。名称由所有模组共用，请在前面加上模组名（例如 MyBow_Charge）。播放硬直的动作请使用 Staggered。它不会被闪避打断，并且「硬直」条件成立（运行时 1.1.9 或更高版本）。',
     ],
   '이 동작이 직접 기다리는 이벤트입니다. 다른 HKX에는 영향이 없습니다.': [
     'An event this action waits for itself. Other HKX are not affected.',
@@ -7088,11 +7088,12 @@ export const fromKorean: Record<string, readonly [string, string, string]> = {
     '当前运行时在此位置不支持以结束为基准的时间',
   ],
   '현재 상태': ['Current state', '現在の状態', '当前状态'],
-  '현재 상태를 검사합니다. 상태 검사 자체가 동작을 중단하거나 대상을 죽이지는 않습니다.': [
-    'Checks the current state. The check itself does not stop actions or kill the target.',
-    '現在の状態を判定します。状態判定自体がアクションを中断したり対象を死亡させたりすることはありません。',
-    '检查当前状态。状态检查本身不会中断动作或杀死目标。',
-  ],
+  '현재 상태를 검사합니다. 상태 검사 자체가 동작을 중단하거나 대상을 죽이지는 않습니다. 스태거에는 OAR 신호가 Staggered인 동작도 포함됩니다(런타임 1.1.9 이상).':
+    [
+      'Checks the current state. The check itself does not stop actions or kill the target. Stagger includes an action whose OAR signal is Staggered (runtime 1.1.9 or later).',
+      '現在の状態を判定します。状態判定自体がアクションを中断したり対象を死亡させたりすることはありません。よろめきには OAR シグナルが Staggered のアクションも含まれます（ランタイム 1.1.9 以降）。',
+      '检查当前状态。状态检查本身不会中断动作或杀死目标。硬直也包括 OAR 信号为 Staggered 的动作（运行时 1.1.9 或更高版本）。',
+    ],
   '현재 수치': ['Current value', '現在の値', '当前数值'],
   '현재 종족이 지정한 종족과 정확히 일치하는지 검사합니다. 모드 종족도 플러그인과 로컬 ID로 지정할 수 있습니다.': [
     'Checks if the current race exactly matches the specified race. Mod races can also be specified by plugin and local ID.',

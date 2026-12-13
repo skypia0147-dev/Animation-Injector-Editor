@@ -1,6 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {t, localeKeys, missingKeys, supportedLanguages} from '../src/i18n/index.ts';
+import {t, getLanguage, localeKeys, missingKeys, setLanguage, supportedLanguages} from '../src/i18n/index.ts';
+import {compileSummary} from '../src/ui/compileSummary.ts';
 import {en} from '../src/i18n/locales/en.ts';
 import {ko} from '../src/i18n/locales/ko.ts';
 import {ja} from '../src/i18n/locales/ja.ts';
@@ -37,6 +38,21 @@ test('all four languages cover every key and preserve placeholders', () => {
 test('placeholders are substituted and unknown keys return the key', () => {
   assert.equal(t('compile.passed', {errors: 0, warnings: 1}, 'ko'), '컴파일 통과 · 오류 0 · 경고 1');
   assert.equal(t('does.not.exist', undefined, 'ko'), 'does.not.exist');
+});
+
+test('a compile result with an error never reads as passed, in any language', () => {
+  const before = getLanguage();
+  try {
+    for (const language of supportedLanguages) {
+      setLanguage(language);
+      assert.equal(compileSummary(0, 2), t('compile.passed', {errors: 0, warnings: 2}, language));
+      assert.equal(compileSummary(1, 2), t('compile.failed', {errors: 1, warnings: 2}, language));
+      assert.notEqual(t('compile.failed', undefined, language), t('compile.passed', undefined, language));
+      assert.notEqual(t('compile.failed', undefined, language), 'compile.failed');
+    }
+  } finally {
+    setLanguage(before);
+  }
 });
 
 // Keys built from a value (`t('actionKind.' + kind)`) are not seen by the static key scan: the action kind

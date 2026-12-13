@@ -1,6 +1,7 @@
 import {MenuList} from './MenuList.tsx';
 import {useEffect, useRef, useState} from 'react';
 import {t} from '../i18n/index.ts';
+import {compileSummary} from './compileSummary.ts';
 import {Icon} from '../EditorChrome.tsx';
 import {tr} from '../i18n/korean.ts';
 
@@ -45,11 +46,9 @@ export function ToolBar({
   const title =
     compile === 'empty'
       ? tr('동작을 만들면 검사할 수 있습니다.')
-      : compile === 'error'
-        ? t('compile.passed', {errors, warnings})
-        : compile === 'stale'
-          ? t('compile.stale')
-          : t('compile.passed', {errors, warnings});
+      : compile === 'stale'
+        ? t('compile.stale')
+        : compileSummary(errors, warnings);
   return (
     <div className="toolbar" role="toolbar">
       <button

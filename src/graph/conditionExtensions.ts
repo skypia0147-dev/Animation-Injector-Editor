@@ -202,7 +202,9 @@ export const extensionConditions = {
       ] as const;
     },
     get hint() {
-      return tr('현재 상태를 검사합니다. 상태 검사 자체가 동작을 중단하거나 대상을 죽이지는 않습니다.');
+      return tr(
+        '현재 상태를 검사합니다. 상태 검사 자체가 동작을 중단하거나 대상을 죽이지는 않습니다. 스태거에는 OAR 신호가 Staggered인 동작도 포함됩니다(런타임 1.1.9 이상).'
+      );
     },
   },
   relationship: {

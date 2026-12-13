@@ -102,9 +102,10 @@ import {frameAtTime, viewerMeta} from './viewport/types.ts';
 import {previewAssets, setPreviewAsset, skeletonCandidates, skinPathForActor} from './viewport/resources.ts';
 import {SELECTION_COMMAND} from './graph/marquee.ts';
 import {tr} from './i18n/korean.ts';
+import {compileSummary} from './ui/compileSummary.ts';
+import {version} from '../package.json';
 import {errorText} from './errorText.ts';
 
-export const EDITOR_VERSION = '1.0.0';
 const RECOVERY_KEY = 'aieditor-recovery-v6';
 const LAYOUT_KEY = 'aieditor-layout-v1';
 
@@ -403,6 +404,7 @@ function Editor() {
     const n = makeNotice(level, text);
     if (!quiet) setNotices(list => [...list, n]);
     setLog(list => [...list.slice(-50), n]);
+    return n.id;
   }, []);
   const dismiss = useCallback((id: number) => setNotices(list => list.filter(n => n.id !== id)), []);
   useEffect(() => {
@@ -615,6 +617,8 @@ function Editor() {
   };
 
   // ---- compile ----
+  // The last result's toast (an error stays until closed): a new compile takes its place.
+  const compileNotice = useRef(0);
   const compile = useCallback(() => {
     const errorCount = currentErrors().length;
     setCompiled({at: Date.now(), serialized});
@@ -622,13 +626,15 @@ function Editor() {
     setPanels(p => (p.bottom ? p : {...p, bottom: true}));
     if (!w.actions.length && locomotionEmpty(w.locomotion))
       notify(tr('아직 동작이 없습니다. ＋ HKX 재생으로 첫 카드를 만드세요.'), 'info');
-    else
-      notify(
-        t('compile.passed', {errors: errorCount, warnings: issues.length - errors.length}),
+    else {
+      dismiss(compileNotice.current);
+      compileNotice.current = notify(
+        compileSummary(errorCount, issues.length - errors.length),
         errorCount ? 'error' : 'ok'
       );
+    }
     return errorCount === 0;
-  }, [serialized, errors, issues, notify, checkedNow, w]);
+  }, [serialized, errors, issues, notify, dismiss, checkedNow, w]);
   const compileState: CompileState = !w.actions.length
     ? 'empty'
     : errors.length
@@ -2478,7 +2484,7 @@ function Editor() {
                     message={notices.at(-1)?.text ?? ''}
                   />
                 ) : modal === 'about' ? (
-                  <p>{t('help.about', {version: EDITOR_VERSION})}</p>
+                  <p>{t('help.about', {version})}</p>
                 ) : modal === 'shortcuts' ? (
                   <table className="shortcuts">
                     <tbody>

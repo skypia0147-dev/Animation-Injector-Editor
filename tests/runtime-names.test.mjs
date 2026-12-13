@@ -50,8 +50,8 @@ test('one warning per name and place', () => {
   const w = s4sample();
   w.actions[0].config.events = ['AI_PairEnterLead', 'AI_PAIRENTERLEAD'];
   assert.equal(runtimeNameUses(w).length, 1);
-  assert.equal(runtimeEventNames.length, 4);
-  assert.equal(new Set(runtimeFixedNames.map(n => n.toLowerCase())).size, 16);
+  assert.equal(runtimeEventNames.length, 5);
+  assert.equal(new Set(runtimeFixedNames.map(n => n.toLowerCase())).size, 17);
 });
 
 test('the lists match the runtime headers', needsRuntimeSource, () => {
