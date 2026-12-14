@@ -2,8 +2,9 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync, readdirSync} from 'node:fs';
 import {parseWorkspace} from '../src/workspace.ts';
+import {graphId} from '../src/graph/state.ts';
 import {flatGraph, flatId} from '../src/graph/flat.ts';
-import {nodeId, parseNodeId} from '../src/graph/nodeRef.ts';
+import {parseNodeId} from '../src/graph/nodeRef.ts';
 import {animId} from '../src/graph/blends.ts';
 import {startCardId, conditionCardId, transitionId} from '../src/graph/flat.ts';
 import {qteId} from '../src/graph/qteGraph.ts';
@@ -21,6 +22,28 @@ const projects = [
     .map(f => 'tests/fixtures/current-xml/' + f)
     .map(file => [file, () => importWorkspaceXml(readFileSync(file, 'utf8'))]),
 ];
+
+/** The reference back as its ID. */
+function nodeId(ref) {
+  switch (ref.kind) {
+    case 'startCard':
+      return 'startCard:' + ref.uid;
+    case 'conditionCard':
+      return 'conditionCard:' + ref.uid;
+    case 'transition':
+      return 'transition:' + ref.link;
+    case 'qte':
+      return 'qte:' + ref.id;
+    case 'notify':
+      return `notify:${ref.owner}|${ref.local}`;
+    case 'plain':
+      return ref.id;
+    case 'shared':
+      return 'shared:' + ref.name;
+    case 'scoped':
+      return `${graphId(ref.scope)}|${ref.local}`;
+  }
+}
 
 test('every flat graph node ID round-trips through the codec', () => {
   let count = 0;

@@ -295,34 +295,6 @@
   font-weight: 600;
   text-align: left;
 }
-/* The 활 발사 item: one row per moment it shoots (FireArrowShots.tsx, docs/mockup-fire-arrow-item). */
-.fire-shot {
-  display: grid;
-  gap: 6px;
-  padding: 7px 8px;
-  border: 1px solid #36504b;
-  border-radius: 6px;
-  background: #213230;
-}
-.fire-shot.off {
-  opacity: 0.6;
-}
-.fire-shot-line input {
-  width: 64px;
-}
-.fire-shot-line {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-.fire-shot-hint {
-  margin: 0;
-  color: var(--ue-dim);
-  font-size: var(--fs-xs);
-  line-height: 1.5;
-}
 
 /* Moment items edit in place (10-23, docs/mockup-inline-moments): a clip time, an event (a registered function,
    global) or an HKX annotation command (read only). */
@@ -363,10 +335,6 @@
   width: 76px;
   text-align: right;
   font-variant-numeric: tabular-nums;
-}
-.moment-unit {
-  color: var(--ue-dim);
-  font-size: var(--fs-xs);
 }
 .moment-seg {
   display: inline-flex;
@@ -518,16 +486,7 @@
   font: inherit;
   cursor: pointer;
 }
-.moment-tag {
-  color: #cfcfcf;
-  border: 1px solid #555;
-  border-radius: 9px;
-  padding: 0 6px;
-  font-size: var(--fs-xs);
-  white-space: nowrap;
-}
-.moment-own,
-.moment-tag {
+.moment-own {
   cursor: help;
 }
 /* A cost or a time scale with no numbers on this node does not run here (runtime 0.12.281). */
@@ -560,9 +519,6 @@
 .moment-rest {
   display: grid;
   gap: 6px;
-}
-.fire-shot.bad {
-  border-color: #8a5a3a;
 }
 .checklist-row.annotation-moment > .checklist-row-heading > button > span:first-child {
   color: #b7a6e6;

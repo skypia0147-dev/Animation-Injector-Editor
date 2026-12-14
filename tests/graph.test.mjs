@@ -30,14 +30,7 @@ import assert from 'node:assert/strict';
 import {s4sample} from './fixtures/s4sample.ts';
 import {emptyWorkspace, addAction, parseWorkspace, compileWorkspace, validateWorkspace} from '../src/workspace.ts';
 import {graphId, uiReducer, initialUI, documentReducer} from '../src/graph/state.ts';
-import {
-  projectGraph,
-  moveNodes,
-  graphExists,
-  mutateGraph,
-  deleteGraphNode,
-  addGraphItem,
-} from '../src/graph/projection.ts';
+import {projectGraph, moveNodes, mutateGraph, deleteGraphNode} from '../src/graph/projection.ts';
 test('projecting every layer preserves XML and gives edges concrete endpoints', () => {
   const w = s4sample(),
     before = JSON.stringify(w),

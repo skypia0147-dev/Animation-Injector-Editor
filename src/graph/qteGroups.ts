@@ -4,9 +4,6 @@ export function qteMembers(w: Workspace, id: string): QteNode[] {
   const q = w.qtes?.find(q => 'qte:' + q.id === id);
   return q ? (q.group ? w.qtes!.filter(x => x.group === q.group) : [q]) : [];
 }
-export function qteVisualId(w: Workspace, q: QteNode) {
-  return 'qte:' + (q.group ? w.qtes!.find(x => x.group === q.group)!.id : q.id);
-}
 export function qteRulePin(id: string, k: Outcome, partner = false) {
   return `choice:${id}:${k}${partner ? ':partner' : ''}` as const;
 }

@@ -1,6 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {emptyWorkspace, parseWorkspace, compileWorkspace, addAction, addLink} from '../src/workspace.ts';
+import {emptyWorkspace, parseWorkspace, compileWorkspace, addAction} from '../src/workspace.ts';
+import {addLink} from './fixtures/links.ts';
 import {addFlat, deleteFlat, flatGraph} from '../src/graph/flat.ts';
 import {captureGraph} from '../src/graph/document.ts';
 import {newCard, newStart} from '../src/cards.ts';

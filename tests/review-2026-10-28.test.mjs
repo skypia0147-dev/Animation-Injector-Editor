@@ -5,11 +5,14 @@ import {readFileSync} from 'node:fs';
 import {readEditorBlock} from '../src/editorBlock.ts';
 import {lowerGraph} from '../src/graph/document.ts';
 import {addFlat} from '../src/graph/flat.ts';
-import {addCondition, addRow, removeCondition, removeRow} from '../src/graph/cardCommands.ts';
+import {addCondition, addRow, removeCondition} from '../src/graph/cardCommands.ts';
 import {parseXml} from '../src/xml.ts';
 import {groupRuleError} from '../src/cards.ts';
 
 // Code review 2026-10-28 (AnimationInjector/docs/코드리뷰-2026-10-28.md), E-17 and E-18.
+
+/** A row of one condition deleted as the card does it: by that condition. */
+const removeOnly = (w, uid, row) => removeCondition(w, uid, 'row:' + row.id, row.guards[0]);
 
 test('E-17: a row added on a True card and removed again gives True its destination back', () => {
   let w = emptyWorkspace();
@@ -20,14 +23,14 @@ test('E-17: a row added on a True card and removed again gives True its destinat
   w = addRow(w, uid).workspace;
   assert.equal(w.cards[0].true, undefined);
   assert.deepEqual(w.cards[0].rows[0].to, {action: 'a1'});
-  w = removeRow(w, uid, w.cards[0].rows[0].id);
+  w = removeOnly(w, uid, w.cards[0].rows[0]);
   assert.deepEqual(w.cards[0].true, {action: 'a1'});
   assert.deepEqual(w.cards[0].rows, []);
   // With other rows left, the removed row simply goes and True stays away.
   w = addRow(w, uid).workspace;
   w = addRow(w, uid).workspace;
   const [first, second] = w.cards[0].rows;
-  w = removeRow(w, uid, first.id);
+  w = removeOnly(w, uid, first);
   assert.equal(w.cards[0].true, undefined);
   assert.deepEqual(
     w.cards[0].rows.map(r => r.id),
@@ -36,7 +39,7 @@ test('E-17: a row added on a True card and removed again gives True its destinat
 });
 
 // 11-12 design audit: the card deletes a row by its last condition (no row delete of its own).
-test("a row's last condition removed takes the row with it, as removeRow does", () => {
+test("a row's last condition removed takes the row with it", () => {
   let w = emptyWorkspace();
   w = addFlat(w, '', 'playNode', {x: 0, y: 0}).workspace;
   w = addFlat(w, '', 'conditionCard', {x: 0, y: 0}).workspace;

@@ -287,26 +287,6 @@ export function marks(p: Project): Mark[] {
     ...Object.values(p.slots).flatMap(s => [s.from, s.until]),
   ];
 }
-export function eventNames(p: Project): string[] {
-  return [...new Set([...p.events, ...marks(p).map(m => m.event)].filter(Boolean))].sort();
-}
-export function addEvent(p: Project, name: string): Project {
-  if (!eventValid(name) || eventNames(p).includes(name))
-    throw new Error(tr('이벤트 이름이 잘못되었거나 이미 있습니다.'));
-  return {...p, events: [...p.events, name]};
-}
-export function renameEvent(p: Project, oldName: string, newName: string): Project {
-  if (!eventValid(newName) || eventNames(p).some(n => n === newName && n !== oldName))
-    throw new Error(tr('이벤트 이름이 잘못되었거나 이미 있습니다.'));
-  const next = clone(p);
-  next.events = next.events.map(n => (n === oldName ? newName : n));
-  for (const m of marks(next)) if (m.event === oldName) m.event = newName;
-  return next;
-}
-export function removeEvent(p: Project, name: string): Project {
-  if (marks(p).some(m => m.event === name)) throw new Error(tr('설정에서 참조하는 이벤트는 삭제할 수 없습니다.'));
-  return {...p, events: p.events.filter(e => e !== name)};
-}
 export function validate(p: Project): Issue[] {
   const out: Issue[] = [];
   const error = (node: string, message: string) => out.push({level: 'error', node, message});

@@ -3,7 +3,6 @@ import assert from 'node:assert/strict';
 import {emptyWorkspace, addAction, parseWorkspace} from '../src/workspace.ts';
 import {
   sounds,
-  soundFiles,
   soundLibrary,
   selectSound,
   unregisterSound,
@@ -34,7 +33,10 @@ const project = () => {
 };
 
 test('the sounds of clip-time functions and registered events, once each', () => {
-  assert.deepEqual(soundFiles(project()), ['sound\\fx\\MyMod\\whoosh.wav', 'sound\\fx\\MyMod\\hit.xwm']);
+  assert.deepEqual(
+    soundLibrary(project(), []).map(e => e.file),
+    ['sound\\fx\\MyMod\\whoosh.wav', 'sound\\fx\\MyMod\\hit.xwm']
+  );
   assert.deepEqual(plugins(project()), ['Bells.esp', 'MyMod.esp']);
 });
 

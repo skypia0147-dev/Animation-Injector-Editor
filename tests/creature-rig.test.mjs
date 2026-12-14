@@ -1,10 +1,10 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {emptyWorkspace, addAction, addLink, compileWorkspace, validateWorkspace} from '../src/workspace.ts';
+import {emptyWorkspace, addAction, compileWorkspace, validateWorkspace} from '../src/workspace.ts';
 import {importWorkspaceXml} from '../src/importXml.ts';
 import {placeStepFile} from '../src/view.ts';
 import {assets} from '../src/package.ts';
-import {flatGraph} from '../src/graph/flat.ts';
+import {addTransition, flatGraph} from '../src/graph/flat.ts';
 import {contextualAdds} from '../src/graph/contextAdd.ts';
 import {
   actionRig,
@@ -77,10 +77,10 @@ test('a transition stays within one skeleton', () => {
   let w = card(emptyWorkspace(), CANINE, 'animations\\WolfHowl\\howl.hkx');
   w = card(w, HUMAN, 'animations\\Slash.hkx');
   const [wolf, human] = w.actions;
-  assert.throws(() => addLink(w, wolf.uid, human.uid), /스켈레톤이 다른/);
-  assert.throws(() => addLink(w, human.uid, wolf.uid), /스켈레톤이 다른/);
+  assert.throws(() => addTransition(w, wolf.uid, {action: human.uid}), /스켈레톤이 다른/);
+  assert.throws(() => addTransition(w, human.uid, {action: wolf.uid}), /스켈레톤이 다른/);
   w = card(w, CANINE, 'animations\\WolfHowl\\bite.hkx');
-  assert.doesNotThrow(() => addLink(w, wolf.uid, w.actions[2].uid));
+  assert.doesNotThrow(() => addTransition(w, wolf.uid, {action: w.actions[2].uid}));
 });
 
 // A pair a creature starts (runtime 1.1.0 <Pair rig>, docs/mockup-creature-pair 2안): both roles' skeletons come from

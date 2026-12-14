@@ -9,7 +9,7 @@ import {captureGraph} from '../src/graph/document.ts';
 import {qteErrors, qteTypes, shownTo} from '../src/qte.ts';
 import {previewInitial, previewAdvance, previewInput, qteTarget} from '../src/qtePreview.ts';
 import {copyNodes, pasteNodes} from '../src/graph/clipboard.ts';
-import {renameMarker, markerUses} from '../src/ui/details/markerCatalog.ts';
+import {eventUses, renameEvent} from '../src/eventRegistry.ts';
 function fixture(pair = false) {
   const w = emptyWorkspace();
   for (let i = 1; i <= 3; i++) {
@@ -127,14 +127,14 @@ test('QTE copy is independent; deleting playback keeps a reconnectable node', ()
   assert.equal(qteErrors(w).length, 0);
   assert.ok(flatGraph(w).nodes.some(n => n.id === id));
 });
-test('event catalog renames QTE start and result references', () => {
+test('an event rename reaches QTE start and result references', () => {
   let {w} = wired();
   w.qtes[0].at.basis = 'event';
   w.qtes[0].at.event = 'QStart';
   w.qtes[0].results.failure = {mode: 'event', event: 'QFailed', recipient: 'self', to: '', partnerTo: ''};
-  w = renameMarker(w, 'QStart', 'QStart2');
+  w = renameEvent(w, 'QStart', 'QStart2');
   assert.equal(w.qtes[0].at.event, 'QStart2');
-  assert.equal(markerUses(w, 'QFailed').length, 1);
+  assert.equal(eventUses(w).get('qfailed').length, 1);
 });
 test('six QTE types preserve type settings and sequences across XML and projects', () => {
   for (const type of Object.keys(qteTypes)) {
@@ -260,8 +260,8 @@ test('Grapple control, stop, sounds and group survive XML/project round trips', 
   assert.equal(r.results.failure.soundForm, '824');
   assert.equal(r.results.failure.mode, 'continue');
   assert.equal(parseWorkspace(JSON.stringify(captureGraph(w))).qtes[0].control, 'rightAttack');
-  assert.equal(markerUses(w, 'StopQte').length, 1);
-  assert.equal(renameMarker(w, 'StopQte', 'Stop2').qtes[0].stopEvent, 'Stop2');
+  assert.equal(eventUses(w).get('stopqte').length, 1);
+  assert.equal(renameEvent(w, 'StopQte', 'Stop2').qtes[0].stopEvent, 'Stop2');
   q.results.success.soundForm = 'garbage';
   assert.ok(qteErrors(w).length);
 });

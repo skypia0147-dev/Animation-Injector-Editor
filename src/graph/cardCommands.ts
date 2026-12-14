@@ -170,14 +170,6 @@ export function addRow(w: Workspace, uid: string, index?: number) {
   });
   return {workspace: next, id};
 }
-export function removeRow(w: Workspace, uid: string, row: string): Workspace {
-  return edit(w, uid, c => {
-    // Emptied, the row goes in tidyCard, which gives the last row's destination back to True (10-28 review E-17:
-    // filtered out here first, its destination was lost and True came back going nowhere).
-    const r = c.rows.find(r => r.id === row);
-    if (r) r.guards = [];
-  });
-}
 /** Move a row to `index` (its place is the order rows are tried in). */
 export function moveRow(w: Workspace, uid: string, row: string, index: number): Workspace {
   return edit(w, uid, c => {
@@ -298,14 +290,6 @@ export function transferCondition(
   }
   tidyCard(target);
   return n;
-}
-/** A copy of a condition (with its members) beside it. */
-export function duplicateCondition(w: Workspace, uid: string, place: CardPlace, id: string) {
-  return edit(w, uid, c => {
-    const copy = insertExpression(c, readExpression(c, id));
-    const roots = rootsOf(c, place);
-    roots.splice(roots.indexOf(id) + 1, 0, copy);
-  });
 }
 /** `w` with the card `uid` tidied (after an edit made elsewhere, such as a group member added or removed). */
 export const tidyCardIn = (w: Workspace, uid: string) => edit(w, uid, () => {});

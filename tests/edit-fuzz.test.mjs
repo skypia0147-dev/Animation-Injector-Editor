@@ -18,7 +18,6 @@ import {checklistProjection} from '../src/graph/checklist.ts';
 import {contextualAdds} from '../src/graph/contextAdd.ts';
 import {
   addRow,
-  removeRow,
   moveRow,
   setTrue,
   addCondition,
@@ -28,7 +27,6 @@ import {
   setRowJoin,
   setGroupJoin,
   tidyCardIn,
-  duplicateCondition,
 } from '../src/graph/cardCommands.ts';
 import {editExpression} from '../src/graph/conditionExpression.ts';
 import {cardLoop, refAction, refCard} from '../src/cards.ts';
@@ -102,7 +100,11 @@ function cardEdit(w, rnd) {
   return pick(
     [
       {name: 'addRow', run: w => addRow(w, c.uid).workspace},
-      row && {name: 'removeRow', run: w => removeRow(w, c.uid, row.id)},
+      // A row deleted as the card does it: its conditions one by one, the last taking the row.
+      row && {
+        name: 'removeRow',
+        run: w => row.guards.reduce((w, id) => removeCondition(w, c.uid, 'row:' + row.id, id), w),
+      },
       row && {name: 'moveRow', run: w => moveRow(w, c.uid, row.id, Math.floor(rnd() * 3))},
       {name: 'setTrue', run: w => setTrue(w, c.uid)},
       {name: 'addCondition', run: w => addCondition(w, c.uid, place).workspace},
@@ -111,7 +113,6 @@ function cardEdit(w, rnd) {
         name: 'moveCondition',
         run: w => moveCondition(w, c.uid, place, root, pick(places), Math.floor(rnd() * 3)),
       },
-      root && {name: 'duplicateCondition', run: w => duplicateCondition(w, c.uid, place, root)},
       // Dropped on another condition of its list: the two become a group (runtime 0.12.301: one level, opposite).
       root && {
         name: 'merge',
@@ -348,8 +349,9 @@ test('free editing never breaks a project (fixed random edits of real projects)'
   }
   t.diagnostic(`${accepted} edits accepted, ${compiled} edited projects compiled and checked by the runtime`);
   assert.ok(accepted > 1500, `only ${accepted} edits were accepted`);
-  // 296 since the vanilla transition went (2026-11-12): one kind of edit fewer, the same random walk otherwise.
-  assert.ok(compiled > 280, `only ${compiled} edited projects compiled`);
+  // 296 since the vanilla transition went (2026-11-12), 279 since the unused condition copy went (2026-12-14): each
+  // one kind of edit fewer, the same random walk otherwise.
+  assert.ok(compiled > 265, `only ${compiled} edited projects compiled`);
   assert.deepEqual(report, []);
 });
 

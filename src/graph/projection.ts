@@ -1,6 +1,6 @@
 import {carrySummary, defaultCarry} from '../carry.ts';
 import type {Workspace, Action} from '../workspace.ts';
-import {addAction, removeAction, defaultCamera, duplicateAction} from '../workspace.ts';
+import {removeAction, defaultCamera, duplicateAction} from '../workspace.ts';
 import {cameraReset} from '../sharedSettings.ts';
 import {clone, timingLabel, mark} from '../model.ts';
 import type {NodeKind} from '../nodes/catalog.ts';
@@ -71,12 +71,6 @@ export function graphAction(w: Workspace, g: GraphRef): Action | undefined {
     : g.kind === 'link'
       ? actionByUid(w.actions, w.links.find(l => l.id === g.link)?.from)
       : undefined;
-}
-export function graphExists(w: Workspace, g: GraphRef) {
-  const a = graphAction(w, g);
-  return g.kind === 'root' || g.kind === 'link'
-    ? g.kind === 'root' || w.links.some(l => l.id === g.link)
-    : !!a && (g.kind !== 'anim' || !g.step || a.config.steps.some(s => s.id === g.step));
 }
 export function graphTitle(w: Workspace, g: GraphRef): string {
   const a = graphAction(w, g);
@@ -287,23 +281,6 @@ export function deleteGraphNode(w: Workspace, g: GraphRef, id: string): Workspac
   if (!node) throw Error(t('graph.requiredNode'));
   if (node.kind === 'comment') throw Error(t('graph.requiredNode'));
   return mutateGraph(w, g.kind === 'anim' && node.step ? {...g, step: node.step} : g, node.kind, true);
-}
-export function addGraphItem(w: Workspace, g: GraphRef, kind: NodeKind, position?: {x: number; y: number}) {
-  let n = clone(w);
-  let id: string;
-  if (g.kind === 'root') {
-    const a = addAction(n);
-    a.config.steps[0].clip = '';
-    a.config.actionId = '';
-    if (position) a.position = position;
-    n.actions.push(a);
-    id = a.uid;
-  } else {
-    n = mutateGraph(n, g, kind);
-    id = kind;
-  }
-  if (position) n = moveNodes(n, g, {[id]: position});
-  return {workspace: n, id};
 }
 export function duplicateGraphNode(w: Workspace, g: GraphRef, id: string): Workspace {
   const n = clone(w);

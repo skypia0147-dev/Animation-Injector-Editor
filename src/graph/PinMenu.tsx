@@ -6,8 +6,6 @@ import {tr} from '../i18n/korean.ts';
 
 // One output pin's destination list: a searchable list grouped by kind; a destination the connection rules
 // refuse shows dimmed with the reason. `load` reads the pin when the list opens (the card draws without it).
-// `openOn`: a menu elsewhere opens this list with openPinMenu(key) (the canvas menu's "…공유").
-export const openPinMenu = (key: string) => dispatchEvent(new CustomEvent('pin-menu-open', {detail: key}));
 export function PinMenu({
   load,
   pick,
@@ -15,7 +13,6 @@ export function PinMenu({
   className,
   title,
   style,
-  openOn,
 }: {
   load: () => PinRow | undefined;
   pick: (target: string) => void;
@@ -23,7 +20,6 @@ export function PinMenu({
   className: string;
   title?: string;
   style?: CSSProperties;
-  openOn?: string;
 }) {
   const [row, setRow] = useState<PinRow>(),
     [query, setQuery] = useState(''),
@@ -43,16 +39,6 @@ export function PinMenu({
       top: b.bottom + h + 8 > innerHeight ? Math.max(8, b.top - h - 4) : b.bottom + 4,
     });
   }, [row]);
-  const loadRef = useRef(load);
-  loadRef.current = load;
-  useEffect(() => {
-    if (!openOn) return;
-    const open = (e: Event) => {
-      if ((e as CustomEvent<string>).detail === openOn) setRow(loadRef.current());
-    };
-    addEventListener('pin-menu-open', open);
-    return () => removeEventListener('pin-menu-open', open);
-  }, [openOn]);
   useEffect(() => {
     if (!row) return;
     const away = (e: MouseEvent) => {

@@ -4,19 +4,20 @@ import {emptyWorkspace, addAction, parseWorkspace, compileWorkspace} from '../sr
 import {captureGraph} from '../src/graph/document.ts';
 import {mark} from '../src/model.ts';
 import {newStart} from '../src/cards.ts';
-import {addMarker, markerNames, markerUses, renameMarker, removeMarker} from '../src/ui/details/markerCatalog.ts';
+import {markerNames} from '../src/ui/details/markerCatalog.ts';
+import {addEventRow, eventUses, removeEventRow, renameEvent} from '../src/eventRegistry.ts';
 
 test('events can be added without actions, saved as graph source, renamed and deleted', () => {
-  let w = addMarker(emptyWorkspace(), 'ComboOpen');
+  let w = addEventRow(emptyWorkspace(), 'ComboOpen');
   assert.equal(w.actions.length, 0);
   w = parseWorkspace(JSON.stringify(captureGraph(w)));
   assert.deepEqual(markerNames(w), ['ComboOpen']);
-  assert.deepEqual(markerUses(w, 'ComboOpen'), []);
-  w = renameMarker(w, 'ComboOpen', 'WindowOpen');
+  assert.equal(eventUses(w).get('comboopen'), undefined);
+  w = renameEvent(w, 'ComboOpen', 'WindowOpen');
   assert.deepEqual(markerNames(w), ['WindowOpen']);
-  assert.deepEqual(markerNames(removeMarker(w, 'WindowOpen')), []);
-  assert.throws(() => addMarker(w, 'WindowOpen'));
-  assert.throws(() => addMarker(w, 'bad|name'));
+  assert.deepEqual(markerNames(removeEventRow(w, w.eventRegistry[0].id)), []);
+  assert.throws(() => addEventRow(w, 'WindowOpen'));
+  assert.throws(() => addEventRow(w, 'bad|name'));
   assert.throws(() =>
     parseWorkspace(JSON.stringify({...emptyWorkspace(), eventRegistry: [{id: 'e', name: 'A', functions: [], x: 1}]}))
   );
@@ -32,9 +33,14 @@ test('rename includes start cards going nowhere, detection windows and saved act
   delete a.variants.single.variants;
   // A start card that goes nowhere yet.
   w.starts.push({...newStart(w, {x: 100, y: 100}, 'event'), event: 'ComboOpen'});
-  assert.ok(markerUses(w, 'ComboOpen').some(s => s.includes('시작 카드')));
-  assert.throws(() => removeMarker(w, 'ComboOpen'), /사용 중인 이벤트/);
-  w = renameMarker(w, 'ComboOpen', 'WindowOpen');
+  assert.ok(
+    eventUses(w)
+      .get('comboopen')
+      .some(u => u.label.includes('시작 트리거'))
+  );
+  w = addEventRow(w, 'ComboOpen');
+  assert.throws(() => removeEventRow(w, w.eventRegistry[0].id), /용도/);
+  w = renameEvent(w, 'ComboOpen', 'WindowOpen');
   assert.ok(!markerNames(w).includes('ComboOpen'));
   assert.equal(w.starts[0].event, 'WindowOpen');
   const step = a.config.steps[0].id;

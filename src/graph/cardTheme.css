@@ -397,11 +397,6 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.p3-node.card-themed .moment-tag {
-  color: var(--card-t2);
-  border-color: var(--card-line);
-  border-radius: 4px;
-}
 .p3-node.card-themed .moment-own {
   color: var(--card-pass);
   border-color: var(--card-pass);
@@ -812,11 +807,6 @@
 }
 .p3-node.card-themed .moment-table td {
   border-top-color: var(--card-rule);
-}
-.p3-node.card-themed .fire-shot {
-  border-color: var(--card-line);
-  border-radius: 4px;
-  background: transparent;
 }
 
 /* The condition kind picker inside a card. */

@@ -1,6 +1,5 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {regionLayout} from '../src/graph/navigation.ts';
 import {arrangeLayout} from '../src/graph/arrange.ts';
 import {cardWidth, cardHeight, summaryHeight} from '../src/graph/cardPresentation.ts';
 const n = (id, kind, action = 'a') => ({
@@ -70,7 +69,7 @@ function noOverlap(g, p) {
 }
 test('entry and nested decisions run horizontally; candidates share their playback rows', () => {
   const g = fixture(),
-    p = regionLayout(g);
+    p = arrangeLayout(g).positions;
   const chain = ['entry', 'event', 'startBlend', 'ready', 'main', 'female', 'femalePlay'];
   for (let i = 1; i < chain.length; i++) {
     assert.ok(p[chain[i - 1]].x < p[chain[i]].x);
@@ -90,18 +89,18 @@ test('entry and nested decisions run horizontally; candidates share their playba
 test('layout is independent of previous coordinates and leaves graph data unchanged', () => {
   const g = fixture(),
     before = structuredClone(g),
-    p = regionLayout(g);
+    p = arrangeLayout(g).positions;
   assert.deepEqual(g, before);
   const moved = {...g, nodes: g.nodes.map(n => ({...n, position: p[n.id]}))};
-  assert.deepEqual(regionLayout(moved), p);
-  assert.deepEqual(regionLayout({...g, edges: [...g.edges].reverse()}), p);
+  assert.deepEqual(arrangeLayout(moved).positions, p);
+  assert.deepEqual(arrangeLayout({...g, edges: [...g.edges].reverse()}).positions, p);
 });
 
 test('independent entries get separate workflow areas without duplicating a shared result', () => {
   const g = fixture();
   g.nodes.push(n('secondEvent', 'markerReceive', 'b'), n('secondPlay', 'hkxPlay', 'b'));
   g.edges.push(e('entry', 'secondEvent'), e('secondEvent', 'secondPlay'));
-  const p = regionLayout(g);
+  const p = arrangeLayout(g).positions;
   assert.ok(p.secondPlay.y > p.weaponPlay.y);
   noOverlap(g, p);
 });
@@ -116,7 +115,7 @@ test('combo transitions sit between successive playbacks and cyclic returns term
     ],
     edges: [e('entry', 'a'), e('a', 'key'), e('key', 'b'), e('b', 'back'), e('back', 'a')],
   };
-  const p = regionLayout(g);
+  const p = arrangeLayout(g).positions;
   assert.ok(p.a.x < p.key.x && p.key.x < p.b.x);
   noOverlap(g, p);
 });
@@ -127,19 +126,19 @@ test('large condition tables and disconnected drafts remain visible and non-over
     n('draft', 'blend', '')
   );
   g.edges.push(e('event', 'table'), e('table', 'weaponPlay', 'choice:0:pass'));
-  noOverlap(g, regionLayout(g));
+  noOverlap(g, arrangeLayout(g).positions);
   const partial = {
     nodes: [n('input', 'keyInput'), n('blend', 'blend'), n('draft', 'conditionCard')],
     edges: [e('input', 'blend')],
   };
-  noOverlap(partial, regionLayout(partial));
-  assert.deepEqual(regionLayout({nodes: [], edges: []}), {});
+  noOverlap(partial, arrangeLayout(partial).positions);
+  assert.deepEqual(arrangeLayout({nodes: [], edges: []}).positions, {});
 });
 
 // Arrange B (docs/mockup-arrange): lanes, packed blocks, the registry at the far left, summary HKX cards.
 test('a route reads left to right on one row; its second branch starts the row below', () => {
   const g = fixture(),
-    p = regionLayout(g);
+    p = arrangeLayout(g).positions;
   const route = ['event', 'startBlend', 'ready', 'main', 'female', 'femalePlay'];
   for (let i = 1; i < route.length; i++) {
     assert.ok(p[route[i - 1]].x < p[route[i]].x, route[i]);
@@ -163,7 +162,7 @@ test("an HKX's transition continues its row", () => {
     ],
     edges: [e('key', 'a'), e('a', 'next'), e('next', 'blend'), e('blend', 'b')],
   };
-  const p = regionLayout(g);
+  const p = arrangeLayout(g).positions;
   for (const [l, r] of [
     ['key', 'a'],
     ['a', 'next'],
@@ -178,7 +177,7 @@ test("an HKX's transition continues its row", () => {
 test('the entry and the event registry are a column at the far left; a tall registry overlaps nothing', () => {
   const g = fixture();
   g.nodes.push({...n('eventRegistry', 'eventRegistry', ''), inputs: [], outputs: [], measured: {height: 2400}});
-  const p = regionLayout(g);
+  const p = arrangeLayout(g).positions;
   for (const other of g.nodes.filter(x => !['entry', 'eventRegistry'].includes(x.id)))
     assert.ok(p[other.id].x >= p.eventRegistry.x + cardWidth(g.nodes.at(-1)) + 100, other.id);
   assert.equal(p.entry.x, p.eventRegistry.x);
@@ -367,7 +366,7 @@ test('a card picking several HKX is a unit with them: the HKX a column right of 
     nodes: [n('key', 'keyInput'), fan('pick', picks.slice(0, 3)), ...picks.map(id => n(id, 'hkxPlay', id))],
     edges: [e('key', 'pick'), ...picks.map((id, i) => e('pick', id, i < 3 ? `row:row${i + 1}` : 'false'))],
   };
-  const p = regionLayout(g);
+  const p = arrangeLayout(g).positions;
   const pick = g.nodes.find(x => x.id === 'pick');
   // On the route's row: nothing above is in the way.
   assert.equal(p.pick.y, p.key.y);
@@ -403,7 +402,7 @@ test('units that would sit under the row above go in a row below it, each under 
       ...high.map((id, i) => e('power', id, i < 6 ? `row:row${i + 1}` : 'false')),
     ],
   };
-  const p = regionLayout(g);
+  const p = arrangeLayout(g).positions;
   const width = id => cardWidth(g.nodes.find(x => x.id === id));
   // The one HKX right of its card, level; the units a row below, the first under its card, the next beside it.
   assert.equal(p.groggy.y, p.stamina.y);

@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {s4sample} from './fixtures/s4sample.ts';
-import {addLink} from '../src/workspace.ts';
+import {addLink} from './fixtures/links.ts';
 import {dropBinding} from '../src/graph/flat.ts';
 import {setLinkKey, setReleaseKey} from '../src/graph/cardEdits.ts';
 import {synchronizeRules} from '../src/graph/sharing.ts';

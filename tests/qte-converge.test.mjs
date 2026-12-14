@@ -6,7 +6,6 @@ import {
   convergeUi,
   convergeFocus,
   convergeFlash,
-  convergeDesat,
   convergeReach,
   speedForApproach,
   keyScale,
@@ -55,7 +54,6 @@ test('the look: darkening in over .3 s, gone at the end of the result, the key d
   assert.ok(qteLook(q, 'perfect', 0.09).scale < 1);
   assert.ok(near(convergeFlash('perfect', 0.2), 0.1 * Math.exp(-2)));
   assert.equal(convergeFlash('failure', 0), 0);
-  assert.ok(near(convergeDesat(0.25), 0.9) && convergeDesat(2.1) === 0);
 });
 test('the preview draws the particles the game draws', () => {
   // The same numbers in the runtime's tests/QteConverge.cpp.

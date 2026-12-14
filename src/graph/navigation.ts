@@ -144,8 +144,3 @@ export function actionFlow(g: ViewGraph, action: string, selected?: string, opti
   const positions = arrangeLayout({nodes, edges}, options).positions;
   return {nodes: nodes.map(n => ({...n, position: positions[n.id]})), edges};
 }
-
-/** The whole graph arranged (graph/arrange.ts): positions only. */
-export function regionLayout(g: ViewGraph, options?: ArrangeOptions): Record<string, {x: number; y: number}> {
-  return arrangeLayout(g, options).positions;
-}

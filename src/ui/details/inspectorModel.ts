@@ -1,6 +1,5 @@
 import type {Action, Workspace} from '../../workspace.ts';
 import type {FlatNode} from '../../graph/flat.ts';
-import {animId} from '../../graph/blends.ts';
 import {ruleNode} from '../../graph/sharing.ts';
 import {barText, exitToBar} from '../../graph/clipBar.ts';
 import {tr} from '../../i18n/korean.ts';
@@ -22,20 +21,6 @@ export function playbackNode(nodes: FlatNode[], action: Action, step?: string) {
 /** The card that stands for an action: its HKX card. */
 export function actionNode(_w: Workspace, nodes: FlatNode[], action: Action, step?: string): string | undefined {
   return playbackNode(nodes, action, step)?.id;
-}
-
-/** An HKX card's start and end blends (XML format 6: <Action enter>, <Exit blend>). */
-export function actionBlends(w: Workspace, action: string) {
-  const a = w.actions.find(a => a.uid === action);
-  if (!a) return [];
-  return [
-    ...(a.enterBlendEnabled
-      ? [{id: animId(action, 'blendIn'), seconds: a.config.enterBlend, role: {kind: 'enter' as const, action}}]
-      : []),
-    ...(a.exitBlendEnabled
-      ? [{id: animId(action, 'blendOut'), seconds: a.config.exitBlend, role: {kind: 'exit' as const, action}}]
-      : []),
-  ].map(b => ({...b, inherited: false, disconnected: false}));
 }
 
 export function detachInspectorNode(w: Workspace, id: string): Workspace {

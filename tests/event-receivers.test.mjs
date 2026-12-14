@@ -1,7 +1,8 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {s4sample} from './fixtures/s4sample.ts';
-import {addLink, compileWorkspace} from '../src/workspace.ts';
+import {compileWorkspace} from '../src/workspace.ts';
+import {addLink} from './fixtures/links.ts';
 import {importWorkspaceXml} from '../src/importXml.ts';
 import {flatGraph} from '../src/graph/flat.ts';
 import {compactGraph, shareEventReceivers, synchronizeRules} from '../src/graph/sharing.ts';

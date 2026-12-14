@@ -112,26 +112,3 @@ export function qteLayout(
     fitted: unit < requested,
   };
 }
-export const qteResolutions = [
-  {label: '1920 × 1080 · 16:9', width: 1920, height: 1080},
-  {label: '1280 × 720 · 16:9', width: 1280, height: 720},
-  {label: '2560 × 1440 · 16:9', width: 2560, height: 1440},
-  {label: '3840 × 2160 · 4K', width: 3840, height: 2160},
-  {label: '1920 × 1200 · 16:10', width: 1920, height: 1200},
-  {label: '1600 × 1200 · 4:3', width: 1600, height: 1200},
-  {
-    get label() {
-      return tr('3440 × 1440 · 울트라와이드');
-    },
-    width: 3440,
-    height: 1440,
-  },
-  {label: '5120 × 1440 · 32:9', width: 5120, height: 1440},
-  {
-    get label() {
-      return tr('1080 × 1920 · 세로');
-    },
-    width: 1080,
-    height: 1920,
-  },
-] as const;

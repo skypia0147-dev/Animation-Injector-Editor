@@ -22,10 +22,6 @@ export const bodyLabel = (part: BodyPart | undefined) =>
         : part === 'lower'
           ? tr('하체')
           : tr('전신');
-/** The part an action plays on; undefined = the whole body. */
-export const actionBody = (a: Action): BodyPart | undefined => a.config.body;
-export const isPart = (a: Action | undefined) => !!a?.config.body;
-
 /** Why an action plays on the whole body whatever: a pair, a carry's putdown, a creature's action. */
 export function fixedWhole(w: Workspace, a: Action): 'pair' | 'putdown' | 'creature' | '' {
   if (a.pair) return 'pair';

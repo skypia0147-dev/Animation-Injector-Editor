@@ -1,11 +1,25 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {qteLayout, qteBoundsOf, qteKeyWidth, qteResolutions, qteAnchors} from '../src/qteLayout.ts';
+import {qteLayout, qteBoundsOf, qteKeyWidth, qteAnchors} from '../src/qteLayout.ts';
 import {qteCases} from '../tools/qte-layout-cases.mjs';
+// 16:9, 16:10, 4:3, the ultrawides, portrait, and two strips.
+const screens = [
+  [1920, 1080],
+  [1280, 720],
+  [2560, 1440],
+  [3840, 2160],
+  [1920, 1200],
+  [1600, 1200],
+  [3440, 1440],
+  [5120, 1440],
+  [1080, 1920],
+  [64, 4096],
+  [4096, 64],
+];
 const corners = ['topLeft', 'topRight', 'bottomLeft', 'bottomRight'];
 test('QTE anchors stay inside every aspect ratio and scale proportionally', () => {
   for (const {bounds: b} of qteCases())
-    for (const {width: w, height: h} of [...qteResolutions, {width: 64, height: 4096}, {width: 4096, height: 64}])
+    for (const [w, h] of screens)
       for (const anchor of ['screen', ...Object.keys(qteAnchors)])
         for (const scale of [0.25, 1, 4])
           for (const offset of [-1, 0, 0.15, 1]) {

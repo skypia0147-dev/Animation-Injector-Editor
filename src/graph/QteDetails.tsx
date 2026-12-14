@@ -13,7 +13,6 @@ import {
   outcomes,
   qteTypes,
   qteDesigns,
-  defaultSequence,
   shownTo,
   type QteNode,
   type Outcome,

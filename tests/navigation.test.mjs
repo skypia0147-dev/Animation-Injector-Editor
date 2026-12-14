@@ -1,6 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {neighbors, actionFlow, regionLayout, fitsAt} from '../src/graph/navigation.ts';
+import {neighbors, actionFlow, fitsAt} from '../src/graph/navigation.ts';
+import {arrangeLayout} from '../src/graph/arrange.ts';
 import {beginFocus, retainFocus} from '../src/graph/focusSession.ts';
 import {s4sample} from './fixtures/s4sample.ts';
 import {flatGraph} from '../src/graph/flat.ts';
@@ -38,23 +39,23 @@ test('region arrangement follows nested pass/fail routes regardless of IDs and s
     ],
   };
   const before = structuredClone(g),
-    p = regionLayout(g);
+    p = arrangeLayout(g).positions;
   assert.ok(p['z-first'].x < p['b-pass'].x);
   assert.equal(p['z-first'].y, p['b-pass'].y);
   assert.ok(p['b-pass'].y < p['a-fail'].y);
   assert.ok(p['a-fail'].y < p.unconnected.y);
   assert.ok(p['anim-pass'].y < p['anim-fail'].y);
   assert.deepEqual(g, before);
-  assert.deepEqual(regionLayout({...g, edges: [...g.edges].reverse()}), p);
+  assert.deepEqual(arrangeLayout({...g, edges: [...g.edges].reverse()}).positions, p);
 });
 
 test('region arrangement terminates with shared destinations and cyclic combo routes without overlap', () => {
   const nodes = [n('entry', '', 'entry'), n('a', 'a'), n('b', 'b'), n('shared', 'a', 'notify')];
   const g = {nodes, edges: [e('entry', 'a'), e('a', 'b'), e('b', 'a'), e('a', 'shared'), e('b', 'shared')]};
-  const p = regionLayout(g);
+  const p = arrangeLayout(g).positions;
   assert.equal(Object.keys(p).length, nodes.length);
   assert.equal(new Set(Object.values(p).map(p => p.x + ',' + p.y)).size, nodes.length);
-  assert.deepEqual(regionLayout(g), p);
+  assert.deepEqual(arrangeLayout(g).positions, p);
 });
 test('neighbors include only immediate connections', () => {
   const g = {nodes: [n('a', 'a'), n('b', 'b'), n('c', 'c')], edges: [e('a', 'b'), e('b', 'c')]};
@@ -93,8 +94,8 @@ test('flow keeps selected playback routes, shows a sibling playback it hands ove
 test('region arrangement is deterministic and changes layout only', () => {
   const w = s4sample(),
     g = compactGraph(w, flatGraph(w)),
-    positions = regionLayout(g);
-  assert.deepEqual(positions, regionLayout(g));
+    positions = arrangeLayout(g).positions;
+  assert.deepEqual(positions, arrangeLayout(g).positions);
   const next = moveNodes(w, {kind: 'root'}, positions);
   assert.deepEqual(next.actions, w.actions);
   assert.deepEqual(next.links, w.links);

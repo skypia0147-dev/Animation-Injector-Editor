@@ -195,18 +195,6 @@
 .shell .p3-node .checklist-body .registry-del:hover {
   color: var(--card-t1);
 }
-.registry-note {
-  margin-top: 6px;
-  font-size: var(--fs-xs);
-  color: #d9c07d;
-  background: #2a2618;
-  border-radius: 4px;
-  padding: 4px 6px;
-}
-.registry-note.player {
-  color: #9fc4d9;
-  background: #1b252b;
-}
 .registry-warn {
   margin-top: 6px;
   font-size: var(--fs-sm);

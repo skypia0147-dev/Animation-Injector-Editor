@@ -7,7 +7,7 @@ import {listenMerges, cutQteListen, connectQteToEvent} from '../src/graph/qteLis
 import {compileWorkspace, emptyWorkspace, wrap} from '../src/workspace.ts';
 import {createProject} from '../src/model.ts';
 import {flatGraph, addFlat, connectFlat} from '../src/graph/flat.ts';
-import {playbackLink} from '../src/graph/playback.ts';
+import {playbackLink} from './fixtures/links.ts';
 import {addChosenQte} from './chosen.mjs';
 
 const grapple = () =>

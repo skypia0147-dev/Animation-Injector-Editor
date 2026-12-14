@@ -33,10 +33,6 @@ export const convergeFocus = (q: Shown, outcome: Outcome | null, t: number, elap
 /** The brief white lift on a success. */
 export const convergeFlash = (outcome: Outcome | null, t: number) =>
   !outcome || outcome === 'failure' ? 0 : 0.1 * quality(outcome) * Math.exp(-t * 10);
-/** A miss drains the world's colour: in by .25 s, back by 2.1 s (peak .9). */
-export const desatSeconds = 2.1;
-export const convergeDesat = (t: number) =>
-  t < 0 || t >= desatSeconds ? 0 : easeOut(t / 0.25) * (1 - easeOut((t - 1.5) / 0.6)) * 0.9;
 /** How far each line starts from the middle: the farther screen edge, in drawing units. */
 export const convergeReach = (width: number, x: number, unit: number) => (unit > 0 ? Math.max(x, width - x) / unit : 0);
 export const keyColor = (o: Outcome | null) => (!o ? '#F2E8D5' : o === 'failure' ? '#BEA096' : '#FFD696');

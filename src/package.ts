@@ -193,8 +193,6 @@ export function soundLibrary(w: Workspace, folder: readonly FolderSound[] = []):
   }
   return [...found.values()];
 }
-export const soundFiles = (w: Workspace, folder: readonly FolderSound[] = []): string[] =>
-  soundLibrary(w, folder).map(e => e.file);
 export function sounds(w: Workspace, folder: readonly FolderSound[] = []): SoundAsset[] {
   return soundLibrary(w, folder).map(e => {
     const policy = w.packaging.policies.find(p => assetKey(p.clip) === assetKey(e.file));

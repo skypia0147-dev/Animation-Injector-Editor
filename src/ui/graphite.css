@@ -683,9 +683,6 @@
 .p3-node.entry .node-fields {
   display: none;
 }
-.p3-node:is(.conditionBranch, .conditionTable) > strong {
-  background: #514b40;
-}
 .p3-node:is(.keyInput, .markerReceive) > strong {
   background: #4c4655;
 }

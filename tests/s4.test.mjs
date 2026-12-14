@@ -5,16 +5,15 @@ import {resolve} from 'node:path';
 import {spawnSync} from 'node:child_process';
 import {createProject, clone} from '../src/model.ts';
 import {
-  migrateWorkspace,
   parseWorkspace,
   compileWorkspace,
   validateWorkspace,
   addAction,
-  addLink,
   removeAction,
   emptyWorkspace,
   operations,
 } from '../src/workspace.ts';
+import {addLink} from './fixtures/links.ts';
 import {eventOps, pairRoles, fieldsOf, doAttrs, registryPart, valuePart} from '../src/eventRegistry.ts';
 import {importWorkspaceXml} from '../src/importXml.ts';
 import {parseXml} from '../src/xml.ts';
@@ -92,7 +91,8 @@ test('unknown XML and schema data fail atomically; entities are bounded and neve
     assert.throws(() => importWorkspaceXml(raw));
   // A registered function has no target (runtime 0.12.273).
   assert.throws(() => importWorkspaceXml(originalText.replace('<Do op="hide"/>', '<Do op="hide" target="lead"/>')));
-  const w = migrateWorkspace(createProject());
+  const w = emptyWorkspace();
+  w.actions.push(addAction(w));
   w.actions[0].unknown = true;
   assert.throws(() => parseWorkspace(JSON.stringify(w)));
 });

@@ -23,7 +23,6 @@ import {
   draftSource,
   keyCode,
   mark,
-  newLinkWindow,
   parseProject,
   validate,
   validSpeedName,
@@ -264,24 +263,6 @@ export function wrap(config: Project, uid = 'a1'): Action {
     pair: null,
   };
 }
-export function migrateWorkspace(p: Project): Workspace {
-  return {
-    schema: 9,
-    starts: [],
-    cards: [],
-    order: [],
-    layout: {},
-    assets: [],
-    globals: {cameraReset: null},
-    sharedInputs: [],
-    packaging: defaultPackaging(),
-    parameters: [],
-    id: p.actionId,
-    name: p.name,
-    actions: [wrap(p)],
-    links: [],
-  };
-}
 /** The AnimationSet id of a new project. The runtime names every action after the set (<id>_<action>), so two mods
  *  left with it share it: they still load apart (<id>_2), but each mod should have its own. */
 export const DEFAULT_SET_ID = 'MyAnimationSet';
@@ -414,30 +395,6 @@ export function duplicateAction(w: Workspace, a: Action, name: string): Action {
   copy.config.name = name;
   copy.position = {x: a.position.x + 45, y: a.position.y + 55};
   return copy;
-}
-export function addLink(w: Workspace, from: string, to: string): Link {
-  const a = w.actions.find(a => a.uid === from),
-    b = w.actions.find(a => a.uid === to);
-  // `from` may be `to`: a transition into its own HKX (runtime 1.1.8 restarts it in a second state).
-  if (!a || !b) throw new Error(tr('서로 다른 동작의 핀을 연결하세요.'));
-  // A transition stays within one skeleton (creature actions).
-  const crossRig = crossRigError(a, b);
-  if (crossRig) throw new Error(crossRig);
-  return {
-    id: uid(
-      'link',
-      w.links.map(l => l.id)
-    ),
-    from,
-    to,
-    partnerTo: '',
-    mode: 'event',
-    input: '',
-    event: '',
-    window: false,
-    ...newLinkWindow(),
-    position: {x: (a.position.x + b.position.x) / 2 + 220, y: (a.position.y + b.position.y) / 2 + 90},
-  };
 }
 /** An edit's step: `a` takes the place of the action with its uid. In an edit's copy (editableCopy) whose
  *  actions the edit has not touched yet, the other actions stay the document's own records, neither copied nor

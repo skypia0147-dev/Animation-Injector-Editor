@@ -3,7 +3,7 @@
 // graph sends it, in any animation. docs/계획-전역이벤트등록.md (runtime repo) §3, §5.
 import {clone} from './model.ts';
 import type {Issue, Mark} from './model.ts';
-import type {Effect, Workspace} from './workspace.ts';
+import type {Action, Effect, Workspace} from './workspace.ts';
 import {cameraReset} from './sharedSettings.ts';
 import {node, shapeXml, type Xml} from './xml.ts';
 import {vanillaEvents} from './vanillaEvents.ts';
@@ -1464,7 +1464,8 @@ export function removeEventRow(w: Workspace, id: string): Workspace {
     )
   );
 }
-/** Renames a registration and every reference to it (case ignored). */
+/** Renames a registration and every reference to it (case ignored), in the settings kept for an action's other kind
+ *  (variants) too: they come back when its kind is switched. */
 export function renameEvent(w: Workspace, oldName: string, name: string): Workspace {
   if (!eventNameOk(name)) throw Error(tr('이벤트 이름이 잘못되었습니다.'));
   const clash = registryEntries(w).some(
@@ -1474,10 +1475,12 @@ export function renameEvent(w: Workspace, oldName: string, name: string): Worksp
   const next = clone(w),
     key = eventKey(oldName);
   for (const r of next.eventRegistry ?? []) if (eventKey(r.name) === key) r.name = name;
-  for (const s of eventSlots(next)) if (s.mark.basis === 'event' && eventKey(s.mark.event) === key) s.mark.event = name;
+  const kept = next.actions.flatMap(a => Object.values(a.variants).map(v => ({...v, uid: a.uid}) as Action));
+  for (const s of eventSlots({...next, actions: [...next.actions, ...kept]}))
+    if (s.mark.basis === 'event' && eventKey(s.mark.event) === key) s.mark.event = name;
   const same = (v: string | undefined) => !!v && eventKey(v) === key;
   for (const s of next.starts) if (s.mode === 'event' && same(s.event)) s.event = name;
-  for (const a of next.actions) if (a.camera && same(a.camera.reset)) a.camera.reset = name;
+  for (const a of [...next.actions, ...kept]) if (a.camera && same(a.camera.reset)) a.camera.reset = name;
   if (same(next.globals.cameraReset ?? undefined)) next.globals.cameraReset = name;
   for (const l of next.links) if (same(l.event)) l.event = name;
   for (const q of next.qtes ?? []) {

@@ -1,7 +1,6 @@
 import {createContext, useContext, useState, useEffect, useRef, useMemo, type ReactNode} from 'react';
 import {useDismiss} from '../ui/useDismiss.ts';
 import {useUpdateNodeInternals} from '@xyflow/react';
-import {createPortal} from 'react-dom';
 import type {Action, Workspace} from '../workspace.ts';
 import {putAction} from '../workspace.ts';
 import {assetLibrary} from '../assets.ts';

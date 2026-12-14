@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import {writeFileSync, mkdirSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {spawnSync} from 'node:child_process';
-import {createProject, parseProject, validate, mark, clone, addEvent, renameEvent, removeEvent} from '../src/model.ts';
+import {createProject, parseProject, validate, mark, clone} from '../src/model.ts';
 import {checker, needsChecker} from './local.mjs';
 
 // One HKX card's XML as the compiler writes it (format 6: its start is a start card of its own, written by the
@@ -27,16 +27,6 @@ test('future, nested unknown, missing and malformed project fields are refused',
     mutate(p);
     assert.throws(() => parseProject(JSON.stringify(p)));
   }
-});
-test('event renaming updates every moment; deletion protects a used event', () => {
-  let p = addEvent(createProject(), 'Open');
-  p.exit = {...mark(0, 'event'), event: 'Open'};
-  p.slots.armor.until.event = 'Open';
-  p = renameEvent(p, 'Open', 'NewOpen');
-  assert.equal(p.exit.event, 'NewOpen');
-  assert.equal(p.slots.armor.until.event, 'NewOpen');
-  assert.throws(() => removeEvent(p, 'NewOpen'));
-  assert.throws(() => addEvent(p, 'NewOpen'));
 });
 test('an attack is the action attribute; there are no hidden key bindings', () => {
   const p = createProject();

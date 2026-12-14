@@ -6,7 +6,7 @@ import {resolve} from 'node:path';
 import {emptyWorkspace, compileWorkspace, parseWorkspace} from '../src/workspace.ts';
 import {addFlat, connectFlat, flatNode} from '../src/graph/flat.ts';
 import {captureGraph} from '../src/graph/document.ts';
-import {playbackLink} from '../src/graph/playback.ts';
+import {playbackLink} from './fixtures/links.ts';
 import {mark} from '../src/model.ts';
 import {setSourceWindow} from '../src/graph/clipWindows.ts';
 import {importWorkspaceXml} from '../src/importXml.ts';

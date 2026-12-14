@@ -191,8 +191,7 @@ export function viewIssues(w: Workspace): Issue[] {
   const name = (a: Action) => a.config.name || a.config.actionId;
   const label = {third: tr('3인칭'), first: tr('1인칭'), both: tr('둘 다')} as const;
   for (const a of w.actions) {
-    const view = actionView(w, a),
-      fixed = fixedThird(w, a);
+    const fixed = fixedThird(w, a);
     if (fixed === 'putdown' && a.view && a.view !== 'third')
       warn(
         a.uid,

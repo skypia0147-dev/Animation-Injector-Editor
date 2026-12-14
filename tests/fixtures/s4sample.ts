@@ -1,4 +1,5 @@
-import {emptyWorkspace, addAction, addLink} from '../../src/workspace.ts';
+import {emptyWorkspace, addAction} from '../../src/workspace.ts';
+import {addLink} from './links.ts';
 import type {Workspace} from '../../src/workspace.ts';
 import {newStart} from '../../src/cards.ts';
 import {tr} from '../../src/i18n/korean.ts';

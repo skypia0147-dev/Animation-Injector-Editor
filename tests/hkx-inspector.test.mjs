@@ -4,13 +4,7 @@ import {emptyWorkspace, compileWorkspace, parseWorkspace} from '../src/workspace
 import {addFlat, flatGraph} from '../src/graph/flat.ts';
 import {captureGraph} from '../src/graph/document.ts';
 import {animId, editBlend} from '../src/graph/blends.ts';
-import {
-  actionBlends,
-  detachInspectorNode,
-  exitSummary,
-  playbackNode,
-  setSingleAttack,
-} from '../src/ui/details/inspectorModel.ts';
+import {detachInspectorNode, exitSummary, playbackNode, setSingleAttack} from '../src/ui/details/inspectorModel.ts';
 
 function sample() {
   let w = emptyWorkspace();
@@ -29,7 +23,6 @@ test('Inspector navigation and summaries do not alter exported settings', () => 
     roundtrip = parseWorkspace(JSON.stringify(captureGraph(w)));
   assert.equal(playbackNode(flatGraph(w).nodes, a)?.step, a.config.entry);
   assert.ok(exitSummary(a).includes('EndTest'));
-  actionBlends(w, a.uid);
   assert.equal(compileWorkspace(roundtrip), xml);
 });
 test('Single clip attack selector clears both default and override only on explicit edit', () => {

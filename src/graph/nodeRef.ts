@@ -1,6 +1,6 @@
 // One codec for flat-graph node IDs (review E-3). Graph code used to recognise IDs with
 // startsWith('flow:') and split(':') in many files; decode with parseNodeId and build with
-// nodeId (or the existing encoders flatId, branchId, animId, tableId, qteId, which agree).
+// the encoders (flatId, branchId, animId, tableId, qteId), which agree.
 //
 // Formats (action, link, start and card IDs never contain ':' or '|'):
 //   startCard:<uid>                start card (XML format 6 <Start>)
@@ -12,7 +12,6 @@
 //   <graphId(scope)>|<local>       node inside a non-root graph scope (flatId)
 //   anything else                  root node: action uid, entry, blend IDs, notes
 import type {GraphRef} from './state.ts';
-import {graphId} from './state.ts';
 
 export type ScopeRef = Exclude<GraphRef, {kind: 'root'}>;
 export type NodeRef =
@@ -68,25 +67,4 @@ export function parseNodeId(id: string): NodeRef {
     if (scope) return {kind: 'scoped', scope, local: id.slice(cut + 1)};
   }
   return {kind: 'plain', id};
-}
-
-export function nodeId(ref: NodeRef): string {
-  switch (ref.kind) {
-    case 'startCard':
-      return 'startCard:' + ref.uid;
-    case 'conditionCard':
-      return 'conditionCard:' + ref.uid;
-    case 'transition':
-      return 'transition:' + ref.link;
-    case 'qte':
-      return 'qte:' + ref.id;
-    case 'notify':
-      return `notify:${ref.owner}|${ref.local}`;
-    case 'plain':
-      return ref.id;
-    case 'shared':
-      return 'shared:' + ref.name;
-    case 'scoped':
-      return `${graphId(ref.scope)}|${ref.local}`;
-  }
 }

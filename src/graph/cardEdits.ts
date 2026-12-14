@@ -1,12 +1,7 @@
-import type {Action, Workspace, Link} from '../workspace.ts';
-import {uid} from '../workspace.ts';
-import {mark} from '../model.ts';
-import {tr} from '../i18n/korean.ts';
-import {graphPosition} from './projection.ts';
-import {rootGraph} from './state.ts';
+import type {Workspace, Link} from '../workspace.ts';
 import type {StartCard, StartPress} from '../cards.ts';
 import type {GameControl} from '../keys.ts';
-import {addTransition, deleteFlat, dropBinding, readsKey} from './flat.ts';
+import {dropBinding, readsKey} from './flat.ts';
 import {sourceWindow} from './clipWindows.ts';
 
 // What the start and transition cards' settings change (unify ⑨, CardDetails.tsx), as plain edits of the document:
