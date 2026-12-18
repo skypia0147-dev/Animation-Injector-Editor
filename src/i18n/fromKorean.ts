@@ -1380,6 +1380,16 @@ export const fromKorean: Record<string, readonly [string, string, string]> = {
     'form は 16 進数の ID である必要があります',
     'form 必须是十六进制 ID',
   ],
+  'graphSet에는 name이 필요합니다: 등록한 그래프 변수(영문·숫자·_ 1~64자)': [
+    'graphSet needs a name: a registered graph variable (1–64 letters, digits or underscores)',
+    'graphSet には name が必要です: 登録したグラフ変数(英数字·_ 1~64文字)',
+    'graphSet 需要 name：已注册的图变量（1~64 个字母、数字或下划线）',
+  ],
+  'graphSet의 value는 등록에서 정합니다': [
+    "graphSet's value is the registry's: what it writes",
+    'graphSet の value は登録で決めます',
+    'graphSet 的 value 在注册中设定',
+  ],
   'input, key·gamepad, control 중 하나만 씁니다': [
     'Write only one of input, key/gamepad or control',
     'input、key・gamepad、control のうち一つだけ書きます',
@@ -1408,6 +1418,11 @@ export const fromKorean: Record<string, readonly [string, string, string]> = {
   ],
   'measure는 cost에서만 씁니다': ['measure is for cost only', 'measure は cost でのみ使います', 'measure 仅用于 cost'],
   'modEvent에는 name이 필요합니다': ['modEvent needs a name', 'modEvent には name が必要です', 'modEvent 需要 name'],
+  'name은 modEvent·animEvent·attackDataOn·graphSet에서만, text·number는 modEvent에서만 씁니다': [
+    'name is used by modEvent, animEvent, attackDataOn and graphSet; text and number by modEvent only',
+    'name は modEvent·animEvent·attackDataOn·graphSet でのみ、text·number は modEvent でのみ使います',
+    'name 仅用于 modEvent·animEvent·attackDataOn·graphSet，text·number 仅用于 modEvent',
+  ],
   'name은 modEvent·animEvent·attackDataOn에서만, text·number는 modEvent에서만 씁니다': [
     'name is used by modEvent, animEvent and attackDataOn; text and number by modEvent only',
     'nameはmodEvent・animEvent・attackDataOnでのみ、text・numberはmodEventでのみ使います',
@@ -1507,6 +1522,11 @@ export const fromKorean: Record<string, readonly [string, string, string]> = {
     'range and angle are only for the actor ahead of a condition-card start that chooses among ordinary actions',
     'range・angleは、通常の動作を選ぶ条件カード開始の前方の対象にだけ使います',
     'range和angle只用于在普通动作之间选择的条件卡开始的前方目标',
+  ],
+  'restore는 globalSet에서만 씁니다': [
+    'restore is used by globalSet only',
+    'restore は globalSet でのみ使います',
+    'restore 仅用于 globalSet',
   ],
   'set은 1HM, 2HM, 2HW, H2H, Bow, CrossBow, Magic, MagicCast, Sheathed, Sneak, Block1HM, Block2HM, Block2HW, BlockH2H, BlockBow, BlockSneak 중 하나입니다: ':
     [
@@ -1621,6 +1641,11 @@ export const fromKorean: Record<string, readonly [string, string, string]> = {
     'value and restore are used by globalSet only',
     'value・restore は globalSet でのみ使います',
     'value、restore 仅用于 globalSet',
+  ],
+  'value는 globalSet·graphSet에서만 씁니다': [
+    'value is used by globalSet and graphSet only',
+    'value は globalSet·graphSet でのみ使います',
+    'value 仅用于 globalSet·graphSet',
   ],
   'variable은 graphVariable에서만 씁니다': [
     'variable requires graphVariable',
@@ -2048,6 +2073,12 @@ export const fromKorean: Record<string, readonly [string, string, string]> = {
     '未找到检测区间的 HKX。',
   ],
   '감지 시작': ['Detection start', '入力受付開始', '检测开始'],
+  '그래프 변수 쓰기': ['Set graph variable', 'グラフ変数を書く', '写入图变量'],
+  '그래프 변수에 쓸 값을 입력하세요.': [
+    'Enter the value to write to the graph variable.',
+    'グラフ変数に書き込む値を入力してください。',
+    '请输入要写入图变量的值。',
+  ],
   '누르고 있음': ['Held', '押している', '按住'],
   '누르고 있음 검사의 게임 동작이 잘못되었습니다': [
     'invalid control',
@@ -2108,6 +2139,29 @@ export const fromKorean: Record<string, readonly [string, string, string]> = {
     'The same set is left out twice: ',
     '同じ set を 2 回除外しました: ',
     '同一 set 被排除了两次: ',
+  ],
+  '<Walk>는 하나만 씁니다': ['One <Walk> only', '<Walk> は一つだけです', '<Walk> 只能有一个'],
+  '바닐라 (달리기와 섞음)': ['Vanilla (mixed with the run)', 'バニラ（走りと混ぜる）', '原版（与奔跑混合）'],
+  '걷기만 따로 재생': ['Play the walk alone', '歩きだけを再生', '只播放行走'],
+  '걷기 속도': ['Walking speed', '歩く速さ', '行走速度'],
+  '전환 시간@걷기': ['Blend time', '切り替え時間', '过渡时间'],
+  '걷기 따로 ✓': ['walks alone ✓', '歩き単独 ✓', '单独行走 ✓'],
+  '게임은 걸을 때도 달리기를 조금 섞어 재생합니다. 걷기만 따로 재생: AI_WalkSplit 주석이 있는 걷기 파일은 달리기를 섞지 않고 그 파일만 재생합니다. 이 주석이 없는 걷기 파일은 바닐라처럼 섞입니다. Animation Injector 1.2.0 이상이 필요합니다.':
+    [
+      'The game mixes some of the run into a walk. Play the walk alone: a walk file with the AI_WalkSplit annotation plays by itself, with no run mixed in. A walk file without it is mixed as in vanilla. Needs Animation Injector 1.2.0 or later.',
+      'ゲームは歩くときも走りを少し混ぜて再生します。歩きだけを再生: AI_WalkSplit 注釈がある歩きファイルは、走りを混ぜずにそのファイルだけを再生します。この注釈がない歩きファイルはバニラのように混ざります。Animation Injector 1.2.0 以降が必要です。',
+      '游戏在行走时也会混入一些奔跑。只播放行走：带有 AI_WalkSplit 注释的行走文件不混入奔跑，只播放该文件。没有此注释的行走文件像原版一样混合。需要 Animation Injector 1.2.0 或更高版本。',
+    ],
+  '모든 캐릭터가 모든 방향으로 걷는 속도(초당 유닛)입니다. 아래 무기 상태 체크와 상관없이 적용됩니다. 바닐라는 약 80입니다. 걷기 파일의 디딘 발이 이 속도로 뒤로 가야 발이 미끄러지지 않습니다. 잠행·수영·승마·활 조준은 바뀌지 않습니다.':
+    [
+      "The speed everyone walks at in every direction (units per second). It applies whatever the weapon state checks below say. Vanilla's is about 80. The planted foot of a walk file must move back at this speed for the feet not to slide. Sneaking, swimming, riding and aiming a bow are unchanged.",
+      'すべてのキャラクターがすべての方向へ歩く速さ（毎秒ユニット）です。下の武器状態のチェックに関係なく適用されます。バニラは約 80 です。歩きファイルの着いた足がこの速さで後ろへ動かないと足が滑ります。隠密・水泳・騎乗・弓の狙いは変わりません。',
+      '所有角色向各个方向行走的速度（每秒单位）。与下方的武器状态勾选无关，始终生效。原版约为 80。行走文件中落地的脚必须以此速度向后移动，脚才不会打滑。潜行、游泳、骑乘和弓箭瞄准不变。',
+    ],
+  '걷기와 달리기가 서로 바뀔 때 두 애니메이션을 섞는 시간(초)입니다. 이동 속도와 상관없이 이 시간에 걸쳐 바뀝니다.': [
+    'The time (seconds) over which the two animations blend when a walk turns into a run or a run into a walk. It takes this long whatever the movement speed does.',
+    '歩きと走りが切り替わるときに二つのアニメーションを混ぜる時間（秒）です。移動速度に関係なく、この時間をかけて切り替わります。',
+    '行走与奔跑互相切换时混合两个动画的时间（秒）。无论移动速度如何变化，都用这段时间过渡。',
   ],
   '같은 weapon을 두 번 지정했습니다: ': [
     'The same weapon is named twice: ',
@@ -2210,6 +2264,14 @@ export const fromKorean: Record<string, readonly [string, string, string]> = {
     '同じ始点イベントの接続が重複しています。',
     '同一源事件的连接重复。',
   ],
+  '런타임이 마지막으로 땅에 닿은 발을 씁니다: 1 왼발, 2 오른발, 불러온 뒤 첫걸음 전에는 0. 플레이어와 NPC 모두입니다(런타임 1.2.0 이상).':
+    [
+      'The runtime writes the foot that last touched the ground: 1 left, 2 right, 0 before the first step since the load. Players and NPCs alike (runtime 1.2.0 or later).',
+      'ランタイムが最後に地面に着いた足を書きます: 1 左足、2 右足、ロード後の最初の一歩までは 0。プレイヤーとNPCの両方です(ランタイム 1.2.0 以降)。',
+      '运行时写入最后着地的脚：1 左脚，2 右脚，读取后第一步之前为 0。玩家和 NPC 都适用（运行时 1.2.0 或更高版本）。',
+    ],
+  '마지막 디딘 발': ['Last foot down', '最後に着いた足', '最后着地的脚'],
+  '변수 미지정': ['No variable', '変数未指定', '未指定变量'],
   '블렌드가 있는 전환은 출발 HKX 자신으로 이을 수 없습니다. 전환의 블렌드를 먼저 빼세요.': [
     "A transition with a blend cannot lead back to the HKX it leaves. Remove the transition's blend first.",
     'ブレンドのある遷移は出発HKX自身にはつなげません。先に遷移のブレンドを外してください。',
@@ -2426,11 +2488,11 @@ export const fromKorean: Record<string, readonly [string, string, string]> = {
       'ゲームは歩くときも方向の値を 0.08 秒で変えるため、方向が途切れて見えます。歩く速さ（毎秒 60〜200）では方向のブレンドが 0.15 秒の時定数で追従します。走り・出発・停止・反対方向への切り替えはそのままです。',
       '游戏在行走时也会在 0.08 秒内改变方向值，方向看起来会断开。在行走速度（每秒 60~200）下，方向混合以 0.15 秒的时间常数跟随。奔跑、起步、停止和反向转向保持不变。',
     ],
-  '게임은 이동 선언을 SKSE/Plugins/AnimationInjector/Locomotion/Locomotion.xml 한 파일에서만 읽습니다. 여러 모드가 이 파일을 넣으면 모드 관리자에서 우선순위가 높은 모드의 파일 하나가 통째로 쓰입니다. 걷기·달리기 섞기와 재생 빠르기는 바닐라 그대로입니다. 적을 숫자는 없습니다.':
+  '게임은 이동 선언을 SKSE/Plugins/AnimationInjector/Locomotion/Locomotion.xml 한 파일에서만 읽습니다. 여러 모드가 이 파일을 넣으면 모드 관리자에서 우선순위가 높은 모드의 파일 하나가 통째로 쓰입니다. 걷기와 달리기를 섞는 방식은 아래 「걷기」에서 정하고, 달리기의 재생 빠르기는 바닐라 그대로입니다.':
     [
-      'The game reads the locomotion from one file only: SKSE/Plugins/AnimationInjector/Locomotion/Locomotion.xml. When several mods ship it, the file of the mod with the highest priority in the mod manager is used whole. The walk/run mix and the playback speed stay vanilla. There are no numbers to write.',
-      'ゲームは移動の宣言を SKSE/Plugins/AnimationInjector/Locomotion/Locomotion.xml の 1 ファイルからだけ読みます。複数の Mod がこのファイルを入れると、Mod マネージャーで優先度が高い Mod のファイル 1 つが丸ごと使われます。歩きと走りの混ざり方と再生の速さはバニラのままです。書く数値はありません。',
-      '游戏只从 SKSE/Plugins/AnimationInjector/Locomotion/Locomotion.xml 这一个文件读取移动声明。多个模组都带有此文件时，模组管理器中优先级最高的模组的文件会被整个采用。行走与奔跑的混合和播放速度保持原版。没有需要填写的数值。',
+      'The game reads the locomotion from one file only: SKSE/Plugins/AnimationInjector/Locomotion/Locomotion.xml. When several mods ship it, the file of the mod with the highest priority in the mod manager is used whole. How the walk and the run mix is set in Walk below; the playback speed of the run stays vanilla.',
+      'ゲームは移動の宣言を SKSE/Plugins/AnimationInjector/Locomotion/Locomotion.xml の 1 ファイルからだけ読みます。複数の Mod がこのファイルを入れると、Mod マネージャーで優先度が高い Mod のファイル 1 つが丸ごと使われます。歩きと走りの混ぜ方は下の「歩行」で決め、走りの再生の速さはバニラのままです。',
+      '游戏只从 SKSE/Plugins/AnimationInjector/Locomotion/Locomotion.xml 这一个文件读取移动声明。多个模组都带有此文件时，模组管理器中优先级最高的模组的文件会被整个采用。行走与奔跑的混合方式在下方的“行走”中设定，奔跑的播放速度保持原版。',
     ],
   게임패드: ['Gamepad', 'ゲームパッド', '手柄'],
   '게임패드 버튼은 정수입니다.': [
@@ -4544,6 +4606,11 @@ export const fromKorean: Record<string, readonly [string, string, string]> = {
   '십자선 대상': ['Crosshair target', '照準の対象', '准星目标'],
   아래: ['Down', '下', '下'],
   아무거나: ['Any', 'どれでも', '任意'],
+  '쓸 그래프 변수 이름을 입력하세요(변수 등록에 있는 이름, 영문·숫자·_ 1~64자).': [
+    'Enter the graph variable to set (a name in the variable registry, 1–64 letters, digits or _).',
+    '書き込むグラフ変数の名前を入力してください(変数登録にある名前、英数字·_ 1~64文字)。',
+    '请输入要写入的图变量名称（变量注册中的名称，1~64 个字母、数字或 _）。',
+  ],
   '아직 동작이 없습니다. ＋ HKX 재생으로 첫 카드를 만드세요.': [
     'No action yet. Make the first card with ＋ Play HKX.',
     'まだアクションがありません。＋ HKX 再生 で最初のカードを作ってください。',
@@ -5210,11 +5277,11 @@ export const fromKorean: Record<string, readonly [string, string, string]> = {
       'このボディと上のボディの間にあるボディのないボーンです。関節軸をそのボーンに移し、そのボーンも一緒に回します。空ならバニラの関節です。',
       '此身体与上方身体之间无身体的骨骼。关节轴移到该骨骼上并一起转动。留空则为原版关节。',
     ],
-  '이 무기의 전용 트리가 재생하는 파일입니다. 게임은 meshes/actors/character/animations의 이 이름들을 찾고, 없는 파일은 같은 자리의 {from} 파일을 재생합니다. 발 박자와 발소리는 파일 안의 FootLeft·FootRight 주석을 씁니다. 파일은 그 자리의 {from} 파일과 같은 빠르기로 재생하고 다른 방향과 바닐라처럼 섞이므로, 발이 미끄러지지 않으려면 디딘 발이 뒤로 가는 속도와 한 주기 길이(왼발·오른발 한 번씩)를 {from} 파일과 맞추세요. 등록한 파일은 모드 폴더로 내보낼 때 함께 복사됩니다.':
+  '이 무기의 전용 트리가 재생하는 파일입니다. 게임은 meshes/actors/character/animations의 이 이름들을 찾고, 없는 파일은 같은 자리의 {from} 파일을 재생합니다. 발 박자와 발소리는 파일 안의 FootLeft·FootRight 주석을 씁니다. 파일은 그 자리의 {from} 파일과 같은 빠르기로 재생하고 다른 방향과 바닐라처럼 섞이므로, 발이 미끄러지지 않으려면 디딘 발이 뒤로 가는 속도와 한 주기 길이(왼발·오른발 한 번씩)를 {from} 파일과 맞추세요. 「걷기」를 「걷기만 따로 재생」으로 두면 걷기 파일은 디딘 발이 「걷기 속도」로 뒤로 가게 만들고 AI_WalkSplit 주석을 넣으세요. 등록한 파일은 모드 폴더로 내보낼 때 함께 복사됩니다.':
     [
-      "The files this weapon's own tree plays. The game looks for these names in meshes/actors/character/animations and plays the {from} file of the same place for one that is missing. Foot timing and footsteps come from the file's own FootLeft and FootRight annotations. A file plays at the speed of the {from} file in its place and mixes with the other directions as in vanilla, so for the feet not to slide, match the speed a planted foot moves back at and the cycle length (each foot once) to the {from} file. Registered files are copied when the mod folder is exported.",
-      'この武器の専用ツリーが再生するファイルです。ゲームは meshes/actors/character/animations でこれらの名前を探し、ないファイルは同じ位置の {from} ファイルを再生します。足の拍子と足音はファイル内の FootLeft・FootRight 注釈を使います。ファイルはその位置の {from} ファイルと同じ速さで再生され、ほかの方向とバニラのように混ざるので、足が滑らないようにするには、着いた足が後ろへ動く速さと 1 周期の長さ（左足・右足を 1 回ずつ）を {from} ファイルに合わせてください。登録したファイルは Mod フォルダーへの書き出しで一緒にコピーされます。',
-      '此武器的专用树播放的文件。游戏在 meshes/actors/character/animations 中查找这些名称，缺少的文件播放同一位置的 {from} 文件。脚步节拍和脚步声使用文件内的 FootLeft、FootRight 注释。文件以该位置 {from} 文件的速度播放，并像原版一样与其他方向混合，因此要让脚不打滑，请让落地脚向后移动的速度和一个周期的长度（左右脚各一次）与 {from} 文件一致。已登记的文件会在导出到模组文件夹时一并复制。',
+      "The files this weapon's own tree plays. The game looks for these names in meshes/actors/character/animations and plays the {from} file of the same place for one that is missing. Foot timing and footsteps come from the file's own FootLeft and FootRight annotations. A file plays at the speed of the {from} file in its place and mixes with the other directions as in vanilla, so for the feet not to slide, match the speed a planted foot moves back at and the cycle length (each foot once) to the {from} file. When Walk is set to play the walk alone, make the planted foot of a walk file move back at the walking speed instead and give the file the AI_WalkSplit annotation. Registered files are copied when the mod folder is exported.",
+      'この武器の専用ツリーが再生するファイルです。ゲームは meshes/actors/character/animations でこれらの名前を探し、ないファイルは同じ位置の {from} ファイルを再生します。足の拍子と足音はファイル内の FootLeft・FootRight 注釈を使います。ファイルはその位置の {from} ファイルと同じ速さで再生され、ほかの方向とバニラのように混ざるので、足が滑らないようにするには、着いた足が後ろへ動く速さと 1 周期の長さ（左足・右足を 1 回ずつ）を {from} ファイルに合わせてください。「歩行」を「歩きだけを再生」にする場合、歩きファイルは着いた足が「歩く速さ」で後ろへ動くように作り、AI_WalkSplit 注釈を入れてください。登録したファイルは Mod フォルダーへの書き出しで一緒にコピーされます。',
+      '此武器的专用树播放的文件。游戏在 meshes/actors/character/animations 中查找这些名称，缺少的文件播放同一位置的 {from} 文件。脚步节拍和脚步声使用文件内的 FootLeft、FootRight 注释。文件以该位置 {from} 文件的速度播放，并像原版一样与其他方向混合，因此要让脚不打滑，请让落地脚向后移动的速度和一个周期的长度（左右脚各一次）与 {from} 文件一致。将“行走”设为“只播放行走”时，行走文件应让落地的脚以“行走速度”向后移动，并加入 AI_WalkSplit 注释。已登记的文件会在导出到模组文件夹时一并复制。',
     ],
   '이 선은 끊을 수 없습니다. 카드를 지우세요.': [
     'This line cannot be cut. Delete the card.',

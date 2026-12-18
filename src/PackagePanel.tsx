@@ -1,5 +1,5 @@
 import {HelpNote} from './ui/HelpTip.tsx';
-import {useEffect, useRef, useState} from 'react';
+import {useEffect, useMemo, useRef, useState} from 'react';
 import type {Workspace} from './workspace';
 import {Field} from './Inspector';
 import {
@@ -15,21 +15,25 @@ import {
   packageNotices,
   runtimeSummary,
 } from './package';
-import {MINIMUM_RUNTIME_VERSION} from './xmlFormat.ts';
+import {locomotionEmpty} from './locomotion.ts';
+import {requiredRuntime} from './requiredRuntime.ts';
 import type {FolderSound, PackageReport, ReportRow, RuntimeVerdict} from './package';
 import {t} from './i18n/index.ts';
 import * as io from './io';
 import {tr} from './i18n/korean.ts';
 import {errorText} from './errorText.ts';
 
-function RuntimeStatus({verdict}: {verdict: RuntimeVerdict}) {
+/** locomotion: the project is the game's locomotion file, which holds no actions to count. */
+function RuntimeStatus({verdict, locomotion}: {verdict: RuntimeVerdict; locomotion: boolean}) {
   if (!verdict.available)
     return <p className="warning-status">{t('export.runtimeUnavailable', {problem: verdict.problem})}</p>;
   if (!verdict.valid)
     return <p className="error-status">{t('export.runtimeRejected', {error: runtimeSummary(verdict)})}</p>;
   return (
     <>
-      <p className="ok-status">{t('export.runtimeOk', {n: verdict.actions.length})}</p>
+      <p className="ok-status">
+        {locomotion ? t('export.runtimeOkLocomotion') : t('export.runtimeOk', {n: verdict.actions.length})}
+      </p>
       {verdict.warnings.map(s => (
         <p key={s} className="warning-status">
           {t('export.runtimeWarning', {text: s})}
@@ -156,6 +160,7 @@ export function PackagePanel({
     played = sounds(w, folderSounds),
     problems = packageProblems(w, folderSounds),
     notices = packageNotices(w);
+  const runtime = useMemo(() => requiredRuntime(w), [signature]);
   const patch = (values: Partial<typeof w.packaging>) =>
     edit(w => {
       w.packaging = {...w.packaging, ...values};
@@ -301,7 +306,7 @@ export function PackagePanel({
         )}
         <details>
           <summary>{t('export.dependencies')}</summary>
-          <p>{t('export.required', {version: MINIMUM_RUNTIME_VERSION})}</p>
+          {runtime && <p>{t('export.required', {version: runtime})}</p>}
           {plugins(w).map(p => (
             <p key={p}>
               {p} · {t(report?.plugins.find(x => x.name === p)?.found ? 'export.pluginFound' : 'export.pluginUnknown')}
@@ -325,7 +330,7 @@ export function PackagePanel({
             {s}
           </p>
         ))}
-        {report?.runtime && <RuntimeStatus verdict={report.runtime} />}
+        {report?.runtime && <RuntimeStatus verdict={report.runtime} locomotion={!locomotionEmpty(w.locomotion)} />}
       </div>
       <div className="package-footer">
         <p className="package-message" role="status">

@@ -50,6 +50,7 @@ import {defaultSizes, readSizes, fitSizes, SIZE_KEY} from './ui/layout.ts';
 import type {LayoutSizes} from './ui/layout.ts';
 import {exportTemplate, parseTemplate} from './templates';
 import {useCallback, useEffect, useMemo, useRef, useState, useReducer} from 'react';
+import {flushSync} from 'react-dom';
 import {ReactFlowProvider, useReactFlow} from '@xyflow/react';
 import {isTauri} from '@tauri-apps/api/core';
 import {getCurrentWindow} from '@tauri-apps/api/window';
@@ -1215,8 +1216,26 @@ function Editor() {
     window.addEventListener('pagehide', writeRecovery);
     return () => window.removeEventListener('pagehide', writeRecovery);
   }, [writeRecovery]);
+  // What the document shortcuts run, as of the last render: a field left by commitField renders first.
+  const commands = useRef({save, newProject, openDialog, exportMod, openExport, compile});
+  commands.current = {save, newProject, openDialog, exportMod, openExport, compile};
+  // One listener for the app's life, calling the last render's: one put on again at each render misses the key when
+  // another listener of the same press renders first (Escape cleared the selection and left the dialog open).
+  const shortcut = useRef<(e: KeyboardEvent) => void>(() => {});
   useEffect(() => {
-    const listener = (e: KeyboardEvent) => {
+    const listener = (e: KeyboardEvent) => shortcut.current(e);
+    globalThis.addEventListener('keydown', listener);
+    return () => globalThis.removeEventListener('keydown', listener);
+  }, []);
+  useEffect(() => {
+    // A field that keeps its text until it is left (an event name) is left first, as a click on the Save button
+    // does: Save would write the old text and say it saved. The cursor goes back to it.
+    const commitField = (target: EventTarget | null) => {
+      if (!(target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement)) return;
+      flushSync(() => target.blur());
+      if (target.isConnected) target.focus({preventScroll: true});
+    };
+    shortcut.current = e => {
       if (busyRef.current || e.defaultPrevented) return;
       if (e.target instanceof HTMLElement && (e.target.isContentEditable || e.target.closest('[role="menu"]'))) return;
       if (modal) {
@@ -1237,20 +1256,25 @@ function Editor() {
         ctrl = e.ctrlKey || e.metaKey;
       if (ctrl && key === 's') {
         e.preventDefault();
-        void save(e.shiftKey ? 'saveAs' : 'save');
+        commitField(e.target);
+        void commands.current.save(e.shiftKey ? 'saveAs' : 'save');
       } else if (ctrl && key === 'n') {
         e.preventDefault();
-        newProject();
+        commitField(e.target);
+        commands.current.newProject();
       } else if (ctrl && key === 'o') {
         e.preventDefault();
-        openDialog();
+        commitField(e.target);
+        commands.current.openDialog();
       } else if (ctrl && key === 'e') {
         e.preventDefault();
-        if (e.shiftKey) exportMod();
-        else openExport('xml');
+        commitField(e.target);
+        if (e.shiftKey) commands.current.exportMod();
+        else commands.current.openExport('xml');
       } else if (e.key === 'F7') {
         e.preventDefault();
-        compile();
+        commitField(e.target);
+        commands.current.compile();
       } else if (inField) {
         return;
       } else if (ctrl && key === 'z') {
@@ -1276,8 +1300,6 @@ function Editor() {
         setView(v => (v === 'graph' ? 'xml' : 'graph'));
       }
     };
-    globalThis.addEventListener('keydown', listener);
-    return () => globalThis.removeEventListener('keydown', listener);
   });
   useEffect(() => {
     const listener = (e: BeforeUnloadEvent) => {

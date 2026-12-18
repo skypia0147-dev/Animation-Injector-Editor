@@ -48,6 +48,7 @@ import {NumberInput} from '../ui/details/NumberInput.tsx';
 import {DetailPanel, DetailRow, NestedDetailPanel} from '../ui/details/DetailRow.tsx';
 import {clipKey, roleLabel, sentEvent, useClipAnnotations} from './annotations.ts';
 import './registry.css';
+import {keepCardKeys} from './cardKeys.ts';
 import {renderedRegistry} from './renderCache.ts';
 import {tr} from '../i18n/korean.ts';
 import {SoundSourceFields} from '../ui/details/SoundFile.tsx';
@@ -181,7 +182,7 @@ export function RegistryBody() {
       <div
         className="checklist-body registry-body nodrag nopan"
         onDoubleClick={e => e.stopPropagation()}
-        onKeyDown={e => e.stopPropagation()}
+        onKeyDown={keepCardKeys}
         onContextMenu={e => {
           e.preventDefault();
           e.stopPropagation();
@@ -844,7 +845,13 @@ function FunctionView({
 
 // ── Graph variables (<VariableRegistry>, runtime 1.1.0, docs/mockup-registry-values ② A) ─────────────────────────
 const sourceShort = (s: GraphVariable['source']) =>
-  s === 'moveInput' ? tr('이동 입력') : s === 'strafeInput' ? tr('이동 입력(옆·뒤만)') : '';
+  s === 'moveInput'
+    ? tr('이동 입력')
+    : s === 'strafeInput'
+      ? tr('이동 입력(옆·뒤만)')
+      : s === 'foot'
+        ? tr('마지막 디딘 발')
+        : '';
 /** A variable's line: its type, and the input the runtime writes into it. */
 const variableSummary = (v: GraphVariable) => v.type + (v.source ? ' · ' + sourceShort(v.source) : '');
 
@@ -1044,6 +1051,7 @@ function VariableRow({
                   <option value="">{tr('다른 곳이 씀')}</option>
                   <option value="moveInput">{tr('이동 입력 방향')}</option>
                   <option value="strafeInput">{tr('이동 입력 방향(옆·뒤로 움직일 때만)')}</option>
+                  <option value="foot">{tr('마지막 디딘 발')}</option>
                 </select>
               </DetailRow>
             </DetailPanel>
@@ -1055,7 +1063,11 @@ function VariableRow({
                 ? tr(
                     '런타임이 플레이어의 이동 키 방향을 씁니다: 0 없음, 1 앞, 2 오른쪽, 3 뒤, 4 왼쪽. True Directional Movement가 캐릭터를 돌리는 동안은 0, NPC는 늘 0입니다.'
                   )
-                : tr('이름만 그래프에 넣습니다. 값은 다른 곳(SKSE 플러그인·PIE 주석 등)이 쓰고, 처음 값은 0입니다.')}
+                : v.source === 'foot'
+                  ? tr(
+                      '런타임이 마지막으로 땅에 닿은 발을 씁니다: 1 왼발, 2 오른발, 불러온 뒤 첫걸음 전에는 0. 플레이어와 NPC 모두입니다(런타임 1.2.0 이상).'
+                    )
+                  : tr('이름만 그래프에 넣습니다. 값은 다른 곳(SKSE 플러그인·PIE 주석 등)이 쓰고, 처음 값은 0입니다.')}
           </div>
           <div className="detail-row registry-list-row">
             <div className="detail-label-help">

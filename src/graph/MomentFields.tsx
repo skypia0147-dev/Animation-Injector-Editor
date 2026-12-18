@@ -433,23 +433,27 @@ function RegistryPart({event, values}: {event: string; values: Record<string, st
                 ? [values.name, values.text].filter(Boolean).join(' · ')
                 : values.op === 'animEvent'
                   ? values.name || tr('이벤트 미지정')
-                  : isGrip(values.op)
-                    ? [
-                        gripChoices.hand().find(([x]) => x === values.hand)?.[1] ?? tr('손 미정'),
-                        gripChoices.view().find(([x]) => x === (values.view ?? 'third'))?.[1],
-                      ].join(' · ')
-                    : values.op === 'strike'
+                  : values.op === 'graphSet'
+                    ? values.name
+                      ? values.name + ' = ' + (values.value ?? '0')
+                      : tr('변수 미지정')
+                    : isGrip(values.op)
                       ? [
-                          choice('pick'),
-                          values.pick === 'area' && choice('hit'),
-                          choice('hand'),
-                          choice('block'),
-                          values.reaction && values.reaction !== 'none' && choice('reaction'),
-                        ]
-                          .filter(Boolean)
-                          .join(' · ')
-                      : [values.plugin, values.form].filter(Boolean).join(' · ') ||
-                        (values.op === 'globalSet' ? tr('등록에 전역 값이 없습니다') : tr('등록에 마법이 없습니다'));
+                          gripChoices.hand().find(([x]) => x === values.hand)?.[1] ?? tr('손 미정'),
+                          gripChoices.view().find(([x]) => x === (values.view ?? 'third'))?.[1],
+                        ].join(' · ')
+                      : values.op === 'strike'
+                        ? [
+                            choice('pick'),
+                            values.pick === 'area' && choice('hit'),
+                            choice('hand'),
+                            choice('block'),
+                            values.reaction && values.reaction !== 'none' && choice('reaction'),
+                          ]
+                            .filter(Boolean)
+                            .join(' · ')
+                        : [values.plugin, values.form].filter(Boolean).join(' · ') ||
+                          (values.op === 'globalSet' ? tr('등록에 전역 값이 없습니다') : tr('등록에 마법이 없습니다'));
   // A window's span and a cost's unit are the registry's too (runtime 11-02, 10-31).
   const label =
     values.op === 'attackDataOn'
@@ -468,9 +472,11 @@ function RegistryPart({event, values}: {event: string; values: Record<string, st
                   ? tr('전역 값')
                   : values.op === 'modEvent' || values.op === 'animEvent'
                     ? tr('이벤트')
-                    : isGrip(values.op)
-                      ? tr('손·인칭')
-                      : tr('마법');
+                    : values.op === 'graphSet'
+                      ? tr('그래프 변수')
+                      : isGrip(values.op)
+                        ? tr('손·인칭')
+                        : tr('마법');
   return (
     <div className="moment-line">
       <span className="moment-label">{label}</span>

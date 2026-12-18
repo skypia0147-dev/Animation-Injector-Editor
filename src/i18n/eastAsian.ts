@@ -148,6 +148,7 @@ export const eastAsian: Record<string, [string, string]> = {
   'notify.globalSet': ['グローバル値の設定', '设置全局值'],
   'notify.modEvent': ['イベント送信', '发送事件'],
   'notify.animEvent': ['アニメーションイベントを渡す', '传递动画事件'],
+  'notify.graphSet': ['グラフ変数を書く', '写入图变量'],
   'notify.attackDataOn': ['攻撃データを変更', '更改攻击数据'],
   'notify.attackDataOff': ['攻撃データの変更を終了', '结束攻击数据更改'],
   'notify.gripHold': ['グリップ保持', '保持握法'],

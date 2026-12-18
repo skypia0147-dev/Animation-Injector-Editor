@@ -80,6 +80,12 @@ const entries: Record<string, [string, string, string, string]> = {
     'ランタイム検査合格: ゲームで {n} 個のアクションが読み込まれます。',
     '运行时检查通过：游戏中将加载 {n} 个动作。',
   ],
+  'export.runtimeOkLocomotion': [
+    'Runtime check passed: the game reads the locomotion.',
+    '런타임 검사 통과: 게임이 이동 선언을 읽습니다.',
+    'ランタイム検査合格: ゲームが移動の宣言を読み込みます。',
+    '运行时检查通过：游戏会读取移动声明。',
+  ],
   'export.runtimeRejected': [
     'The game would skip this whole file: {error}',
     '게임이 이 파일 전체를 무시합니다: {error}',

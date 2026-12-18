@@ -3,6 +3,9 @@ import type {Workspace} from '../workspace.ts';
 import {
   LOCOMOTION_FEATURES,
   TREE_KINDS,
+  WALK_ANNOTATION,
+  WALK_BLEND,
+  WALK_SPEED,
   isBlockSet,
   isTreeFile,
   ladderSets,
@@ -13,9 +16,11 @@ import {
   setExcept,
   setLabel,
   setTreeUse,
+  setWalk,
   treeFiles,
   treeUse,
   treeWeaponOf,
+  walksAlone,
   type LadderSet,
   type Locomotion,
   type TreeFile,
@@ -24,12 +29,14 @@ import {
 } from '../locomotion.ts';
 import {ChecklistContext} from './ChecklistCard.tsx';
 import {DetailRow} from '../ui/details/DetailRow.tsx';
+import {NumberInput} from '../ui/details/NumberInput.tsx';
 import {tr} from '../i18n/korean.ts';
 import {errorText} from '../errorText.ts';
 import {assetKey, selectAsset} from '../package.ts';
 import {clipKey, useClipAnnotations} from './annotations.ts';
 import * as io from '../io.ts';
 import './registry.css';
+import {keepCardKeys} from './cardKeys.ts';
 
 // The graph renders only on-screen nodes: a ladder card brought into view mounts after the request, so a request
 // stays for two seconds (as the registry's).
@@ -104,7 +111,7 @@ export function LocomotionBody() {
       <div
         className="checklist-body registry-body nodrag nopan"
         onDoubleClick={e => e.stopPropagation()}
-        onKeyDown={e => e.stopPropagation()}
+        onKeyDown={keepCardKeys}
         onContextMenu={e => {
           e.preventDefault();
           e.stopPropagation();
@@ -128,7 +135,7 @@ export function LocomotionBody() {
             <span
               className="help-tip-target"
               title={tr(
-                '게임은 이동 선언을 SKSE/Plugins/AnimationInjector/Locomotion/Locomotion.xml 한 파일에서만 읽습니다. 여러 모드가 이 파일을 넣으면 모드 관리자에서 우선순위가 높은 모드의 파일 하나가 통째로 쓰입니다. 걷기·달리기 섞기와 재생 빠르기는 바닐라 그대로입니다. 적을 숫자는 없습니다.'
+                '게임은 이동 선언을 SKSE/Plugins/AnimationInjector/Locomotion/Locomotion.xml 한 파일에서만 읽습니다. 여러 모드가 이 파일을 넣으면 모드 관리자에서 우선순위가 높은 모드의 파일 하나가 통째로 쓰입니다. 걷기와 달리기를 섞는 방식은 아래 「걷기」에서 정하고, 달리기의 재생 빠르기는 바닐라 그대로입니다.'
               )}
             >
               <span className="help-tip-label">{tr('설정')}</span>
@@ -166,6 +173,53 @@ export function LocomotionBody() {
                 <option value="own">{tr('맨손 전용 트리')}</option>
               </select>
             </DetailRow>
+            <DetailRow
+              label={tr('걷기')}
+              hint={tr(
+                '게임은 걸을 때도 달리기를 조금 섞어 재생합니다. 걷기만 따로 재생: AI_WalkSplit 주석이 있는 걷기 파일은 달리기를 섞지 않고 그 파일만 재생합니다. 이 주석이 없는 걷기 파일은 바닐라처럼 섞입니다. Animation Injector 1.2.0 이상이 필요합니다.'
+              )}
+            >
+              <select
+                aria-label={tr('걷기')}
+                value={l?.walk ? 'walk' : ''}
+                onChange={e => change(w => setWalk(w, e.target.value ? {} : undefined))}
+              >
+                <option value="">{tr('바닐라 (달리기와 섞음)')}</option>
+                <option value="walk">{tr('걷기만 따로 재생')}</option>
+              </select>
+            </DetailRow>
+            {l?.walk && (
+              <>
+                <DetailRow
+                  label={tr('걷기 속도')}
+                  hint={tr(
+                    '모든 캐릭터가 모든 방향으로 걷는 속도(초당 유닛)입니다. 아래 무기 상태 체크와 상관없이 적용됩니다. 바닐라는 약 80입니다. 걷기 파일의 디딘 발이 이 속도로 뒤로 가야 발이 미끄러지지 않습니다. 잠행·수영·승마·활 조준은 바뀌지 않습니다.'
+                  )}
+                >
+                  <NumberInput
+                    value={l.walk.speed}
+                    min={WALK_SPEED.min}
+                    max={WALK_SPEED.max}
+                    step={5}
+                    change={speed => change(w => setWalk(w, {speed}))}
+                  />
+                </DetailRow>
+                <DetailRow
+                  label={tr('전환 시간@걷기')}
+                  hint={tr(
+                    '걷기와 달리기가 서로 바뀔 때 두 애니메이션을 섞는 시간(초)입니다. 이동 속도와 상관없이 이 시간에 걸쳐 바뀝니다.'
+                  )}
+                >
+                  <NumberInput
+                    value={l.walk.blend}
+                    min={WALK_BLEND.min}
+                    max={WALK_BLEND.max}
+                    step={0.05}
+                    change={blend => change(w => setWalk(w, {blend}))}
+                  />
+                </DetailRow>
+              </>
+            )}
           </div>
           <div className="checklist-section-title locomotion-features-title">
             <span
@@ -232,7 +286,8 @@ const sourceFolder = (path: string) => {
 const BACKSLASH = String.fromCharCode(92);
 
 /** The files of a weapon's own tree (<Tree use="own">, locomotion.ts treeFiles), inside that weapon's set: which the
- *  runtime will find, the source of each, and whether it carries both foot annotations. The sources are HKX library
+ *  runtime will find, the source of each, and whether it carries both foot annotations (and, walking apart from
+ *  running, a walk file the one that lets it play alone). The sources are HKX library
  *  entries, so the mod package copies them and an XML opened from its mod folder finds them. */
 function TreeFiles({weapon}: {weapon: TreeWeapon}) {
   const {w, edit} = useContext(ChecklistContext)!;
@@ -243,9 +298,11 @@ function TreeFiles({weapon}: {weapon: TreeWeapon}) {
     [message, setMessage] = useState<{text: string; error: boolean} | null>(null);
   if (!files.length) return null;
   const from = TREE_KINDS[weapon].from;
-  const feet = (f: TreeFile) => {
+  const alone = (f: TreeFile) => !!w.locomotion?.walk && f.group === 'walk';
+  const missing = (f: TreeFile) => {
     const list = f.localPath ? notes.get(clipKey(f.clip)) : undefined;
-    return list ? missingFeet(list) : undefined; // undefined: no source, or its annotations are not read
+    if (!list) return undefined; // no source, or its annotations are not read
+    return alone(f) && !walksAlone(list) ? [...missingFeet(list), WALK_ANNOTATION] : missingFeet(list);
   };
   const register = (found: {clip: string; path: string}[]) =>
     edit((w: Workspace) => found.reduce((next, f) => selectAsset(next, f.clip, f.path), w));
@@ -309,7 +366,7 @@ function TreeFiles({weapon}: {weapon: TreeWeapon}) {
         <span
           className="help-tip-target"
           title={tr(
-            '이 무기의 전용 트리가 재생하는 파일입니다. 게임은 meshes/actors/character/animations의 이 이름들을 찾고, 없는 파일은 같은 자리의 {from} 파일을 재생합니다. 발 박자와 발소리는 파일 안의 FootLeft·FootRight 주석을 씁니다. 파일은 그 자리의 {from} 파일과 같은 빠르기로 재생하고 다른 방향과 바닐라처럼 섞이므로, 발이 미끄러지지 않으려면 디딘 발이 뒤로 가는 속도와 한 주기 길이(왼발·오른발 한 번씩)를 {from} 파일과 맞추세요. 등록한 파일은 모드 폴더로 내보낼 때 함께 복사됩니다.',
+            '이 무기의 전용 트리가 재생하는 파일입니다. 게임은 meshes/actors/character/animations의 이 이름들을 찾고, 없는 파일은 같은 자리의 {from} 파일을 재생합니다. 발 박자와 발소리는 파일 안의 FootLeft·FootRight 주석을 씁니다. 파일은 그 자리의 {from} 파일과 같은 빠르기로 재생하고 다른 방향과 바닐라처럼 섞이므로, 발이 미끄러지지 않으려면 디딘 발이 뒤로 가는 속도와 한 주기 길이(왼발·오른발 한 번씩)를 {from} 파일과 맞추세요. 「걷기」를 「걷기만 따로 재생」으로 두면 걷기 파일은 디딘 발이 「걷기 속도」로 뒤로 가게 만들고 AI_WalkSplit 주석을 넣으세요. 등록한 파일은 모드 폴더로 내보낼 때 함께 복사됩니다.',
             {from}
           )}
         >
@@ -323,7 +380,7 @@ function TreeFiles({weapon}: {weapon: TreeWeapon}) {
         {GROUPS.map(g => {
           const group = files.filter(f => f.group === g);
           const there = group.filter(f => f.localPath).length;
-          const unsure = group.filter(f => feet(f)?.length).length;
+          const unsure = group.filter(f => missing(f)?.length).length;
           const isOpen = open.has(g);
           return (
             <div className={'checklist-row registry-row' + (isOpen ? ' open' : '')} key={g} data-tree-group={g}>
@@ -341,7 +398,7 @@ function TreeFiles({weapon}: {weapon: TreeWeapon}) {
               {isOpen && (
                 <div className="checklist-fields registry-fields locomotion-files">
                   {group.map(f => {
-                    const lacks = feet(f);
+                    const lacks = missing(f);
                     return (
                       <div className="detail-row" key={f.clip} title={f.localPath || f.clip}>
                         <div className="detail-label-help">
@@ -356,7 +413,7 @@ function TreeFiles({weapon}: {weapon: TreeWeapon}) {
                                 ? tr('{names} 주석 없음', {names: lacks.join('·')})
                                 : !lacks
                                   ? sourceFolder(f.localPath)
-                                  : tr('발 주석 ✓')}
+                                  : tr('발 주석 ✓') + (alone(f) ? ' · ' + tr('걷기 따로 ✓') : '')}
                             </span>
                           )}
                         </div>

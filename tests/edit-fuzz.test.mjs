@@ -67,6 +67,8 @@ const RIGHTFUL = [
   /HKX 경로를 입력/,
   /Action ID가 없습니다/,
   /소리 파일 또는 등록 사운드/,
+  /그래프 변수 이름을 입력/,
+  /그래프 변수에 쓸 값/,
   // A new condition chooses nothing for the user (11-02).
   /검사 항목을 선택/,
   /검사 대상을 선택/,

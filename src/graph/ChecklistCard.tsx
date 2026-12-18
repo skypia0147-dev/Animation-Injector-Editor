@@ -26,6 +26,7 @@ import {duplicate, rows} from '../timeline/model.ts';
 import {type ChecklistItem, checklistModel, transferItem} from './checklist.ts';
 import './checklist.css';
 import './registry.css';
+import {keepCardKeys} from './cardKeys.ts';
 import {useClipAnnotations, clipKey, sentEvent, roleLabel} from './annotations.ts';
 import {functionSummary, eventKey, addEventRow, ownUseLabels, vanillaName, playerOnlyHint} from '../eventRegistry.ts';
 import {commandSummary, commandUsage} from '../annotationCommands.ts';
@@ -415,10 +416,7 @@ export function ChecklistBody({node, fold = false}: {node: FlatNode; fold?: bool
       ref={ref}
       className="checklist-body nodrag nopan"
       onDoubleClick={e => e.stopPropagation()}
-      onKeyDown={e => {
-        if (e.key === 'Delete' || e.key === 'Backspace' || e.key === 'Escape' || e.nativeEvent.isComposing)
-          e.stopPropagation();
-      }}
+      onKeyDown={keepCardKeys}
       onContextMenu={e => {
         e.preventDefault();
         e.stopPropagation();

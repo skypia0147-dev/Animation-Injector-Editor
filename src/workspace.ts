@@ -106,6 +106,7 @@ export const operations = [
   'animEvent',
   'attackDataOn',
   'attackDataOff',
+  'graphSet',
 ] as const;
 /** Keys of a pair's clip-time effect: `at` and a function's (eventRegistry.ts). */
 export const effectKeys = timedKeys;
@@ -192,9 +193,13 @@ export type PreviewAssets = {skeletons: string[]; skins: string[]};
 /** HKX registered in the asset browser, including editor-only local preview sources for A1/A2. */
 export type AssetRef = {clip: string; localPath: string; preview: PreviewAssets};
 /** A registered graph variable. `source` = the player's input the runtime writes into it (an int). */
-export type GraphVariable = {name: string; type: 'bool' | 'int' | 'float'; source?: 'moveInput' | 'strafeInput'};
+export type GraphVariable = {
+  name: string;
+  type: 'bool' | 'int' | 'float';
+  source?: 'moveInput' | 'strafeInput' | 'foot';
+};
 export const variableTypes = ['bool', 'int', 'float'] as const;
-export const variableSources = ['moveInput', 'strafeInput'] as const;
+export const variableSources = ['moveInput', 'strafeInput', 'foot'] as const;
 /** What is wrong with the registered variables, as the runtime's parser judges them (XmlV2 Variables). */
 export function variableErrors(variables: GraphVariable[] | undefined): string[] {
   const out: string[] = [];
@@ -1121,6 +1126,11 @@ export function compileWorkspace(w: Workspace): string {
   w = sourceLinks(w);
   const errors = validateWorkspace(w).filter(i => i.level === 'error');
   if (errors.length) throw new Error(errors.map(e => e.node + ': ' + e.message).join('\n'));
+  return documentXml(documentNode(w));
+}
+/** The XML's elements as they stand, with whatever is still wrong in them (requiredRuntime.ts). */
+export const workspaceXml = (w: Workspace) => documentNode(sourceLinks(w));
+function documentNode(w: Workspace): Xml {
   const x = writerOf(w);
   const root = node('AnimationSet', {
     version: XML_FORMAT_VERSION,
@@ -1164,7 +1174,7 @@ export function compileWorkspace(w: Workspace): string {
         )
       );
   }
-  return documentXml(root);
+  return root;
 }
 /** One HKX card: <Action>/<Pair> with its clip and features (format 6, 1.5). */
 function actionElement(w: Workspace, x: ReturnType<typeof writerOf>, a: Action): Xml {

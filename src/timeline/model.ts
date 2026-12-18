@@ -38,6 +38,7 @@ export const names: Record<string, string> = {
   globalSet: 'notify.globalSet',
   modEvent: 'notify.modEvent',
   animEvent: 'notify.animEvent',
+  graphSet: 'notify.graphSet',
   attackDataOn: 'notify.attackDataOn',
   attackDataOff: 'notify.attackDataOff',
   gripHold: 'notify.gripHold',

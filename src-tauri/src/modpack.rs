@@ -197,7 +197,9 @@ fn validate(r: &Request) -> Result<(), String> {
     {
         return Err("XML 묶음 ID가 잘못되었습니다.".into());
     }
-    if r.roots.len() > 12 || r.assets.is_empty() || r.assets.len() > 500 || r.plugins.len() > 200 {
+    // No HKX is fine: a locomotion that only sets the walk, registered events or variables. The runtime check
+    // refuses a project that holds nothing.
+    if r.roots.len() > 12 || r.assets.len() > 500 || r.plugins.len() > 200 {
         return Err("패키지 설정/크기 제한을 확인하세요.".into());
     }
     if r.xml.len() > 2_000_000 || !r.xml.trim_start().starts_with("<?xml") {
@@ -1012,6 +1014,19 @@ mod tests {
         );
         assert!(!root
             .join(format!("SKSE/Plugins/AnimationInjector/{0}/{0}.xml", r.folder))
+            .exists());
+    }
+    #[test]
+    fn a_project_without_hkx_exports_its_xml_alone() {
+        let t = Temp::new();
+        let mut r = request();
+        r.assets.clear();
+        r.locomotion = true;
+        assert!(inspect(&r).unwrap().ready);
+        let output = export_to(&r, &t.0).unwrap();
+        assert_eq!(output.files, 1);
+        assert!(Path::new(&output.path)
+            .join("SKSE/Plugins/AnimationInjector/Locomotion/Locomotion.xml")
             .exists());
     }
     #[test]

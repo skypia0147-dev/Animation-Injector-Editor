@@ -1532,6 +1532,8 @@ function FlatGraphPanel({
       if (
         !e.defaultPrevented &&
         !target.closest?.('input,textarea,select,[contenteditable=true],[role=dialog]') &&
+        // A dialog over the canvas takes Escape, with the focus out of it too (its button went off while it worked).
+        !document.querySelector('[role=dialog]') &&
         (target === document.body || region.current?.contains(target))
       )
         clearRef.current();

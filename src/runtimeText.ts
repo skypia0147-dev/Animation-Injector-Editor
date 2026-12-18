@@ -399,6 +399,11 @@ const pieces = [
     ...trFragment('키(input, key·gamepad 또는 control), event, combat="npc" 중 하나만 지정합니다'),
   },
   {
+    en: 'graphSet needs a name: a registered graph variable (1–64 letters, digits or underscores)',
+    ...trFragment('graphSet에는 name이 필요합니다: 등록한 그래프 변수(영문·숫자·_ 1~64자)'),
+  },
+  {en: "graphSet's value is the registry's: what it writes", ...trFragment('graphSet의 value는 등록에서 정합니다')},
+  {
     en: 'HKX paths use only ASCII letters, digits and symbols (the game cannot find other characters): ',
     ...trFragment('HKX 경로는 ASCII 영문·숫자·기호만 씁니다(한글 등은 게임이 찾지 못함): '),
   },
@@ -420,8 +425,8 @@ const pieces = [
   {en: 'modEvent needs a name', ...trFragment('modEvent에는 name이 필요합니다')},
   {en: 'Motion', ...trFragment('움직임')},
   {
-    en: 'name is used by modEvent, animEvent and attackDataOn; text and number by modEvent only',
-    ...trFragment('name은 modEvent·animEvent·attackDataOn에서만, text·number는 modEvent에서만 씁니다'),
+    en: 'name is used by modEvent, animEvent, attackDataOn and graphSet; text and number by modEvent only',
+    ...trFragment('name은 modEvent·animEvent·attackDataOn·graphSet에서만, text·number는 modEvent에서만 씁니다'),
   },
   {en: 'Not a clip-time function of an ordinary action: ', ...trFragment('일반 동작의 시각 기능이 아닙니다: ')},
   {en: 'not must be true or false', ...trFragment('not은 true 또는 false여야 합니다')},
@@ -430,6 +435,7 @@ const pieces = [
     en: 'on (end, charge end, move) transitions are for ordinary actions only',
     ...trFragment('on(끝나면·차지 종료·이동 전환) 전환은 일반 동작에만 씁니다'),
   },
+  {en: 'One <Walk> only', ...trFragment('<Walk>는 하나만 씁니다')},
   {en: 'one on="end" transition per action', ...trFragment('끝나면(on="end") 전환은 동작마다 하나입니다')},
   {en: 'Only format 6 (version="6") is read', ...trFragment('형식 6(version="6")만 읽습니다')},
   {en: 'Open must come before close', ...trFragment('열림은 닫힘보다 빨라야 합니다')},
@@ -482,6 +488,7 @@ const pieces = [
   {en: 'Registered the same event twice: ', ...trFragment('같은 이벤트를 두 번 등록했습니다: ')},
   {en: 'Registered the same variable twice: ', ...trFragment('같은 변수를 두 번 등록했습니다: ')},
   {en: 'Restoration', ...trFragment('회복')},
+  {en: 'restore is used by globalSet only', ...trFragment('restore는 globalSet에서만 씁니다')},
   {
     en: 'set is one of 1HM, 2HM, 2HW, H2H, Bow, CrossBow, Magic, MagicCast, Sheathed, Sneak, Block1HM, Block2HM, Block2HW, BlockH2H, BlockBow, BlockSneak: ',
     ...trFragment(
@@ -590,7 +597,7 @@ const pieces = [
   {en: 'Up to 64 features per event', ...trFragment('이벤트 하나에 기능은 64개까지입니다')},
   {en: 'use is own or 2HM: ', ...trFragment('use는 own 또는 2HM입니다: ')},
   {en: 'use="2HM" is for weapon="2HW" only', ...trFragment('use="2HM"은 weapon="2HW"에만 씁니다')},
-  {en: 'value and restore are used by globalSet only', ...trFragment('value·restore는 globalSet에서만 씁니다')},
+  {en: 'value is used by globalSet and graphSet only', ...trFragment('value는 globalSet·graphSet에서만 씁니다')},
   {en: 'Values written twice for the same event: ', ...trFragment('같은 이벤트의 값을 두 번 썼습니다: ')},
   {en: 'variable requires graphVariable', ...trFragment('variable은 graphVariable에서만 씁니다')},
   {en: 'view is one of third, first and both', ...trFragment('view는 third, first, both 중 하나입니다')},

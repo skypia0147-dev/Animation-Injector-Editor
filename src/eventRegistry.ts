@@ -45,6 +45,7 @@ export const eventOps = [
   'animEvent',
   'attackDataOn',
   'attackDataOff',
+  'graphSet',
 ] as const;
 export type EventOp = (typeof eventOps)[number];
 /** Whom a pair's clip-time effect changes (runtime 0.12.275): both actors play the clip, so no one sends it.
@@ -279,6 +280,14 @@ export const opInfo: Record<EventOp, OpInfo> = {
     },
     fields: [],
   },
+  // A registered graph variable set to a value as its registered type (runtime 1.2.0): a mod's own state an OAR
+  // condition reads, with no plugin file. What it writes is the registry's, like a mod event's name.
+  graphSet: {
+    get label() {
+      return tr('그래프 변수 쓰기');
+    },
+    fields: ['name', 'value'],
+  },
 };
 export const settingKeys = [
   'plugin',
@@ -311,9 +320,9 @@ export const settingKeys = [
   'file',
   'bone',
   'volume',
+  'name',
   'value',
   'restore',
-  'name',
   'text',
   'number',
   'view',
@@ -635,13 +644,15 @@ export const registryFields = (op: string): string[] =>
                 ? ['name', 'text']
                 : op === 'animEvent'
                   ? ['name']
-                  : op === 'attackDataOn'
-                    ? ['name', 'duration']
-                    : isGrip(op)
-                      ? ['hand', 'view']
-                      : windowOns.includes(op)
-                        ? ['duration']
-                        : [];
+                  : op === 'graphSet'
+                    ? ['name', 'value']
+                    : op === 'attackDataOn'
+                      ? ['name', 'duration']
+                      : isGrip(op)
+                        ? ['hand', 'view']
+                        : windowOns.includes(op)
+                          ? ['duration']
+                          : [];
 /** The numbers a registered function runs with, set on each HKX node that sends its event (delay included). */
 export const valueFields = (op: string) => fieldsOf(op).filter(k => !registryFields(op).includes(k));
 /** Functions the runtime runs only with a node's numbers: a cost's amount and a time scale's factor. */
@@ -864,6 +875,7 @@ export function functionParts(values: Record<string, string>): string[] {
   if (values.op === 'globalSet' && values.restore === 'end') parts.push(tr('끝나면 되돌림'));
   if ((values.op === 'modEvent' || values.op === 'animEvent' || values.op === 'attackDataOn') && values.name)
     parts.push(values.name);
+  if (values.op === 'graphSet' && values.name) parts.push(values.name + ' = ' + (values.value ?? '0'));
   // A grip's hands, and its views when not third person only (docs/mockup-grip-hold).
   if (isGrip(values.op)) {
     if (values.hand) parts.push(gripLabel('hand', values.hand));
@@ -1029,8 +1041,17 @@ export function functionErrors(v: Record<string, string>, timed = false): string
   // An attack data's event name (runtime 1.1.0): no blank or bar, at most 64 characters.
   if (v.op === 'attackDataOn' && !/^[!-{}~]{1,64}$/.test(v.name ?? ''))
     out.push(tr('공격 데이터 이름을 공백 없이 입력하세요(예: attackStartLeftHand).'));
+  // A registered graph variable (runtime 1.2.0): the name as the variable registry takes it, and a value.
+  if (v.op === 'graphSet' && !/^[A-Za-z0-9_]{1,64}$/.test(v.name ?? ''))
+    out.push(tr('쓸 그래프 변수 이름을 입력하세요(변수 등록에 있는 이름, 영문·숫자·_ 1~64자).'));
+  if (v.op === 'graphSet' && (v.value === undefined || v.value === ''))
+    out.push(tr('그래프 변수에 쓸 값을 입력하세요.'));
   if (
-    (v.name !== undefined && v.op !== 'modEvent' && v.op !== 'animEvent' && v.op !== 'attackDataOn') ||
+    (v.name !== undefined &&
+      v.op !== 'modEvent' &&
+      v.op !== 'animEvent' &&
+      v.op !== 'attackDataOn' &&
+      v.op !== 'graphSet') ||
     (v.text !== undefined && v.op !== 'modEvent')
   )
     out.push(tr('이름·문자열은 모드 이벤트에서만 씁니다(이름은 애니메이션 이벤트 전달·공격 데이터 바꾸기에도).'));
