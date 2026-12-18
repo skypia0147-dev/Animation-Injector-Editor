@@ -76,6 +76,7 @@ const pieces = [
   {en: '<Condition> goes at the end of a row', ...trFragment('<Condition>은 행의 맨 끝에 씁니다')},
   {en: '<False> goes at the end of a card', ...trFragment('<False>는 카드의 맨 끝에 씁니다')},
   {en: '> is not used', ...trFragment('>를 쓰지 않습니다')},
+  {en: '> only', ...trFragment('>는 하나만 씁니다')},
   {
     en: 'A <Condition> inside a row takes no id (shared cards go at the root)',
     ...trFragment('행 안의 <Condition>에는 id를 쓰지 않습니다(함께 쓰는 카드는 루트에)'),
@@ -164,6 +165,14 @@ const pieces = [
   {
     en: 'A part action (body) plays while moving, so it takes no movement transition (on="move")',
     ...trFragment('부위 동작(body)은 이동하면서 재생되므로 이동 전환(on="move")을 쓰지 않습니다'),
+  },
+  {
+    en: 'A part action (body) takes <MoveCancel> only on the lower body (body="lower")',
+    ...trFragment('부위 동작(body)의 <MoveCancel>은 하체(body="lower")에서만 씁니다'),
+  },
+  {
+    en: 'A part action (body) takes <Rotate> only on the lower body (body="lower")',
+    ...trFragment('부위 동작(body)의 <Rotate>는 하체(body="lower")에서만 씁니다'),
   },
   {en: 'A part action (body) takes no ', ...trFragment('부위 동작(body)에는 ')},
   {en: 'A part action (body) takes no <', ...trFragment('부위 동작(body)에는 <')},
@@ -435,7 +444,7 @@ const pieces = [
     en: 'on (end, charge end, move) transitions are for ordinary actions only',
     ...trFragment('on(끝나면·차지 종료·이동 전환) 전환은 일반 동작에만 씁니다'),
   },
-  {en: 'One <Walk> only', ...trFragment('<Walk>는 하나만 씁니다')},
+  {en: 'One <', ...trFragment('<@하나만')},
   {en: 'one on="end" transition per action', ...trFragment('끝나면(on="end") 전환은 동작마다 하나입니다')},
   {en: 'Only format 6 (version="6") is read', ...trFragment('형식 6(version="6")만 읽습니다')},
   {en: 'Open must come before close', ...trFragment('열림은 닫힘보다 빨라야 합니다')},

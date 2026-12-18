@@ -2140,8 +2140,24 @@ export const fromKorean: Record<string, readonly [string, string, string]> = {
     '同じ set を 2 回除外しました: ',
     '同一 set 被排除了两次: ',
   ],
-  '<Walk>는 하나만 씁니다': ['One <Walk> only', '<Walk> は一つだけです', '<Walk> 只能有一个'],
+  '부위 동작(body)의 <MoveCancel>은 하체(body="lower")에서만 씁니다': [
+    'A part action (body) takes <MoveCancel> only on the lower body (body="lower")',
+    '部位動作（body）の <MoveCancel> は下半身（body="lower"）だけで使います',
+    '部位动作（body）的 <MoveCancel> 只用于下半身（body="lower"）',
+  ],
+  '부위 동작(body)의 <Rotate>는 하체(body="lower")에서만 씁니다': [
+    'A part action (body) takes <Rotate> only on the lower body (body="lower")',
+    '部位動作（body）の <Rotate> は下半身（body="lower"）だけで使います',
+    '部位动作（body）的 <Rotate> 只用于下半身（body="lower"）',
+  ],
+  '<{name}>는 하나만 씁니다': ['One <{name}> only', '<{name}> は一つだけです', '<{name}> 只能有一个'],
+  '<@하나만': ['One <', '<', '<'],
+  '>는 하나만 씁니다': ['> only', '> は一つだけです', '> 只能有一个'],
   '바닐라 (달리기와 섞음)': ['Vanilla (mixed with the run)', 'バニラ（走りと混ぜる）', '原版（与奔跑混合）'],
+  '바닐라 (걷기와 섞음)': ['Vanilla (mixed with the walk)', 'バニラ（歩きと混ぜる）', '原版（与行走混合）'],
+  '달리기만 따로 재생': ['Play the run alone', '走りだけを再生', '只播放奔跑'],
+  '달리기 속도': ['Running speed', '走る速さ', '奔跑速度'],
+  '달리기 따로 ✓': ['runs alone ✓', '走り単独 ✓', '单独奔跑 ✓'],
   '걷기만 따로 재생': ['Play the walk alone', '歩きだけを再生', '只播放行走'],
   '걷기 속도': ['Walking speed', '歩く速さ', '行走速度'],
   '전환 시간@걷기': ['Blend time', '切り替え時間', '过渡时间'],
@@ -2152,17 +2168,34 @@ export const fromKorean: Record<string, readonly [string, string, string]> = {
       'ゲームは歩くときも走りを少し混ぜて再生します。歩きだけを再生: AI_WalkSplit 注釈がある歩きファイルは、走りを混ぜずにそのファイルだけを再生します。この注釈がない歩きファイルはバニラのように混ざります。Animation Injector 1.2.0 以降が必要です。',
       '游戏在行走时也会混入一些奔跑。只播放行走：带有 AI_WalkSplit 注释的行走文件不混入奔跑，只播放该文件。没有此注释的行走文件像原版一样混合。需要 Animation Injector 1.2.0 或更高版本。',
     ],
-  '모든 캐릭터가 모든 방향으로 걷는 속도(초당 유닛)입니다. 아래 무기 상태 체크와 상관없이 적용됩니다. 바닐라는 약 80입니다. 걷기 파일의 디딘 발이 이 속도로 뒤로 가야 발이 미끄러지지 않습니다. 잠행·수영·승마·활 조준은 바뀌지 않습니다.':
+  '모든 캐릭터가 모든 방향으로 걷는 속도(초당 유닛)입니다. 아래 무기 상태 체크와 상관없이 적용됩니다. 바닐라는 약 80입니다. 걷기 파일의 디딘 발이 이 속도로 뒤로 가야 발이 미끄러지지 않습니다. 막기 중에는 달리기 상태에서도 이 속도로 움직입니다. 잠행·수영·승마·활 조준·공격 중에는 바뀌지 않습니다.':
     [
-      "The speed everyone walks at in every direction (units per second). It applies whatever the weapon state checks below say. Vanilla's is about 80. The planted foot of a walk file must move back at this speed for the feet not to slide. Sneaking, swimming, riding and aiming a bow are unchanged.",
-      'すべてのキャラクターがすべての方向へ歩く速さ（毎秒ユニット）です。下の武器状態のチェックに関係なく適用されます。バニラは約 80 です。歩きファイルの着いた足がこの速さで後ろへ動かないと足が滑ります。隠密・水泳・騎乗・弓の狙いは変わりません。',
-      '所有角色向各个方向行走的速度（每秒单位）。与下方的武器状态勾选无关，始终生效。原版约为 80。行走文件中落地的脚必须以此速度向后移动，脚才不会打滑。潜行、游泳、骑乘和弓箭瞄准不变。',
+      "The speed everyone walks at in every direction (units per second). It applies whatever the weapon state checks below say. Vanilla's is about 80. The planted foot of a walk file must move back at this speed for the feet not to slide. A block moves at this speed even in run mode. Sneaking, swimming, riding, aiming a bow and attacking are unchanged.",
+      'すべてのキャラクターがすべての方向へ歩く速さ（毎秒ユニット）です。下の武器状態のチェックに関係なく適用されます。バニラは約 80 です。歩きファイルの着いた足がこの速さで後ろへ動かないと足が滑ります。防御中は走りの状態でもこの速さで動きます。隠密・水泳・騎乗・弓の狙い・攻撃中は変わりません。',
+      '所有角色向各个方向行走的速度（每秒单位）。与下方的武器状态勾选无关，始终生效。原版约为 80。行走文件中落地的脚必须以此速度向后移动，脚才不会打滑。格挡时即使处于奔跑状态也以此速度移动。潜行、游泳、骑乘、弓箭瞄准和攻击时不变。',
     ],
-  '걷기와 달리기가 서로 바뀔 때 두 애니메이션을 섞는 시간(초)입니다. 이동 속도와 상관없이 이 시간에 걸쳐 바뀝니다.': [
-    'The time (seconds) over which the two animations blend when a walk turns into a run or a run into a walk. It takes this long whatever the movement speed does.',
-    '歩きと走りが切り替わるときに二つのアニメーションを混ぜる時間（秒）です。移動速度に関係なく、この時間をかけて切り替わります。',
-    '行走与奔跑互相切换时混合两个动画的时间（秒）。无论移动速度如何变化，都用这段时间过渡。',
+  '달리기에서 걷기로 바뀔 때 두 애니메이션을 섞는 시간(초)입니다. 이동 속도와 상관없이 이 시간에 걸쳐 바뀝니다.': [
+    'The time (seconds) over which the two animations blend when a run turns into a walk. It takes this long whatever the movement speed does.',
+    '走りから歩きに切り替わるときに二つのアニメーションを混ぜる時間（秒）です。移動速度に関係なく、この時間をかけて切り替わります。',
+    '从奔跑切换到行走时混合两个动画的时间（秒）。无论移动速度如何变化，都用这段时间过渡。',
   ],
+  '걷기에서 달리기로 바뀔 때 두 애니메이션을 섞는 시간(초)입니다. 이동 속도와 상관없이 이 시간에 걸쳐 바뀝니다.': [
+    'The time (seconds) over which the two animations blend when a walk turns into a run. It takes this long whatever the movement speed does.',
+    '歩きから走りに切り替わるときに二つのアニメーションを混ぜる時間（秒）です。移動速度に関係なく、この時間をかけて切り替わります。',
+    '从行走切换到奔跑时混合两个动画的时间（秒）。无论移动速度如何变化，都用这段时间过渡。',
+  ],
+  '게임은 달릴 때도 걷기를 조금 섞어 재생합니다. 달리기만 따로 재생: AI_RunSplit 주석이 있는 달리기 파일은 걷기를 섞지 않고 그 파일만 재생합니다. 이 주석이 없는 달리기 파일은 바닐라처럼 섞입니다. Animation Injector 1.2.0 이상이 필요합니다.':
+    [
+      'The game mixes some of the walk into a run. Play the run alone: a run file with the AI_RunSplit annotation plays by itself, with no walk mixed in. A run file without it is mixed as in vanilla. Needs Animation Injector 1.2.0 or later.',
+      'ゲームは走るときも歩きを少し混ぜて再生します。走りだけを再生: AI_RunSplit 注釈がある走りファイルは、歩きを混ぜずにそのファイルだけを再生します。この注釈がない走りファイルはバニラのように混ざります。Animation Injector 1.2.0 以降が必要です。',
+      '游戏在奔跑时也会混入一些行走。只播放奔跑：带有 AI_RunSplit 注释的奔跑文件不混入行走，只播放该文件。没有此注释的奔跑文件像原版一样混合。需要 Animation Injector 1.2.0 或更高版本。',
+    ],
+  '모든 캐릭터가 모든 방향으로 달리는 속도(초당 유닛)입니다. 아래 무기 상태 체크와 상관없이 적용됩니다. 바닐라는 약 370이고 뒤로는 약 200입니다. 장비 무게만큼 느려지는 것은 바닐라와 같습니다. 달리기 파일의 디딘 발이 이 속도로 뒤로 가야 발이 미끄러지지 않습니다. 질주·막기·잠행·수영·승마·활 조준·공격 중에는 바뀌지 않습니다.':
+    [
+      "The speed everyone runs at in every direction (units per second). It applies whatever the weapon state checks below say. Vanilla's is about 370, and about 200 backward. The weight of what is worn slows it as in vanilla. The planted foot of a run file must move back at this speed for the feet not to slide. Sprinting, blocking, sneaking, swimming, riding, aiming a bow and attacking are unchanged.",
+      'すべてのキャラクターがすべての方向へ走る速さ（毎秒ユニット）です。下の武器状態のチェックに関係なく適用されます。バニラは約 370、後ろへは約 200 です。装備の重さで遅くなるのはバニラと同じです。走りファイルの着いた足がこの速さで後ろへ動かないと足が滑ります。疾走・防御・隠密・水泳・騎乗・弓の狙い・攻撃中は変わりません。',
+      '所有角色向各个方向奔跑的速度（每秒单位）。与下方的武器状态勾选无关，始终生效。原版约为 370，向后约为 200。因装备重量而变慢与原版相同。奔跑文件中落地的脚必须以此速度向后移动，脚才不会打滑。冲刺、格挡、潜行、游泳、骑乘、弓箭瞄准和攻击时不变。',
+    ],
   '같은 weapon을 두 번 지정했습니다: ': [
     'The same weapon is named twice: ',
     '同じ weapon を二度指定しました: ',
@@ -2488,11 +2521,11 @@ export const fromKorean: Record<string, readonly [string, string, string]> = {
       'ゲームは歩くときも方向の値を 0.08 秒で変えるため、方向が途切れて見えます。歩く速さ（毎秒 60〜200）では方向のブレンドが 0.15 秒の時定数で追従します。走り・出発・停止・反対方向への切り替えはそのままです。',
       '游戏在行走时也会在 0.08 秒内改变方向值，方向看起来会断开。在行走速度（每秒 60~200）下，方向混合以 0.15 秒的时间常数跟随。奔跑、起步、停止和反向转向保持不变。',
     ],
-  '게임은 이동 선언을 SKSE/Plugins/AnimationInjector/Locomotion/Locomotion.xml 한 파일에서만 읽습니다. 여러 모드가 이 파일을 넣으면 모드 관리자에서 우선순위가 높은 모드의 파일 하나가 통째로 쓰입니다. 걷기와 달리기를 섞는 방식은 아래 「걷기」에서 정하고, 달리기의 재생 빠르기는 바닐라 그대로입니다.':
+  '게임은 이동 선언을 SKSE/Plugins/AnimationInjector/Locomotion/Locomotion.xml 한 파일에서만 읽습니다. 여러 모드가 이 파일을 넣으면 모드 관리자에서 우선순위가 높은 모드의 파일 하나가 통째로 쓰입니다. 걷기와 달리기를 섞는 방식은 아래 「걷기」와 「달리기」에서 정합니다.':
     [
-      'The game reads the locomotion from one file only: SKSE/Plugins/AnimationInjector/Locomotion/Locomotion.xml. When several mods ship it, the file of the mod with the highest priority in the mod manager is used whole. How the walk and the run mix is set in Walk below; the playback speed of the run stays vanilla.',
-      'ゲームは移動の宣言を SKSE/Plugins/AnimationInjector/Locomotion/Locomotion.xml の 1 ファイルからだけ読みます。複数の Mod がこのファイルを入れると、Mod マネージャーで優先度が高い Mod のファイル 1 つが丸ごと使われます。歩きと走りの混ぜ方は下の「歩行」で決め、走りの再生の速さはバニラのままです。',
-      '游戏只从 SKSE/Plugins/AnimationInjector/Locomotion/Locomotion.xml 这一个文件读取移动声明。多个模组都带有此文件时，模组管理器中优先级最高的模组的文件会被整个采用。行走与奔跑的混合方式在下方的“行走”中设定，奔跑的播放速度保持原版。',
+      'The game reads the locomotion from one file only: SKSE/Plugins/AnimationInjector/Locomotion/Locomotion.xml. When several mods ship it, the file of the mod with the highest priority in the mod manager is used whole. How the walk and the run mix is set in Walk and Run below.',
+      'ゲームは移動の宣言を SKSE/Plugins/AnimationInjector/Locomotion/Locomotion.xml の 1 ファイルからだけ読みます。複数の Mod がこのファイルを入れると、Mod マネージャーで優先度が高い Mod のファイル 1 つが丸ごと使われます。歩きと走りの混ぜ方は下の「歩行」と「走行」で決めます。',
+      '游戏只从 SKSE/Plugins/AnimationInjector/Locomotion/Locomotion.xml 这一个文件读取移动声明。多个模组都带有此文件时，模组管理器中优先级最高的模组的文件会被整个采用。行走与奔跑的混合方式在下方的“行走”和“奔跑”中设定。',
     ],
   게임패드: ['Gamepad', 'ゲームパッド', '手柄'],
   '게임패드 버튼은 정수입니다.': [
@@ -5277,11 +5310,11 @@ export const fromKorean: Record<string, readonly [string, string, string]> = {
       'このボディと上のボディの間にあるボディのないボーンです。関節軸をそのボーンに移し、そのボーンも一緒に回します。空ならバニラの関節です。',
       '此身体与上方身体之间无身体的骨骼。关节轴移到该骨骼上并一起转动。留空则为原版关节。',
     ],
-  '이 무기의 전용 트리가 재생하는 파일입니다. 게임은 meshes/actors/character/animations의 이 이름들을 찾고, 없는 파일은 같은 자리의 {from} 파일을 재생합니다. 발 박자와 발소리는 파일 안의 FootLeft·FootRight 주석을 씁니다. 파일은 그 자리의 {from} 파일과 같은 빠르기로 재생하고 다른 방향과 바닐라처럼 섞이므로, 발이 미끄러지지 않으려면 디딘 발이 뒤로 가는 속도와 한 주기 길이(왼발·오른발 한 번씩)를 {from} 파일과 맞추세요. 「걷기」를 「걷기만 따로 재생」으로 두면 걷기 파일은 디딘 발이 「걷기 속도」로 뒤로 가게 만들고 AI_WalkSplit 주석을 넣으세요. 등록한 파일은 모드 폴더로 내보낼 때 함께 복사됩니다.':
+  '이 무기의 전용 트리가 재생하는 파일입니다. 게임은 meshes/actors/character/animations의 이 이름들을 찾고, 없는 파일은 같은 자리의 {from} 파일을 재생합니다. 발 박자와 발소리는 파일 안의 FootLeft·FootRight 주석을 씁니다. 파일은 그 자리의 {from} 파일과 같은 빠르기로 재생하고 다른 방향과 바닐라처럼 섞이므로, 발이 미끄러지지 않으려면 디딘 발이 뒤로 가는 속도와 한 주기 길이(왼발·오른발 한 번씩)를 {from} 파일과 맞추세요. 「걷기만 따로 재생」이면 걷기 파일은 디딘 발이 「걷기 속도」로 뒤로 가게 만들고 AI_WalkSplit 주석을 넣으세요. 「달리기만 따로 재생」이면 달리기 파일은 「달리기 속도」에 맞추고 AI_RunSplit 주석을 넣으세요. 등록한 파일은 모드 폴더로 내보낼 때 함께 복사됩니다.':
     [
-      "The files this weapon's own tree plays. The game looks for these names in meshes/actors/character/animations and plays the {from} file of the same place for one that is missing. Foot timing and footsteps come from the file's own FootLeft and FootRight annotations. A file plays at the speed of the {from} file in its place and mixes with the other directions as in vanilla, so for the feet not to slide, match the speed a planted foot moves back at and the cycle length (each foot once) to the {from} file. When Walk is set to play the walk alone, make the planted foot of a walk file move back at the walking speed instead and give the file the AI_WalkSplit annotation. Registered files are copied when the mod folder is exported.",
-      'この武器の専用ツリーが再生するファイルです。ゲームは meshes/actors/character/animations でこれらの名前を探し、ないファイルは同じ位置の {from} ファイルを再生します。足の拍子と足音はファイル内の FootLeft・FootRight 注釈を使います。ファイルはその位置の {from} ファイルと同じ速さで再生され、ほかの方向とバニラのように混ざるので、足が滑らないようにするには、着いた足が後ろへ動く速さと 1 周期の長さ（左足・右足を 1 回ずつ）を {from} ファイルに合わせてください。「歩行」を「歩きだけを再生」にする場合、歩きファイルは着いた足が「歩く速さ」で後ろへ動くように作り、AI_WalkSplit 注釈を入れてください。登録したファイルは Mod フォルダーへの書き出しで一緒にコピーされます。',
-      '此武器的专用树播放的文件。游戏在 meshes/actors/character/animations 中查找这些名称，缺少的文件播放同一位置的 {from} 文件。脚步节拍和脚步声使用文件内的 FootLeft、FootRight 注释。文件以该位置 {from} 文件的速度播放，并像原版一样与其他方向混合，因此要让脚不打滑，请让落地脚向后移动的速度和一个周期的长度（左右脚各一次）与 {from} 文件一致。将“行走”设为“只播放行走”时，行走文件应让落地的脚以“行走速度”向后移动，并加入 AI_WalkSplit 注释。已登记的文件会在导出到模组文件夹时一并复制。',
+      "The files this weapon's own tree plays. The game looks for these names in meshes/actors/character/animations and plays the {from} file of the same place for one that is missing. Foot timing and footsteps come from the file's own FootLeft and FootRight annotations. A file plays at the speed of the {from} file in its place and mixes with the other directions as in vanilla, so for the feet not to slide, match the speed a planted foot moves back at and the cycle length (each foot once) to the {from} file. When Walk is set to play the walk alone, make the planted foot of a walk file move back at the walking speed instead and give the file the AI_WalkSplit annotation. When Run is set to play the run alone, match a run file to the running speed and give it the AI_RunSplit annotation. Registered files are copied when the mod folder is exported.",
+      'この武器の専用ツリーが再生するファイルです。ゲームは meshes/actors/character/animations でこれらの名前を探し、ないファイルは同じ位置の {from} ファイルを再生します。足の拍子と足音はファイル内の FootLeft・FootRight 注釈を使います。ファイルはその位置の {from} ファイルと同じ速さで再生され、ほかの方向とバニラのように混ざるので、足が滑らないようにするには、着いた足が後ろへ動く速さと 1 周期の長さ（左足・右足を 1 回ずつ）を {from} ファイルに合わせてください。「歩行」を「歩きだけを再生」にする場合、歩きファイルは着いた足が「歩く速さ」で後ろへ動くように作り、AI_WalkSplit 注釈を入れてください。「走行」を「走りだけを再生」にする場合、走りファイルは「走る速さ」に合わせ、AI_RunSplit 注釈を入れてください。登録したファイルは Mod フォルダーへの書き出しで一緒にコピーされます。',
+      '此武器的专用树播放的文件。游戏在 meshes/actors/character/animations 中查找这些名称，缺少的文件播放同一位置的 {from} 文件。脚步节拍和脚步声使用文件内的 FootLeft、FootRight 注释。文件以该位置 {from} 文件的速度播放，并像原版一样与其他方向混合，因此要让脚不打滑，请让落地脚向后移动的速度和一个周期的长度（左右脚各一次）与 {from} 文件一致。将“行走”设为“只播放行走”时，行走文件应让落地的脚以“行走速度”向后移动，并加入 AI_WalkSplit 注释。将“奔跑”设为“只播放奔跑”时，奔跑文件应与“奔跑速度”一致，并加入 AI_RunSplit 注释。已登记的文件会在导出到模组文件夹时一并复制。',
     ],
   '이 선은 끊을 수 없습니다. 카드를 지우세요.': [
     'This line cannot be cut. Delete the card.',

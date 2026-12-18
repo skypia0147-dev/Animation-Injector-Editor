@@ -59,7 +59,7 @@ const rules: Rule[] = [
   ['1.1.9', n => card(n) && n.attrs.signal?.toLowerCase() === 'staggered'],
   ['1.2.0', n => op(n, 'graphSet')],
   ['1.2.0', n => n.name === 'Variable' && n.attrs.source === 'foot'],
-  ['1.2.0', n => n.name === 'Walk'],
+  ['1.2.0', n => n.name === 'Walk' || n.name === 'Run'],
 ];
 const number = (v: string) => v.split('.').reduce((sum, part) => sum * 1000 + Number(part), 0);
 

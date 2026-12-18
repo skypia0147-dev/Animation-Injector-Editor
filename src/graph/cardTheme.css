@@ -191,6 +191,10 @@
   opacity: 0.55;
 }
 /* The features a declaration adds: a second title under the settings, read-only rows. */
+/* A name without spaces (Chinese) breaks inside its column: the rows' keep-all ran it over the value. */
+.shell .locomotion-features .detail-name {
+  overflow-wrap: anywhere;
+}
 .locomotion-features-title {
   margin-top: 10px;
 }

@@ -48,6 +48,7 @@ const cases = [
   ['1.2.0', event('<Do op="graphSet" name="V" value="1"/>')],
   ['1.2.0', '<VariableRegistry><Variable name="V" type="int" source="foot"/></VariableRegistry>'],
   ['1.2.0', '<Locomotion><Walk speed="120" blend="0.3"/></Locomotion>'],
+  ['1.2.0', '<Locomotion><Run speed="320" blend="0.3"/></Locomotion>'],
 ];
 test('each feature needs the runtime that added it', () => {
   for (const [version, body] of cases) assert.equal(of(body), version, body.slice(0, 160));

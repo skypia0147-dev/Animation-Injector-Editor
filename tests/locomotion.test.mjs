@@ -11,13 +11,13 @@ import {
   ladderSets,
   missingFeet,
   offeredSets,
+  playsAlone,
   removeLocomotion,
   setApplies,
   setExcept,
+  setGait,
   setTreeUse,
-  setWalk,
   treeFiles,
-  walksAlone,
 } from '../src/locomotion.ts';
 import {assets as packageAssets, request as packageRequest, selectAsset, xmlName, xmlSavePath} from '../src/package.ts';
 import {assetLibrary, modXmlPath} from '../src/assets.ts';
@@ -103,6 +103,11 @@ test('what the runtime refuses is refused on import, with its message', () => {
     [file('<Walk speed="120" blend="3"/>'), /숫자 범위/],
     [file('<Walk speed="120" run="342"/>'), /지원하지 않는 속성/],
     [file('<Walk speed="120"/><Walk speed="110"/>'), /<Walk>는 하나만/],
+    // <Run speed blend>: the same.
+    [file('<Run blend="0.3"/>'), /speed: 필수 값/],
+    [file('<Run speed="1001"/>'), /숫자 범위/],
+    [file('<Run speed="320" walk="120"/>'), /지원하지 않는 속성/],
+    [file('<Run speed="320"/><Run speed="320"/>'), /<Run>는 하나만/],
     [file('<FootSync set="2HM"/>'), /지원하지 않는/], // left out of runtime 1.2.0
     [file('<Tree weapon="1HM" use="own"/>'), /weapon은/],
     [file('<Tree weapon="2HW" use="true"/>'), /use는/],
@@ -119,28 +124,52 @@ test('what the runtime refuses is refused on import, with its message', () => {
   assert.throws(() => parseWorkspace(JSON.stringify(old)), /이동 선언 형식 오류/);
 });
 
-test('<Walk speed blend>: read, written, edited and what the runtime loads', needsChecker, () => {
-  const w = importWorkspaceXml(WALK.replace('  </Locomotion>', '    <Walk speed="120"/>\n  </Locomotion>'));
-  assert.deepEqual(w.locomotion.walk, {speed: 120, blend: 0.3}); // the runtime's blend when the file has none
-  setWalk(w, {speed: 110.5});
-  setWalk(w, {blend: 0});
-  assert.deepEqual(errors(w), []);
-  const xml = compileWorkspace(w);
-  assert.ok(xml.indexOf('<Walk speed="110.5" blend="0"/>') > xml.indexOf('<Except set="BlockSneak"/>'), xml);
-  assert.deepEqual(importWorkspaceXml(xml).locomotion, w.locomotion);
-  assert.deepEqual(parseWorkspace(JSON.stringify(w)).locomotion, w.locomotion);
-  check('Walk', xml);
-  const loaded = JSON.parse(
-    execFileSync(checker, ['--json', 'tests/generated/locomotion/Walk.xml'], {encoding: 'utf8'})
+for (const [gait, element, start] of [
+  ['walk', 'Walk', 120],
+  ['run', 'Run', 320],
+])
+  test(`<${element} speed blend>: read, written, edited and what the runtime loads`, needsChecker, () => {
+    const w = importWorkspaceXml(
+      WALK.replace('  </Locomotion>', `    <${element} speed="${start}"/>\n  </Locomotion>`)
+    );
+    assert.deepEqual(w.locomotion[gait], {speed: start, blend: 0.3}); // the runtime's blend when the file has none
+    setGait(w, gait, {speed: 110.5});
+    setGait(w, gait, {blend: 0});
+    assert.deepEqual(errors(w), []);
+    const xml = compileWorkspace(w);
+    assert.ok(xml.indexOf(`<${element} speed="110.5" blend="0"/>`) > xml.indexOf('<Except set="BlockSneak"/>'), xml);
+    assert.deepEqual(importWorkspaceXml(xml).locomotion, w.locomotion);
+    assert.deepEqual(parseWorkspace(JSON.stringify(w)).locomotion, w.locomotion);
+    assert.throws(() => parseWorkspace(JSON.stringify({...w, locomotion: {[gait]: {speed: 1}}})), /이동 선언 형식/);
+    check(element, xml);
+    const loaded = JSON.parse(
+      execFileSync(checker, ['--json', `tests/generated/locomotion/${element}.xml`], {encoding: 'utf8'})
+    );
+    assert.deepEqual(loaded[gait], {speed: 110.5, blend: 0});
+    setGait(w, gait, {speed: 0});
+    assert.ok(errors(w).some(i => i.node === LOCOMOTION_NODE && /숫자 범위/.test(i.message)));
+    setGait(w, gait, undefined);
+    assert.equal(w.locomotion[gait], undefined);
+    assert.ok(!compileWorkspace(w).includes(`<${element} `));
+    setGait(w, gait, {});
+    assert.deepEqual(w.locomotion[gait], {speed: start, blend: 0.3});
+  });
+
+test('<Walk> and <Run> together: each keeps its own values', needsChecker, () => {
+  const both = '    <Run speed="320" blend="0.2"/>\n    <Walk speed="120" blend="0.3"/>\n  </Locomotion>';
+  const w = importWorkspaceXml(WALK.replace('  </Locomotion>', both));
+  assert.deepEqual(
+    [w.locomotion.walk, w.locomotion.run],
+    [
+      {speed: 120, blend: 0.3},
+      {speed: 320, blend: 0.2},
+    ]
   );
-  assert.deepEqual(loaded.walk, {speed: 110.5, blend: 0});
-  setWalk(w, {speed: 0});
-  assert.ok(errors(w).some(i => i.node === LOCOMOTION_NODE && /숫자 범위/.test(i.message)));
-  setWalk(w, undefined);
-  assert.equal(w.locomotion.walk, undefined);
-  assert.ok(!compileWorkspace(w).includes('<Walk'));
-  setWalk(w, {});
-  assert.deepEqual(w.locomotion.walk, {speed: 120, blend: 0.3});
+  setGait(w, 'walk', {speed: 100});
+  assert.equal(w.locomotion.run.speed, 320);
+  const xml = compileWorkspace(w);
+  assert.ok(xml.indexOf('<Walk speed="100"') < xml.indexOf('<Run speed="320" blend="0.2"/>'), xml);
+  check('WalkAndRun', xml);
 });
 
 test('edits: a set left vanilla and covered again, the declaration removed', () => {
@@ -238,10 +267,12 @@ test('2HW files: both foot annotations must be in the file', () => {
   assert.deepEqual(missingFeet([]), ['FootLeft', 'FootRight']);
 });
 
-test('a walk file plays alone only with the whole AI_WalkSplit annotation, ignoring case', () => {
+test('a file plays alone only with the whole annotation of its own gait, ignoring case', () => {
   const notes = (...names) => names.map(text => ({text}));
-  assert.ok(walksAlone(notes('FootLeft', 'ai_walksplit')));
-  assert.ok(!walksAlone(notes('FootLeft', 'AI_WalkSplit|1', 'AI_WalkSplitX')));
+  assert.ok(playsAlone('walk', notes('FootLeft', 'ai_walksplit')));
+  assert.ok(playsAlone('run', notes('FootLeft', 'AI_RunSplit')));
+  assert.ok(!playsAlone('run', notes('FootLeft', 'AI_WalkSplit')));
+  assert.ok(!playsAlone('walk', notes('FootLeft', 'AI_WalkSplit|1', 'AI_WalkSplitX')));
 });
 
 test('unarmed with a tree of its own: its sets, its files, what the runtime loads', needsChecker, () => {

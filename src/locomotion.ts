@@ -1,8 +1,9 @@
 // The locomotion (<Locomotion>, runtime 1.1.6; runtime/LadderSpec.h): with it every weapon state keeps its direction
 // through a stop, cross-blends a turn to the opposite way and blends a walking turn (LOCOMOTION_FEATURES). It declares
 // only the weapon kinds that get a locomotion tree of their own (<Tree>), the sets it leaves vanilla (<Except>) and the
-// walking speed of its own (<Walk>, runtime 1.2.0). Read and checked as the runtime's XmlV2 Locomotion() reads it (its messages), written back the same
-// way; one card on the canvas edits it (graph/LocomotionCard.tsx).
+// walk and the run apart from each other, each at a speed of its own (<Walk>, <Run>, runtime 1.2.0). Read and checked
+// as the runtime's XmlV2 Locomotion() reads it (its messages), written back the same way; one card on the canvas edits
+// it (graph/LocomotionCard.tsx).
 import type {Xml} from './xml.ts';
 import {node, shapeXml} from './xml.ts';
 import type {Issue} from './model.ts';
@@ -45,16 +46,25 @@ export type Locomotion = {
   trees?: Partial<Record<TreeWeapon, TreeUse>>;
   /** The sets left vanilla (<Except set>); absent = none. */
   except?: LadderSet[];
-  /** Walking apart from running (<Walk speed blend>, runtime 1.2.0 core/WalkSplit.h); absent = vanilla's mix. */
-  walk?: Walk;
+  /** Walking apart from running (<Walk speed blend>, runtime 1.2.0 core/GaitSplit.h); absent = vanilla's mix. */
+  walk?: GaitSplit;
+  /** Running apart from walking (<Run speed blend>), the same way. */
+  run?: GaitSplit;
 };
-/** Everyone's walking speed (units per second, every direction) and the seconds a walk file made at it, one with the
- *  WALK_ANNOTATION annotation, takes to blend to and from the run. */
-export type Walk = {speed: number; blend: number};
-/** The ranges the runtime takes (XmlV2 Locomotion) and what a new declaration starts with. */
-export const WALK_SPEED = {min: 1, max: 1000, initial: 120};
-export const WALK_BLEND = {min: 0, max: 2, initial: 0.3};
-export const WALK_ANNOTATION = 'AI_WalkSplit';
+/** Everyone's speed in that gait (units per second, every direction) and the seconds a file made at it, one with the
+ *  gait's annotation (GAITS), takes to blend with the other gait. */
+export type GaitSplit = {speed: number; blend: number};
+/** The two gaits, in the order they are written: the element, the annotation a file of it plays alone with, and the
+ *  speed a new declaration starts with. */
+export const GAITS = {
+  walk: {element: 'Walk', annotation: 'AI_WalkSplit', speed: 120},
+  run: {element: 'Run', annotation: 'AI_RunSplit', speed: 320},
+} as const;
+export type Gait = keyof typeof GAITS;
+export const GAIT_NAMES = Object.keys(GAITS) as Gait[];
+/** The ranges the runtime takes (XmlV2 Locomotion), and the blend it uses when the file has none. */
+export const GAIT_SPEED = {min: 1, max: 1000};
+export const GAIT_BLEND = {min: 0, max: 2, initial: 0.3};
 /** What the runtime adds to every set the declaration covers, with nothing to set (runtime core/LocomotionDrive:
  *  TurnStep, WalkFollow, the turn events). The card lists them read-only (docs/mockup-stance-remove 4). */
 export const LOCOMOTION_FEATURES = () => [
@@ -154,7 +164,7 @@ const numeric = (s: string, range: Range) => {
 
 /** <Locomotion> as the runtime reads it; throws its message on what it refuses. */
 export function readLocomotion(n: Xml): Locomotion {
-  shapeXml(n, [], ['Tree', 'Except', 'Walk']);
+  shapeXml(n, [], ['Tree', 'Except', 'Walk', 'Run']);
   const out: Locomotion = {};
   for (const t of n.children.filter(c => c.name === 'Tree')) {
     shapeXml(t, ['weapon', 'use']);
@@ -173,24 +183,25 @@ export function readLocomotion(n: Xml): Locomotion {
     if (out.except?.includes(set)) throw Error(tr('같은 set을 두 번 뺐습니다: ') + set);
     (out.except ??= []).push(set);
   }
-  for (const walk of n.children.filter(c => c.name === 'Walk')) {
-    shapeXml(walk, ['speed', 'blend']);
-    if (out.walk) throw Error(tr('<Walk>는 하나만 씁니다'));
-    out.walk = {
-      speed: numeric(required(walk, 'speed'), WALK_SPEED),
-      blend: walk.attrs.blend === undefined ? WALK_BLEND.initial : numeric(walk.attrs.blend, WALK_BLEND),
-    };
-  }
+  for (const gait of GAIT_NAMES)
+    for (const split of n.children.filter(c => c.name === GAITS[gait].element)) {
+      shapeXml(split, ['speed', 'blend']);
+      if (out[gait]) throw Error(tr('<{name}>는 하나만 씁니다', {name: split.name}));
+      out[gait] = {
+        speed: numeric(required(split, 'speed'), GAIT_SPEED),
+        blend: split.attrs.blend === undefined ? GAIT_BLEND.initial : numeric(split.attrs.blend, GAIT_BLEND),
+      };
+    }
   return out;
 }
 
-/** <Locomotion> to write; none without a declaration. Trees, the excepted sets in the runtime's order, the walk. */
+/** <Locomotion> to write; none without a declaration. Trees, the excepted sets in the runtime's order, the gaits. */
 export function locomotionXml(l: Locomotion | undefined): Xml | undefined {
   if (!l) return undefined;
   const trees = TREE_WEAPONS.filter(w => l.trees?.[w]).map(w => node('Tree', {weapon: w, use: l.trees![w]}));
   const except = LADDER_SETS.filter(s => l.except?.includes(s)).map(s => node('Except', {set: s}));
-  const walk = l.walk ? [node('Walk', {speed: l.walk.speed, blend: l.walk.blend})] : [];
-  return node('Locomotion', {}, [...trees, ...except, ...walk]);
+  const gaits = GAIT_NAMES.filter(g => l[g]).map(g => node(GAITS[g].element, {speed: l[g]!.speed, blend: l[g]!.blend}));
+  return node('Locomotion', {}, [...trees, ...except, ...gaits]);
 }
 
 const fileKey = (clip: string) => clip.replaceAll('\\', '/').toLowerCase();
@@ -226,10 +237,10 @@ export function missingFeet(annotations: {text: string}[]): string[] {
   return ['FootLeft', 'FootRight'].filter(name => !has(name));
 }
 
-/** Whether a walk file plays with no run mixed in under <Walk> (runtime core/WalkSplit.cpp Annotated: the whole text,
- *  ignoring case). */
-export const walksAlone = (annotations: {text: string}[]) =>
-  annotations.some(a => a.text.toLowerCase() === WALK_ANNOTATION.toLowerCase());
+/** Whether a file of the gait plays with none of the other mixed in under <Walk> or <Run> (runtime core/GaitSplit.cpp:
+ *  the whole annotation, ignoring case). */
+export const playsAlone = (gait: Gait, annotations: {text: string}[]) =>
+  annotations.some(a => a.text.toLowerCase() === GAITS[gait].annotation.toLowerCase());
 
 /** What the runtime would refuse (the same rules as readLocomotion). */
 export function locomotionIssues(l: Locomotion | undefined): Issue[] {
@@ -240,11 +251,13 @@ export function locomotionIssues(l: Locomotion | undefined): Issue[] {
       out.push({level: 'error', node: LOCOMOTION_NODE, message: tr('use="2HM"은 weapon="2HW"에만 씁니다')});
   if (new Set(l.except).size !== (l.except?.length ?? 0))
     out.push({level: 'error', node: LOCOMOTION_NODE, message: tr('같은 set을 두 번 뺐습니다: ') + l.except!.join(' ')});
-  if (l.walk)
-    for (const [value, range] of [
-      [l.walk.speed, WALK_SPEED],
-      [l.walk.blend, WALK_BLEND],
-    ] as const)
+  for (const split of [l.walk, l.run])
+    for (const [value, range] of split
+      ? ([
+          [split.speed, GAIT_SPEED],
+          [split.blend, GAIT_BLEND],
+        ] as const)
+      : [])
       if (!inRange(value, range))
         out.push({level: 'error', node: LOCOMOTION_NODE, message: tr('숫자 범위 또는 형식 오류: ') + value});
   return out;
@@ -275,11 +288,11 @@ export function setTreeUse(w: WithLocomotion, weapon: TreeWeapon, use: TreeUse |
     if (!Object.keys(l.trees).length) delete l.trees;
   }
 }
-/** Walking apart from running at a speed and blend of its own, or (undefined) vanilla's mix again. */
-export function setWalk(w: WithLocomotion, walk: Partial<Walk> | undefined) {
+/** A gait apart from the other at a speed and blend of its own, or (undefined) vanilla's mix again. */
+export function setGait(w: WithLocomotion, gait: Gait, split: Partial<GaitSplit> | undefined) {
   const l = ensureLocomotion(w);
-  if (walk) l.walk = {speed: WALK_SPEED.initial, blend: WALK_BLEND.initial, ...l.walk, ...walk};
-  else delete l.walk;
+  if (split) l[gait] = {speed: GAITS[gait].speed, blend: GAIT_BLEND.initial, ...l[gait], ...split};
+  else delete l[gait];
 }
 export function removeLocomotion(w: WithLocomotion) {
   delete w.locomotion;
@@ -292,7 +305,7 @@ export function checkLocomotionShape(l: unknown) {
     throw Error(tr('이동 선언 형식 오류'));
   };
   if (!l || typeof l !== 'object') bad();
-  const {trees, except, walk, ...rest} = l as Record<string, unknown>;
+  const {trees, except, walk, run, ...rest} = l as Record<string, unknown>;
   if (Object.keys(rest).length) bad();
   if (trees !== undefined) {
     if (!trees || typeof trees !== 'object') bad();
@@ -303,9 +316,10 @@ export function checkLocomotionShape(l: unknown) {
     if (!Array.isArray(except) || except.length > LADDER_SETS.length) bad();
     for (const s of except as unknown[]) if (typeof s !== 'string' || !isSet(s)) bad();
   }
-  if (walk !== undefined) {
-    if (!walk || typeof walk !== 'object') bad();
-    const {speed, blend, ...other} = walk as Record<string, unknown>;
+  for (const split of [walk, run]) {
+    if (split === undefined) continue;
+    if (!split || typeof split !== 'object') bad();
+    const {speed, blend, ...other} = split as Record<string, unknown>;
     if (Object.keys(other).length || typeof speed !== 'number' || typeof blend !== 'number') bad();
   }
 }

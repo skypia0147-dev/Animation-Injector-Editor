@@ -24,6 +24,8 @@ const cases = {
     '<AnimationSet version="6" id="A"><Start key="G"><True/></Start><Action id="S" clip="Animations\\b.hkx"/></AnimationSet>',
   // <Locomotion> (runtime 1.0.9): a set the runtime does not know, and the locomotion file holding an action too.
   locomotionSet: '<AnimationSet version="6" id="A"><Locomotion><Except set="Nope"/></Locomotion></AnimationSet>',
+  locomotionTwoRuns:
+    '<AnimationSet version="6" id="A"><Locomotion><Run speed="320"/><Run speed="300"/></Locomotion></AnimationSet>',
   locomotionMixed:
     '<AnimationSet version="6" id="A"><Locomotion/><Action id="X" clip="Animations\\a.hkx"/></AnimationSet>',
 };
@@ -51,6 +53,12 @@ test('runtime checker findings show in the UI language', needsChecker, () => {
   }
   setLanguage('ko');
   assert.equal(runtimeText("Unknown attribute 'foo'"), "알 수 없는 속성 'foo'");
+  assert.equal(runtimeText('One <Run> only'), '<Run>는 하나만 씁니다');
+  // The shorter piece '> only' does not cut into it.
+  assert.equal(
+    runtimeText('A part action (body) takes <Rotate> only on the lower body (body="lower")'),
+    '부위 동작(body)의 <Rotate>는 하체(body="lower")에서만 씁니다'
+  );
   // A piece swaps as whole words only: an action id holding one stays as it is.
   const named = runtimeText("/AnimationSet/Action [MyAction]: Unknown attribute 'Action'");
   assert.match(named, /\[MyAction\]/);
