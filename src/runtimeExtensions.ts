@@ -136,6 +136,11 @@ export function stripExtensions(value: any): unknown {
     if (!Number.isFinite(p.speedStart)) fail();
     delete p.speedStart;
   }
+  // Aim up and down (runtime 1.2.0 <Action aimPitch>): degrees.
+  if (p?.aimPitch !== undefined) {
+    if (!Number.isFinite(p.aimPitch)) fail();
+    delete p.aimPitch;
+  }
   // Charge (runtime 10-30): an optional loop {maxHold}.
   if (p?.loop !== undefined) {
     const l = p.loop;

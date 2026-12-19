@@ -2,7 +2,7 @@ import type {Workspace} from './workspace.ts';
 import {assetLibrary} from './assets.ts';
 import {assetKey, selectAsset, selectSound, soundLibrary, unregisterSound} from './package.ts';
 import {clipRoot} from './creatureRig.ts';
-import {allTreeFiles} from './locomotion.ts';
+import {locomotionFiles} from './locomotion.ts';
 
 type Resolved = {path: string; clip: string; error: string};
 
@@ -83,9 +83,9 @@ export async function connectXmlAssets(
       result.missing--;
     }
   }
-  // <Tree use="own">: the own trees' files the mod holds join the library. One that is not there is not missing: the
-  // runtime plays the source kind's file in its place.
-  const axes = allTreeFiles(result.workspace)
+  // <Tree use="own"> and <Start>: the files the locomotion plays by name that the mod holds join the library. One that
+  // is not there is not missing: the game plays another file, or moves without it.
+  const axes = locomotionFiles(result.workspace)
     .filter(file => !file.localPath)
     .map(file => ({clip: file.clip, path: `${root}/meshes/actors/character/${file.clip}`.replaceAll('/', '\\')}));
   if (axes.length) {

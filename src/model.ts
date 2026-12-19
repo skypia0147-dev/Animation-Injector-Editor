@@ -62,6 +62,10 @@ export type Project = {
   speed?: string;
   /** With speed (runtime speedStart): the variable is set to this each time the action starts. Absent = left as is. */
   speedStart?: number;
+  /** Aim up and down (runtime 1.2.0 <Action aimPitch>): the player's upper body leans back as it looks up and bends
+   *  forward as it looks down, up to this many degrees either way. Absent = the clip's own pose. Never on a pair, a
+   *  part, a creature's action or one that plays in first person only. */
+  aimPitch?: number;
   /** Vanilla events blocked while it plays (XML format 6 <Action block>; `when` is always 'active'). A start's own
    *  block is the start card's (cards.ts StartCard). */
   suppress?: Suppression;
@@ -396,6 +400,8 @@ export function validate(p: Project): Issue[] {
   for (const message of extensionErrors(p)) error('project', message);
   return out;
 }
+/** The degrees an aimPitch takes (runtime 1.2.0). */
+export const AIM_PITCH = {min: 1, max: 60, start: 30};
 /** A playback speed's graph variable (runtime 1.1.7 speed=): 1~64 of A-Z a-z 0-9 _. */
 export const validSpeedName = (name: string) => /^[A-Za-z0-9_]{1,64}$/.test(name);
 export const timingLabel = (m: Mark) =>

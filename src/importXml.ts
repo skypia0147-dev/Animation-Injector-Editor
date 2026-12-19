@@ -5,7 +5,7 @@ import {pairedRigs} from './pairedRigs.ts';
 import {XML_FORMAT_VERSION} from './xmlFormat.ts';
 import {selfDirections} from './graph/conditions.ts';
 import {valuesError} from './graph/multiValue.ts';
-import {createProject, fullBodyGraph, mark, newLinkWindow, validSpeedName} from './model.ts';
+import {createProject, fullBodyGraph, mark, newLinkWindow, validSpeedName, AIM_PITCH} from './model.ts';
 import type {Mark, Input} from './model.ts';
 import {gamepadFromXml, gameControlFromXml, type GameControl} from './keys.ts';
 import {
@@ -201,7 +201,7 @@ export function importWorkspaceXml(text: string): Workspace {
         'rig',
         ...(pair
           ? ['lostBlend', 'reorient', 'interruptOnHit']
-          : ['body', 'facing', 'signal', 'optional', 'speed', 'speedStart']),
+          : ['body', 'facing', 'signal', 'optional', 'speed', 'speedStart', 'aimPitch']),
       ],
       [
         'Exit',
@@ -297,6 +297,18 @@ export function importWorkspaceXml(text: string): Workspace {
       if (!(start >= 0.05 && start <= 10))
         throw new Error(tr('{v0}: speedStart는 0.05~10입니다.', {v0: p.actionId || n.attrs.id}));
       p.speedStart = start;
+    }
+    // Aim up and down (runtime 1.2.0): degrees, on a character's full-body action only.
+    if (!pair && n.attrs.aimPitch !== undefined) {
+      const name = p.actionId || n.attrs.id;
+      if (p.body || (p.rig && p.rig !== 'character'))
+        throw new Error(
+          tr('{v0}: 상하 조준(aimPitch)은 3인칭으로 재생되는 캐릭터의 전신 동작에만 씁니다.', {v0: name})
+        );
+      const degrees = num(n, 'aimPitch', AIM_PITCH.start);
+      if (!(degrees >= AIM_PITCH.min && degrees <= AIM_PITCH.max))
+        throw new Error(tr('{v0}: 상하 조준(aimPitch)은 1~60도입니다.', {v0: name}));
+      p.aimPitch = degrees;
     }
     const air = choice(n, 'air', ['both', 'only'] as const, 'both');
     p.air = n.attrs.air === undefined ? 'deny' : air === 'both' ? 'allow' : 'only';

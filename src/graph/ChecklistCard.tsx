@@ -47,7 +47,7 @@ import {
   fixedThird,
   fixedThirdReason,
 } from '../view.ts';
-import {timingLabel, validSpeedName} from '../model.ts';
+import {timingLabel, validSpeedName, AIM_PITCH} from '../model.ts';
 import {playbackState, resetAir, resetAttack, resetDetection, resetExit} from './playbackSettings.ts';
 import {exitSummary} from '../ui/details/inspectorModel.ts';
 import {sourceWindow} from './clipWindows.ts';
@@ -348,6 +348,34 @@ export function ChecklistBody({node, fold = false}: {node: FlatNode; fold?: bool
         add: () => edit(w => putAction(w, {...a, config: {...a.config, speed: 'weaponSpeedMult'}})),
         reset: () => edit(w => putAction(w, {...a, config: {...a.config, speed: undefined, speedStart: undefined}})),
         fields: () => <SpeedFields action={a} edit={edit} />,
+      },
+      {
+        // Aim up and down (runtime 1.2.0 <Action aimPitch>): the player's upper body follows where it looks.
+        id: 'aimPitch',
+        label: tr('상하 조준'),
+        value: '',
+        set: p.aimPitch !== undefined,
+        applies: p.aimPitch !== undefined || (!a.pair && !p.body && !isCreatureRig(actionRig(a)) && view !== 'first'),
+        add: () => edit(w => putAction(w, {...a, config: {...a.config, aimPitch: AIM_PITCH.start}})),
+        reset: () => edit(w => putAction(w, {...a, config: {...a.config, aimPitch: undefined}})),
+        fields: () => (
+          <>
+            <DetailRow label={tr('최대 각도')}>
+              <NumberInput
+                value={p.aimPitch ?? AIM_PITCH.start}
+                min={AIM_PITCH.min}
+                max={AIM_PITCH.max}
+                step={5}
+                change={aimPitch => edit(w => putAction(w, {...a, config: {...a.config, aimPitch}}))}
+              />
+            </DetailRow>
+            <p className="set-help">
+              {tr(
+                '플레이어가 위를 보면 상체를 젖히고 아래를 보면 숙여, 공격이 보는 높이에 닿습니다. 보는 각도만큼 이 값까지 기울이고 다리는 그대로입니다. 락온 중에는 대상 높이를 따라갑니다. 3인칭의 플레이어에만 적용됩니다. 런타임 1.2.0 이상.'
+              )}
+            </p>
+          </>
+        ),
       },
       {
         // An OAR signal (runtime 1.0.9, signal.ts): its chip shows the name; the graph variable is in its fields.

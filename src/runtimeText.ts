@@ -75,6 +75,7 @@ const pieces = [
   {en: '[Settings] framework: inject=', ...trFragment('[Settings] 프레임워크: inject=')},
   {en: '<Condition> goes at the end of a row', ...trFragment('<Condition>은 행의 맨 끝에 씁니다')},
   {en: '<False> goes at the end of a card', ...trFragment('<False>는 카드의 맨 끝에 씁니다')},
+  {en: '<Start> needs <Walk> and <Run>', ...trFragment('<Start>에는 <Walk>와 <Run>이 필요합니다')},
   {en: '> is not used', ...trFragment('>를 쓰지 않습니다')},
   {en: '> only', ...trFragment('>는 하나만 씁니다')},
   {
@@ -251,6 +252,14 @@ const pieces = [
   {
     en: 'AI is the event name reserved for annotation commands (0.12.274): AI.CamShake|strength|duration',
     ...trFragment('AI는 주석 명령 전용 이벤트 이름입니다(0.12.274): AI.CamShake|세기|시간'),
+  },
+  {
+    en: "aimPitch is for a character's ordinary full-body actions (Action, no body or rig)",
+    ...trFragment('aimPitch는 캐릭터의 일반 전신 동작에만 씁니다(Action, body·rig 없이)'),
+  },
+  {
+    en: 'aimPitch is for actions that play in third person (view="third" or "both")',
+    ...trFragment('aimPitch는 3인칭으로 재생되는 동작에만 씁니다(view="third" 또는 "both")'),
   },
   {en: 'Alchemy', ...trFragment('연금술')},
   {en: 'Alteration', ...trFragment('변화')},
@@ -504,6 +513,10 @@ const pieces = [
       'set은 1HM, 2HM, 2HW, H2H, Bow, CrossBow, Magic, MagicCast, Sheathed, Sneak, Block1HM, Block2HM, Block2HW, BlockH2H, BlockBow, BlockSneak 중 하나입니다: '
     ),
   },
+  {
+    en: 'set is one of 1HM, 2HM, 2HW, H2H, Bow, CrossBow, Magic: ',
+    ...trFragment('set은 1HM, 2HM, 2HW, H2H, Bow, CrossBow, Magic 중 하나입니다: '),
+  },
   {en: 'Several links on the same event are ambiguous', ...trFragment('같은 이벤트에 여러 연결이 있어 모호합니다')},
   {en: 'signal is for ordinary actions (Action) only', ...trFragment('signal은 일반 동작(Action)에만 씁니다')},
   {en: 'signal is only for human (character) actions', ...trFragment('signal은 사람(캐릭터) 동작에만 씁니다')},
@@ -567,6 +580,7 @@ const pieces = [
     ...trFragment('putdown Action에 대상 놓기 시점 <CarryRelease at="..."/>가 필요합니다'),
   },
   {en: 'The same bone is given twice: ', ...trFragment('같은 뼈가 두 번 지정되었습니다: ')},
+  {en: 'The same set has two <Start>: ', ...trFragment('같은 set에 <Start>가 둘입니다: ')},
   {en: 'The same set is left out twice: ', ...trFragment('같은 set을 두 번 뺐습니다: ')},
   {en: 'The same weapon is named twice: ', ...trFragment('같은 weapon을 두 번 지정했습니다: ')},
   {
@@ -575,6 +589,10 @@ const pieces = [
   },
   {en: 'There must be one root element', ...trFragment('루트 요소는 하나여야 합니다')},
   {en: 'This element does not fit the action kind', ...trFragment('액션 종류에 맞지 않는 요소입니다')},
+  {
+    en: 'This set has no tree of its own (<Tree use="own">) or is left out (<Except>): ',
+    ...trFragment('이 set은 전용 트리(<Tree use="own">)가 없거나 <Except>로 뺐습니다: '),
+  },
   {en: 'timeOn needs factor', ...trFragment('timeOn에는 factor가 필요합니다')},
   {
     en: "To use the HKX's while-playing block and the start's block together, they must be the same events",

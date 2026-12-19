@@ -1,4 +1,5 @@
 import {useContext, useEffect, useState} from 'react';
+import type {ReactNode} from 'react';
 import type {Workspace} from '../workspace.ts';
 import {
   GAITS,
@@ -6,11 +7,14 @@ import {
   GAIT_NAMES,
   GAIT_SPEED,
   LOCOMOTION_FEATURES,
+  START_BLEND,
   TREE_KINDS,
   isBlockSet,
-  isTreeFile,
+  hasStart,
+  isStartSet,
   ladderSets,
   missingFeet,
+  oddLengths,
   offeredSets,
   playsAlone,
   removeLocomotion,
@@ -18,7 +22,11 @@ import {
   setExcept,
   setLabel,
   setGait,
+  setStart,
   setTreeUse,
+  startBlend,
+  startBlocked,
+  startFiles,
   treeFiles,
   treeUse,
   treeWeaponOf,
@@ -26,6 +34,8 @@ import {
   type GaitSplit,
   type LadderSet,
   type Locomotion,
+  type StartFile,
+  type StartSet,
   type TreeFile,
   type TreeUse,
   type TreeWeapon,
@@ -36,7 +46,7 @@ import {NumberInput} from '../ui/details/NumberInput.tsx';
 import {tr} from '../i18n/korean.ts';
 import {errorText} from '../errorText.ts';
 import {assetKey, selectAsset} from '../package.ts';
-import {clipKey, useClipAnnotations} from './annotations.ts';
+import {clipDurations, clipKey, useClipAnnotations} from './annotations.ts';
 import * as io from '../io.ts';
 import './registry.css';
 import {keepCardKeys} from './cardKeys.ts';
@@ -54,7 +64,7 @@ type Filter = 'all' | 'move' | 'block';
 
 /** The locomotion card (docs/mockup-locomotion-follow: the event registry card's form): how the two weapon kinds with
  *  a borrowed tree move, and one line per weapon state with its check (off = <Except set>). A weapon's own set opens
- *  to its dedicated files. */
+ *  to its dedicated files, and a set with its weapon out to its start files (docs/mockup-start). */
 export function LocomotionBody() {
   const {w, edit} = useContext(ChecklistContext)!;
   const l = w.locomotion;
@@ -330,28 +340,34 @@ const sourceFolder = (path: string) => {
 };
 const BACKSLASH = String.fromCharCode(92);
 
-/** The files of a weapon's own tree (<Tree use="own">, locomotion.ts treeFiles), inside that weapon's set: which the
- *  runtime will find, the source of each, and whether it carries both foot annotations (and, with its gait
- *  apart from the other, the one that lets it play alone). The sources are HKX library
- *  entries, so the mod package copies them and an XML opened from its mod folder finds them. */
-function TreeFiles({weapon}: {weapon: TreeWeapon}) {
-  const {w, edit} = useContext(ChecklistContext)!;
-  const files = treeFiles(w, weapon);
-  const notes = useClipAnnotations(w);
+type ListedFile = {clip: string; name: string; group: string; localPath: string};
+/** What a file's line says after its name. `warn`: there, but to look at; `none`: not there. */
+type FileState = {text: string; kind?: 'warn' | 'none'};
+
+/** Files the game finds by name, in groups that open to a line per file, and the two ways to register their sources.
+ *  The sources are HKX library entries, so the mod package copies them and an XML opened from its mod folder finds
+ *  them. */
+function FileList<F extends ListedFile>({
+  files,
+  groups,
+  state,
+  toCheck,
+  notFound,
+  registered,
+  notOurs,
+}: {
+  files: F[];
+  groups: {id: F['group']; label: string}[];
+  state: (f: F) => FileState;
+  toCheck: (n: number) => string;
+  notFound: string;
+  registered: (n: number) => string;
+  notOurs: (clip: string) => string;
+}) {
+  const {edit} = useContext(ChecklistContext)!;
   const [open, setOpen] = useState<Set<string>>(new Set()),
     [busy, setBusy] = useState(false),
     [message, setMessage] = useState<{text: string; error: boolean} | null>(null);
-  if (!files.length) return null;
-  const from = TREE_KINDS[weapon].from;
-  // The gait a file plays alone in; a strafe run never does.
-  const alone = (f: TreeFile): Gait | undefined =>
-    f.group !== 'strafe' && w.locomotion?.[f.group] ? f.group : undefined;
-  const missing = (f: TreeFile) => {
-    const list = f.localPath ? notes.get(clipKey(f.clip)) : undefined;
-    if (!list) return undefined; // no source, or its annotations are not read
-    const gait = alone(f);
-    return gait && !playsAlone(gait, list) ? [...missingFeet(list), GAITS[gait].annotation] : missingFeet(list);
-  };
   const register = (found: {clip: string; path: string}[]) =>
     edit((w: Workspace) => found.reduce((next, f) => selectAsset(next, f.clip, f.path), w));
   const run = async (work: () => Promise<{text: string; error: boolean} | null>) => {
@@ -369,35 +385,34 @@ function TreeFiles({weapon}: {weapon: TreeWeapon}) {
       const folder = await io.pickAssetRoot();
       if (!folder) return null;
       const base = folder.replace(/[/\\]+$/, '');
-      // The folder itself (an animations folder) or a mod folder that holds meshes/actors/character/animations.
-      const candidates = files.flatMap(f => [
-        {clip: f.clip, path: [base, f.name].join(BACKSLASH)},
-        {clip: f.clip, path: [base, 'meshes', 'actors', 'character', f.clip].join(BACKSLASH)},
-      ]);
-      const resolved = await io.resolveHkx(candidates.map(c => c.path));
-      const found = candidates.filter(c =>
-        resolved.some(r => !r.error && assetKey(r.path) === assetKey(c.path) && assetKey(r.clip) === assetKey(c.clip))
+      // The folder the files lie in, an animations folder, or a mod folder that holds meshes/actors/character.
+      const candidates = files.flatMap(f =>
+        [
+          [base, f.name],
+          [base, ...f.clip.split(BACKSLASH).slice(1)],
+          [base, 'meshes', 'actors', 'character', f.clip],
+        ].map(parts => ({clip: f.clip, path: parts.join(BACKSLASH)}))
       );
-      if (!found.length)
-        return {
-          text: tr(
-            '그 폴더에서 {weapon} 파일을 찾지 못했습니다. 모드 폴더나 meshes/actors/character/animations 폴더를 고르세요.',
-            {weapon}
-          ),
-          error: true,
-        };
-      register(found);
-      return {text: tr('{weapon} 파일 {n}개를 등록했습니다.', {weapon, n: found.length}), error: false};
+      const resolved = await io.resolveHkx([...new Set(candidates.map(c => c.path))]);
+      const found = new Map(
+        candidates
+          .filter(c =>
+            resolved.some(
+              r => !r.error && assetKey(r.path) === assetKey(c.path) && assetKey(r.clip) === assetKey(c.clip)
+            )
+          )
+          .map(c => [c.clip, c])
+      );
+      if (!found.size) return {text: notFound, error: true};
+      register([...found.values()]);
+      return {text: registered(found.size), error: false};
     });
   const fromFile = () =>
     run(async () => {
       const picked = await io.pickHkx();
       if (!picked) return null;
-      if (!isTreeFile(picked.clip) || !files.some(f => assetKey(f.clip) === assetKey(picked.clip)))
-        return {
-          text: tr('{weapon} 전용 트리가 쓰는 파일이 아닙니다: {clip}', {weapon, clip: picked.clip}),
-          error: true,
-        };
+      if (!files.some(f => assetKey(f.clip) === assetKey(picked.clip)))
+        return {text: notOurs(picked.clip), error: true};
       register([picked]);
       return null;
     });
@@ -409,65 +424,40 @@ function TreeFiles({weapon}: {weapon: TreeWeapon}) {
       return next;
     });
   return (
-    <div className="locomotion-tree-files" data-tree-files={weapon}>
-      <div className="checklist-section-title">
-        <span
-          className="help-tip-target"
-          title={tr(
-            '이 무기의 전용 트리가 재생하는 파일입니다. 게임은 meshes/actors/character/animations의 이 이름들을 찾고, 없는 파일은 같은 자리의 {from} 파일을 재생합니다. 발 박자와 발소리는 파일 안의 FootLeft·FootRight 주석을 씁니다. 파일은 그 자리의 {from} 파일과 같은 빠르기로 재생하고 다른 방향과 바닐라처럼 섞이므로, 발이 미끄러지지 않으려면 디딘 발이 뒤로 가는 속도와 한 주기 길이(왼발·오른발 한 번씩)를 {from} 파일과 맞추세요. 「걷기만 따로 재생」이면 걷기 파일은 디딘 발이 「걷기 속도」로 뒤로 가게 만들고 AI_WalkSplit 주석을 넣으세요. 「달리기만 따로 재생」이면 달리기 파일은 「달리기 속도」에 맞추고 AI_RunSplit 주석을 넣으세요. 등록한 파일은 모드 폴더로 내보낼 때 함께 복사됩니다.',
-            {from}
-          )}
-        >
-          <span className="help-tip-label">{tr('전용 파일')}</span>
-        </span>{' '}
-        <span className="section-count">
-          {files.filter(f => f.localPath).length} / {files.length}
-        </span>
-      </div>
+    <>
       <div className="registry-rows">
-        {GROUPS.map(g => {
-          const group = files.filter(f => f.group === g);
-          const there = group.filter(f => f.localPath).length;
-          const unsure = group.filter(f => missing(f)?.length).length;
-          const isOpen = open.has(g);
+        {groups.map(g => {
+          const group = files.filter(f => f.group === g.id).map(file => ({file, state: state(file)}));
+          const there = group.filter(f => f.file.localPath).length;
+          const unsure = group.filter(f => f.state.kind === 'warn').length;
+          const isOpen = open.has(g.id);
           return (
-            <div className={'checklist-row registry-row' + (isOpen ? ' open' : '')} key={g} data-tree-group={g}>
+            <div className={'checklist-row registry-row' + (isOpen ? ' open' : '')} key={g.id} data-tree-group={g.id}>
               <div className="checklist-row-heading">
-                <button className="checklist-row-toggle" aria-expanded={isOpen} onClick={() => toggle(g)}>
-                  <span>{groupLabel(g)}</span>
+                <button className="checklist-row-toggle" aria-expanded={isOpen} onClick={() => toggle(g.id)}>
+                  <span>{g.label}</span>
                   <small className="time registry-what">
                     <span className={unsure ? 'fn' : there ? '' : 'locomotion-file-none'}>
                       {tr('{n}개 중 {m}개', {n: group.length, m: there})}
-                      {unsure > 0 && tr(' · 주석 확인 {n}', {n: unsure})}
+                      {unsure > 0 && toCheck(unsure)}
                     </span>
                   </small>
                 </button>
               </div>
               {isOpen && (
                 <div className="checklist-fields registry-fields locomotion-files">
-                  {group.map(f => {
-                    const lacks = missing(f);
-                    return (
-                      <div className="detail-row" key={f.clip} title={f.localPath || f.clip}>
-                        <div className="detail-label-help">
-                          <span className="detail-name">{f.name}</span>
-                        </div>
-                        <div className="detail-value">
-                          {!f.localPath ? (
-                            <span className="locomotion-file-none">{tr('없음 · {from} 파일 재생', {from})}</span>
-                          ) : (
-                            <span className={lacks?.length ? 'locomotion-file-warn' : ''}>
-                              {lacks?.length
-                                ? tr('{names} 주석 없음', {names: lacks.join('·')})
-                                : !lacks
-                                  ? sourceFolder(f.localPath)
-                                  : [tr('발 주석 ✓'), ...aloneLabel(alone(f))].join(' · ')}
-                            </span>
-                          )}
-                        </div>
+                  {group.map(({file, state}) => (
+                    <div className="detail-row" key={file.clip} title={file.localPath || file.clip}>
+                      <div className="detail-label-help">
+                        <span className="detail-name">{file.name}</span>
                       </div>
-                    );
-                  })}
+                      <div className="detail-value">
+                        <span className={state.kind ? 'locomotion-file-' + state.kind : ''} title={state.text}>
+                          {state.text}
+                        </span>
+                      </div>
+                    </div>
+                  ))}
                 </div>
               )}
             </div>
@@ -489,6 +479,199 @@ function TreeFiles({weapon}: {weapon: TreeWeapon}) {
           {message.text}
         </p>
       )}
+    </>
+  );
+}
+
+function FilesTitle({title, hint, children}: {title: string; hint: string; children?: ReactNode}) {
+  return (
+    <div className="checklist-section-title">
+      <span className="help-tip-target" title={hint}>
+        <span className="help-tip-label">{title}</span>
+      </span>{' '}
+      {children}
+    </div>
+  );
+}
+const FileCount = ({files}: {files: ListedFile[]}) => (
+  <span className="section-count">
+    {files.filter(f => f.localPath).length} / {files.length}
+  </span>
+);
+
+/** The files of a weapon's own tree (<Tree use="own">, locomotion.ts treeFiles), inside that weapon's set: which the
+ *  runtime will find, the source of each, and whether it carries both foot annotations, with its gait apart from the
+ *  other the one that lets it play alone, and with start files the one that puts one before it. */
+function TreeFiles({weapon}: {weapon: TreeWeapon}) {
+  const {w} = useContext(ChecklistContext)!;
+  const files = treeFiles(w, weapon);
+  const notes = useClipAnnotations(w);
+  if (!files.length) return null;
+  const from = TREE_KINDS[weapon].from;
+  const starts = startBlend(w.locomotion, weapon) !== undefined;
+  const state = (f: TreeFile): FileState => {
+    if (!f.localPath) return {text: tr('없음 · {from} 파일 재생', {from}), kind: 'none'};
+    const list = notes.get(clipKey(f.clip));
+    if (!list) return {text: sourceFolder(f.localPath)}; // its annotations are not read
+    // The gait a file plays alone in, and the one a start file goes before it in; a strafe run has neither.
+    const gait = f.group === 'strafe' ? undefined : f.group;
+    const alone = gait && w.locomotion?.[gait] ? gait : undefined;
+    const started = gait && starts ? gait : undefined;
+    const lacks = [
+      ...missingFeet(list),
+      ...(alone && !playsAlone(alone, list) ? [GAITS[alone].annotation] : []),
+      ...(started && !hasStart(started, list) ? [GAITS[started].start] : []),
+    ];
+    if (lacks.length) return {text: tr('{names} 주석 없음', {names: lacks.join('·')}), kind: 'warn'};
+    return {text: [tr('발 주석 ✓'), ...aloneLabel(alone), ...(started ? [tr('출발 ✓')] : [])].join(' · ')};
+  };
+  return (
+    <div className="locomotion-tree-files" data-tree-files={weapon}>
+      <FilesTitle
+        title={tr('전용 파일')}
+        hint={tr(
+          '이 무기의 전용 트리가 재생하는 파일입니다. 게임은 meshes/actors/character/animations의 이 이름들을 찾고, 없는 파일은 같은 자리의 {from} 파일을 재생합니다. 발 박자와 발소리는 파일 안의 FootLeft·FootRight 주석을 씁니다. 파일은 그 자리의 {from} 파일과 같은 빠르기로 재생하고 다른 방향과 바닐라처럼 섞이므로, 발이 미끄러지지 않으려면 디딘 발이 뒤로 가는 속도와 한 주기 길이(왼발·오른발 한 번씩)를 {from} 파일과 맞추세요. 「걷기만 따로 재생」이면 걷기 파일은 디딘 발이 「걷기 속도」로 뒤로 가게 만들고 AI_WalkSplit 주석을 넣으세요. 「달리기만 따로 재생」이면 달리기 파일은 「달리기 속도」에 맞추고 AI_RunSplit 주석을 넣으세요. 등록한 파일은 모드 폴더로 내보낼 때 함께 복사됩니다.',
+          {from}
+        )}
+      >
+        <FileCount files={files} />
+      </FilesTitle>
+      <FileList
+        files={files}
+        groups={GROUPS.map(id => ({id, label: groupLabel(id)}))}
+        state={state}
+        toCheck={n => tr(' · 주석 확인 {n}', {n})}
+        notFound={tr(
+          '그 폴더에서 {weapon} 파일을 찾지 못했습니다. 모드 폴더나 meshes/actors/character/animations 폴더를 고르세요.',
+          {weapon}
+        )}
+        registered={n => tr('{weapon} 파일 {n}개를 등록했습니다.', {weapon, n})}
+        notOurs={clip => tr('{weapon} 전용 트리가 쓰는 파일이 아닙니다: {clip}', {weapon, clip})}
+      />
+    </div>
+  );
+}
+
+/** A set's start files (<Start set blend>, locomotion.ts startFiles; docs/mockup-start): whether the game plays them,
+ *  the seconds into them, and which have a source. While the runtime would refuse them the choice is shut and says
+ *  why; what was chosen comes back with it. */
+function StartFiles({set, change}: {set: StartSet; change: (fn: (w: {locomotion?: Locomotion}) => void) => void}) {
+  const {w} = useContext(ChecklistContext)!;
+  const blocked = startBlocked(w.locomotion, set);
+  const blend = startBlend(w.locomotion, set);
+  const files = startFiles(w, set);
+  const notes = useClipAnnotations(w);
+  const all = clipDurations(w);
+  const lengths = new Map(
+    files.flatMap(f => {
+      const length = f.localPath ? all.get(clipKey(f.clip)) : undefined;
+      return length ? [[f, length] as const] : [];
+    })
+  );
+  const odd = oddLengths(lengths);
+  const own = treeWeaponOf(set);
+  const from = own && TREE_KINDS[own].from;
+  const state = (f: StartFile): FileState => {
+    if (!f.localPath) return {text: from ? tr('없음 · {from} 파일 재생', {from}) : tr('없음'), kind: 'none'};
+    const list = notes.get(clipKey(f.clip));
+    if (!list) return {text: sourceFolder(f.localPath)};
+    const lacks = missingFeet(list);
+    if (lacks.length) return {text: tr('{names} 주석 없음', {names: lacks.join('·')}), kind: 'warn'};
+    const length = tr('{n}초', {n: (lengths.get(f) ?? 0).toFixed(2)});
+    if (odd.has(f)) return {text: tr('길이 다름 · {length}', {length}), kind: 'warn'};
+    return {text: [tr('발 주석 ✓'), length].join(' · ')};
+  };
+  return (
+    <div className="locomotion-tree-files" data-start-files={set}>
+      <FilesTitle
+        title={tr('출발 파일')}
+        hint={tr(
+          '서 있다가 움직이기 시작할 때 순환 파일(걷기·달리기) 앞에 한 번 재생하는 파일입니다. 걷기 8방향과 달리기 8방향, 16개입니다. 첫 프레임은 서기 자세, 마지막 프레임은 순환 파일의 첫 프레임과 같게 만드세요. 걷기 8개는 서로 길이와 먼저 나가는 발을 같게 하고, 달리기 8개도 그렇게 하세요. 출발 도중 방향을 바꾸면 새 방향 파일이 같은 지점에서 이어집니다. 캐릭터는 게임이 정한 속도로 나아가므로 발을 그 거리에 맞추세요. 발소리는 파일 안의 FootLeft·FootRight 주석을 씁니다. 등록한 파일은 모드 폴더로 내보낼 때 함께 복사됩니다. Animation Injector 1.2.0 이상이 필요합니다.'
+        )}
+      >
+        {blend !== undefined && <FileCount files={files} />}
+      </FilesTitle>
+      <div className="registry-rows">
+        <DetailRow
+          label={tr('움직이기 시작할 때')}
+          hint={tr(
+            '바닐라: 서기 자세에서 걷기·달리기로 바로 섞입니다. 출발 파일 재생: 순환 파일에 출발 주석이 있으면 그 앞에 출발 파일을 재생합니다. 플레이어와 NPC 모두입니다. 공격이나 점프가 끝나 이동으로 돌아올 때는 재생하지 않습니다.'
+          )}
+        >
+          <select
+            aria-label={tr('움직이기 시작할 때')}
+            disabled={!!blocked}
+            value={blend === undefined ? '' : 'start'}
+            onChange={e => change(w => setStart(w, set, e.target.value ? START_BLEND.initial : undefined))}
+          >
+            <option value="">{tr('바닐라 (출발 파일 없음)')}</option>
+            <option value="start">{tr('출발 파일 재생')}</option>
+          </select>
+        </DetailRow>
+        {blend !== undefined && (
+          <>
+            <DetailRow
+              label={tr('섞는 시간')}
+              hint={tr(
+                '서기 자세에서 출발 파일로 섞이는 시간(초)입니다. 출발 파일에서 순환 파일로는 섞지 않고 이어집니다.'
+              )}
+            >
+              <NumberInput
+                value={blend}
+                min={START_BLEND.min}
+                max={START_BLEND.max}
+                step={0.05}
+                change={blend => change(w => setStart(w, set, blend))}
+              />
+            </DetailRow>
+            <DetailRow
+              label={tr('순환 파일 주석')}
+              hint={tr(
+                '출발 파일과 짝이 되는 순환 파일의 0초에 걷기는 AI_WalkStart, 달리기는 AI_RunStart 주석을 넣으세요. 이 주석이 없는 순환 파일은 출발 파일 없이 재생합니다. 그래서 출발 파일을 만들지 않은 무브셋은 전과 같이 움직입니다.'
+              )}
+            >
+              <span className="locomotion-start-notes">{tr('0초에 AI_WalkStart · AI_RunStart')}</span>
+            </DetailRow>
+          </>
+        )}
+      </div>
+      {blend !== undefined && (
+        <FileList
+          files={files}
+          groups={[
+            {id: 'walk', label: tr('걷기 출발')},
+            {id: 'run', label: tr('달리기 출발')},
+          ]}
+          state={state}
+          toCheck={n => tr(' · 확인 {n}', {n})}
+          notFound={tr(
+            '그 폴더에서 {set} 출발 파일을 찾지 못했습니다. 모드 폴더나 meshes/actors/character/animations 폴더를 고르세요.',
+            {set}
+          )}
+          registered={n => tr('{set} 출발 파일 {n}개를 등록했습니다.', {set, n})}
+          notOurs={clip => tr('{set} 출발 파일이 아닙니다: {clip}', {set, clip})}
+        />
+      )}
+      {blocked ? (
+        <p className="registry-empty">
+          {blocked === 'gaits'
+            ? tr('위 설정에서 「걷기」와 「달리기」를 둘 다 따로 재생으로 바꾸면 쓸 수 있습니다.')
+            : tr('이 무기 상태를 체크하면 쓸 수 있습니다.')}
+        </p>
+      ) : (
+        files.some(f => !f.localPath) && (
+          <p className="registry-empty">
+            {from
+              ? tr(
+                  '없는 파일은 {from} 출발 파일을 재생합니다. 게임에 그것도 없으면 이 무기 상태는 출발 파일 없이 움직입니다.',
+                  {from}
+                )
+              : tr(
+                  '게임에 16개가 모두 있어야 적용됩니다. 빠진 파일이 다른 모드에도 없으면 이 무기 상태는 출발 파일 없이 움직입니다.'
+                )}
+          </p>
+        )
+      )}
     </div>
   );
 }
@@ -508,18 +691,23 @@ function SetRow({
 }) {
   const {w} = useContext(ChecklistContext)!;
   const applies = setApplies(l, set);
-  // A weapon's own set opens to its files; its block set plays the same files; the other sets have nothing to open.
+  // A weapon's own set opens to its files, a set with its weapon out to its start files; a block set plays its
+  // weapon's files and, as the others, has nothing to open.
   const weapon = treeWeaponOf(set);
   const own = weapon && TREE_KINDS[weapon].set === set ? weapon : undefined;
   const files = own ? treeFiles(w, own) : [];
+  const opens = isStartSet(set);
+  const starts = opens ? startFiles(w, set) : [];
+  const count = (files: ListedFile[]) => ({m: files.filter(f => f.localPath).length, n: files.length});
   const what = !applies
     ? tr('제외 · 바닐라 그대로')
     : setLabel(set) +
-      (own ? ' · ' + tr('전용 파일 {m}/{n}', {m: files.filter(f => f.localPath).length, n: files.length}) : '') +
+      (own ? ' · ' + tr('전용 파일 {m}/{n}', count(files)) : '') +
+      (starts.length ? ' · ' + tr('출발 파일 {m}/{n}', count(starts)) : '') +
       (weapon && !own ? ' · ' + tr('{weapon} 파일', {weapon}) : '');
   return (
     <div
-      className={'checklist-row registry-row' + (open && own ? ' open' : '') + (applies ? '' : ' is-except')}
+      className={'checklist-row registry-row' + (open && opens ? ' open' : '') + (applies ? '' : ' is-except')}
       data-ladder-set={set}
     >
       <div className="checklist-row-heading">
@@ -531,7 +719,7 @@ function SetRow({
             onChange={e => change(w => setExcept(w, set, !e.target.checked))}
           />
         </label>
-        {own ? (
+        {opens ? (
           <button className="checklist-row-toggle" aria-expanded={open} onClick={toggle}>
             <span>{set}</span>
             <small className="time registry-what">
@@ -548,6 +736,7 @@ function SetRow({
         )}
       </div>
       {open && own && <TreeFiles weapon={own} />}
+      {open && opens && <StartFiles set={set} change={change} />}
     </div>
   );
 }

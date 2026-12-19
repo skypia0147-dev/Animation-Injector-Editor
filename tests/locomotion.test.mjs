@@ -7,16 +7,23 @@ import {importWorkspaceXml} from '../src/importXml.ts';
 import {
   LADDER_SETS,
   LOCOMOTION_NODE,
-  isTreeFile,
+  START_SETS,
+  hasStart,
+  isLocomotionFile,
   ladderSets,
   missingFeet,
+  oddLengths,
   offeredSets,
   playsAlone,
   removeLocomotion,
   setApplies,
   setExcept,
   setGait,
+  setStart,
   setTreeUse,
+  startBlend,
+  startBlocked,
+  startFiles,
   treeFiles,
 } from '../src/locomotion.ts';
 import {assets as packageAssets, request as packageRequest, selectAsset, xmlName, xmlSavePath} from '../src/package.ts';
@@ -35,6 +42,7 @@ const WALK = `<?xml version="1.0" encoding="utf-8"?>
   </Locomotion>
 </AnimationSet>
 `;
+const BOTH = '<Walk speed="120"/><Run speed="320"/>';
 const errors = w => validateWorkspace(w).filter(i => i.level === 'error');
 const locomotionLines = text =>
   text
@@ -108,6 +116,17 @@ test('what the runtime refuses is refused on import, with its message', () => {
     [file('<Run speed="1001"/>'), /숫자 범위/],
     [file('<Run speed="320" walk="120"/>'), /지원하지 않는 속성/],
     [file('<Run speed="320"/><Run speed="320"/>'), /<Run>는 하나만/],
+    // <Start set blend> (runtime 1.2.0): one a set, only a set the game has, with both gaits apart.
+    [file(BOTH + '<Start blend="0.1"/>'), /set: 필수 값/],
+    [file(BOTH + '<Start set="Sneak"/>'), /set은 1HM, 2HM, 2HW, H2H, Bow, CrossBow, Magic 중/],
+    [file(BOTH + '<Start set="2HM" blend="3"/>'), /숫자 범위/],
+    [file(BOTH + '<Start set="2HM" file="x"/>'), /지원하지 않는 속성/],
+    [file(BOTH + '<Start set="2HM"/><Start set="2HM"/>'), /같은 set에 <Start>가 둘/],
+    [file(BOTH + '<Start set="2HW"/>'), /전용 트리/],
+    [file(BOTH + '<Tree weapon="2HW" use="2HM"/><Start set="2HW"/>'), /전용 트리/],
+    [file(BOTH + '<Except set="Bow"/><Start set="Bow"/>'), /전용 트리/],
+    [file('<Run speed="320"/><Start set="2HM"/>'), /<Walk>와 <Run>/],
+    [file('<Start set="2HM"/>'), /<Walk>와 <Run>/],
     [file('<FootSync set="2HM"/>'), /지원하지 않는/], // left out of runtime 1.2.0
     [file('<Tree weapon="1HM" use="own"/>'), /weapon은/],
     [file('<Tree weapon="2HW" use="true"/>'), /use는/],
@@ -217,8 +236,8 @@ test('2HW files: the eighteen the runtime looks for, only with the own tree, eac
   setTreeUse(picked, '2HW', '2HM');
   assert.deepEqual(treeFiles(picked, '2HW'), []);
   assert.deepEqual(assetLibrary(picked)[0].users, []);
-  assert.ok(isTreeFile('Animations/2HW_RunStrafeLeft.hkx') && isTreeFile('animations/h2h_walkleft.hkx'));
-  assert.ok(!isTreeFile('Animations/2HM_RunLeft.hkx') && !isTreeFile('Animations/1HM_RunLeft.hkx'));
+  assert.ok(isLocomotionFile('Animations/2HW_RunStrafeLeft.hkx') && isLocomotionFile('animations/h2h_walkleft.hkx'));
+  assert.ok(!isLocomotionFile('Animations/2HM_RunLeft.hkx') && !isLocomotionFile('Animations/1HM_RunLeft.hkx'));
 });
 
 test('2HW files: the mod package copies the ones with a source and is not held back by the others', () => {
@@ -273,6 +292,126 @@ test('a file plays alone only with the whole annotation of its own gait, ignorin
   assert.ok(playsAlone('run', notes('FootLeft', 'AI_RunSplit')));
   assert.ok(!playsAlone('run', notes('FootLeft', 'AI_WalkSplit')));
   assert.ok(!playsAlone('walk', notes('FootLeft', 'AI_WalkSplit|1', 'AI_WalkSplitX')));
+});
+
+// <Start set blend>: the sets that begin to move with a start file.
+const STARTS = WALK.replace(
+  '  </Locomotion>',
+  `${BOTH}<Start set="CrossBow"/><Start set="2HW" blend="0.25"/></Locomotion>`
+);
+const loadedAs = name =>
+  JSON.parse(execFileSync(checker, ['--json', `tests/generated/locomotion/${name}.xml`], {encoding: 'utf8'}));
+
+test('<Start set blend>: read, written, edited and what the runtime loads', needsChecker, () => {
+  const w = importWorkspaceXml(STARTS);
+  assert.deepEqual(w.locomotion.starts, {CrossBow: 0.1, '2HW': 0.25}); // the runtime's blend when the file has none
+  assert.deepEqual(errors(w), []);
+  const xml = compileWorkspace(w);
+  const at = ['<Run ', '<Start set="2HW" blend="0.25"/>', '<Start set="CrossBow" blend="0.1"/>'].map(s =>
+    xml.indexOf(s)
+  );
+  assert.ok(at[0] > 0 && at[0] < at[1] && at[1] < at[2], xml);
+  assert.deepEqual(importWorkspaceXml(xml).locomotion, w.locomotion);
+  assert.deepEqual(parseWorkspace(JSON.stringify(w)).locomotion, w.locomotion);
+  for (const starts of [{Sneak: 0.1}, {'2HM': '0.1'}, 1])
+    assert.throws(
+      () => parseWorkspace(JSON.stringify({...w, locomotion: {...w.locomotion, starts}})),
+      /이동 선언 형식/
+    );
+  check('Starts', xml);
+  assert.deepEqual(loadedAs('Starts').starts, {'2HW': 0.25, CrossBow: 0.1});
+  setStart(w, '2HW', undefined);
+  setStart(w, 'CrossBow', 3);
+  assert.ok(errors(w).some(i => i.node === LOCOMOTION_NODE && /숫자 범위/.test(i.message)));
+  setStart(w, 'CrossBow', undefined);
+  assert.equal(w.locomotion.starts, undefined);
+  assert.ok(!compileWorkspace(w).includes('<Start '));
+});
+
+test('<Start>: whatever is turned off under it, what is written loads, and it comes back', needsChecker, () => {
+  const w = importWorkspaceXml(STARTS);
+  for (const s of START_SETS) if (s !== 'H2H') setStart(w, s, 0.2);
+  const all = structuredClone(w.locomotion);
+  const states = [
+    ['NoWalk', l => setGait(l, 'walk', undefined), [], 'gaits', l => setGait(l, 'walk', {})],
+    ['NoRun', l => setGait(l, 'run', undefined), [], 'gaits', l => setGait(l, 'run', {})],
+    [
+      'NoBow',
+      l => setExcept(l, 'Bow', true),
+      ['1HM', '2HM', '2HW', 'CrossBow', 'Magic'],
+      undefined,
+      l => setExcept(l, 'Bow', false),
+    ],
+    [
+      'NoTree',
+      l => setTreeUse(l, '2HW', undefined),
+      ['1HM', '2HM', 'Bow', 'CrossBow', 'Magic'],
+      undefined,
+      l => setTreeUse(l, '2HW', 'own'),
+    ],
+  ];
+  for (const [name, off, left, blocked, on] of states) {
+    off(w);
+    assert.equal(startBlocked(w.locomotion, '2HM'), blocked, name);
+    assert.deepEqual(
+      START_SETS.filter(s => startBlend(w.locomotion, s) !== undefined),
+      left
+    );
+    assert.deepEqual(errors(w), [], name);
+    check('Starts' + name, compileWorkspace(w));
+    assert.deepEqual(Object.keys(loadedAs('Starts' + name).starts ?? {}).sort(), left.toSorted(), name);
+    on(w);
+    assert.deepEqual(w.locomotion, all, name);
+  }
+  // The runtime takes no <Start> where the editor gives none, and every one the editor offers.
+  for (const s of LADDER_SETS) {
+    const one = `<AnimationSet version="6" id="X"><Locomotion><Tree weapon="2HW" use="own"/><Tree weapon="H2H" use="own"/>${BOTH}<Start set="${s}"/></Locomotion></AnimationSet>`;
+    if (START_SETS.includes(s)) check('StartSet', one);
+    else assert.throws(() => check('StartSet', one), s);
+  }
+});
+
+test('start files: the sixteen of a set, in the library, the package and an opened mod, only while played', async () => {
+  const w = importWorkspaceXml(STARTS);
+  const files = startFiles(w, 'CrossBow');
+  assert.deepEqual(
+    ['walk', 'run'].map(g => files.filter(f => f.group === g).length),
+    [8, 8]
+  );
+  assert.ok(files.every(f => /^Animations.DLC01.CrossBow_(Walk|Run)Start\w+\.hkx$/.test(f.clip) && !f.localPath));
+  assert.deepEqual(startFiles(w, '2HM'), []); // not turned on
+  assert.equal(startFiles(importWorkspaceXml(STARTS), '2HW')[0].name, '2HW_WalkStartForward.hkx');
+  assert.ok(isLocomotionFile('animations/mag_runstartleft.HKX'));
+  const clip = 'Animations\\DLC01\\CrossBow_RunStartLeft.hkx';
+  const picked = selectAsset(w, clip, source(clip));
+  assert.deepEqual(assetLibrary(picked).find(e => e.clip === clip).users, [LOCOMOTION_NODE]);
+  assert.deepEqual(
+    packageAssets(picked).map(a => [a.clip, a.actorRoots[0]]),
+    [[clip, 'meshes/actors/character']]
+  );
+  setGait(picked, 'walk', undefined);
+  assert.deepEqual(packageAssets(picked), []);
+  const held = source(clip);
+  const resolve = async paths =>
+    paths.map(path => {
+      const same = path.toLowerCase() === held.toLowerCase();
+      return {path, clip: same ? clip : '', error: same ? '' : 'none'};
+    });
+  const xml = `${MOD}/SKSE/Plugins/AnimationInjector/Locomotion/Locomotion.xml`.replaceAll('/', BACKSLASH);
+  const result = await connectXmlAssets(importWorkspaceXml(STARTS), xml, resolve);
+  assert.deepEqual([result.connected, result.missing], [1, 0]);
+  assert.equal(startFiles(result.workspace, 'CrossBow').find(f => f.localPath).clip, clip);
+});
+
+test('start files: the annotation of a cycle file, and a length unlike the other files of the gait', () => {
+  const notes = (...names) => names.map(text => ({text}));
+  assert.ok(hasStart('walk', notes('ai_walkstart')) && !hasStart('run', notes('AI_WalkStart', 'AI_RunStartX')));
+  const of = (group, ...lengths) => lengths.map((n, i) => [{group, i}, n]);
+  const odd = files => [...oddLengths(new Map(files))].map(f => f.group + f.i);
+  assert.deepEqual(odd([]), []);
+  // Walks and runs each against their own.
+  assert.deepEqual(odd([...of('walk', 0.7, 0.7, 0.8, 0.7001), ...of('run', 0.5, 0.5)]), ['walk2']);
+  assert.deepEqual(odd(of('run', 0.4, 0.5, 0.5)), ['run0']);
 });
 
 test('unarmed with a tree of its own: its sets, its files, what the runtime loads', needsChecker, () => {

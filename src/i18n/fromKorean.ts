@@ -1570,6 +1570,16 @@ export const fromKorean: Record<string, readonly [string, string, string]> = {
     'speed はグラフ変数名(英数字・_)です: ',
     'speed 是图变量名（字母、数字、_）：',
   ],
+  'aimPitch는 캐릭터의 일반 전신 동작에만 씁니다(Action, body·rig 없이)': [
+    "aimPitch is for a character's ordinary full-body actions (Action, no body or rig)",
+    'aimPitch はキャラクターの通常の全身動作にのみ使います(Action、body・rig なし)',
+    'aimPitch 只用于角色的普通全身动作（Action，不带 body·rig）',
+  ],
+  'aimPitch는 3인칭으로 재생되는 동작에만 씁니다(view="third" 또는 "both")': [
+    'aimPitch is for actions that play in third person (view="third" or "both")',
+    'aimPitch は三人称で再生される動作にのみ使います(view="third" または "both")',
+    'aimPitch 只用于以第三人称播放的动作（view="third" 或 "both"）',
+  ],
   'speed는 캐릭터의 일반 전신 동작에만 씁니다(Action, body·rig 없이)': [
     "speed is for a character's ordinary full-body actions (Action, no body or rig)",
     'speed はキャラクターの通常の全身動作にのみ使います(Action、body・rig なし)',
@@ -1862,6 +1872,16 @@ export const fromKorean: Record<string, readonly [string, string, string]> = {
     '{v0}: maxHold goes with loop="true".',
     '{v0}: maxHold は loop="true" と一緒に使います。',
     '{v0}: maxHold 需与 loop="true" 一起使用。',
+  ],
+  '{v0}: 상하 조준(aimPitch)은 1~60도입니다.': [
+    '{v0}: aim up and down (aimPitch) is 1–60 degrees.',
+    '{v0}: 上下の狙い(aimPitch)は 1〜60 度です。',
+    '{v0}：上下瞄准（aimPitch）为 1~60 度。',
+  ],
+  '{v0}: 상하 조준(aimPitch)은 3인칭으로 재생되는 캐릭터의 전신 동작에만 씁니다.': [
+    "{v0}: aim up and down (aimPitch) is only for a character's full-body actions that play in third person.",
+    '{v0}: 上下の狙い(aimPitch)は三人称で再生されるキャラクターの全身動作にのみ使います。',
+    '{v0}：上下瞄准（aimPitch）只用于以第三人称播放的角色全身动作。',
   ],
   '{v0}: speedStart는 0.05~10입니다.': [
     '{v0}: speedStart is 0.05–10.',
@@ -2158,6 +2178,103 @@ export const fromKorean: Record<string, readonly [string, string, string]> = {
   '달리기만 따로 재생': ['Play the run alone', '走りだけを再生', '只播放奔跑'],
   '달리기 속도': ['Running speed', '走る速さ', '奔跑速度'],
   '달리기 따로 ✓': ['runs alone ✓', '走り単独 ✓', '单独奔跑 ✓'],
+  '같은 set에 <Start>가 둘입니다: ': [
+    'The same set has two <Start>: ',
+    '同じ set に <Start> が二つあります: ',
+    '同一 set 有两个 <Start>: ',
+  ],
+  '상하 조준': ['Aim up and down', '上下の狙い', '上下瞄准'],
+  '이 set은 전용 트리(<Tree use="own">)가 없거나 <Except>로 뺐습니다: ': [
+    'This set has no tree of its own (<Tree use="own">) or is left out (<Except>): ',
+    'この set には専用ツリー（<Tree use="own">）がないか、<Except> で除外されています: ',
+    '此 set 没有专用树（<Tree use="own">），或已用 <Except> 排除: ',
+  ],
+  '<Start>에는 <Walk>와 <Run>이 필요합니다': [
+    '<Start> needs <Walk> and <Run>',
+    '<Start> には <Walk> と <Run> が必要です',
+    '<Start> 需要 <Walk> 和 <Run>',
+  ],
+  'set은 1HM, 2HM, 2HW, H2H, Bow, CrossBow, Magic 중 하나입니다: ': [
+    'set is one of 1HM, 2HM, 2HW, H2H, Bow, CrossBow, Magic: ',
+    'set は 1HM, 2HM, 2HW, H2H, Bow, CrossBow, Magic のいずれかです: ',
+    'set 为 1HM, 2HM, 2HW, H2H, Bow, CrossBow, Magic 之一: ',
+  ],
+  '출발 파일': ['Start files', '動き出しファイル', '起步文件'],
+  '출발 파일 {m}/{n}': ['start files {m}/{n}', '動き出し {m}/{n}', '起步文件 {m}/{n}'],
+  '출발 파일 재생': ['Play start files', '動き出しファイルを再生', '播放起步文件'],
+  '바닐라 (출발 파일 없음)': ['Vanilla (no start files)', 'バニラ（動き出しファイルなし）', '原版（无起步文件）'],
+  '움직이기 시작할 때': ['Starting to move', '動き始め', '开始移动时'],
+  '섞는 시간': ['Blend time', 'ブレンド時間', '混合时间'],
+  '순환 파일 주석': ['Cycle file notes', 'ループの注釈', '循环文件注释'],
+  '0초에 AI_WalkStart · AI_RunStart': [
+    'AI_WalkStart · AI_RunStart at 0 s',
+    '0 秒に AI_WalkStart · AI_RunStart',
+    '0 秒处 AI_WalkStart · AI_RunStart',
+  ],
+  '걷기 출발': ['Walk starts', '歩きの動き出し', '行走起步'],
+  '달리기 출발': ['Run starts', '走りの動き出し', '奔跑起步'],
+  '출발 ✓': ['start ✓', '動き出し ✓', '起步 ✓'],
+  '{n}초': ['{n} s', '{n} 秒', '{n} 秒'],
+  '길이 다름 · {length}': ['Other length · {length}', '長さが違う · {length}', '长度不同 · {length}'],
+  ' · 확인 {n}': [' · check {n}', ' · 確認 {n}', ' · 检查 {n}'],
+  '{set} 출발 파일 {n}개를 등록했습니다.': [
+    'Registered {n} {set} start files.',
+    '{set} の動き出しファイルを {n} 個登録しました。',
+    '已登记 {n} 个 {set} 起步文件。',
+  ],
+  '{set} 출발 파일이 아닙니다: {clip}': [
+    'Not a {set} start file: {clip}',
+    '{set} の動き出しファイルではありません: {clip}',
+    '不是 {set} 的起步文件: {clip}',
+  ],
+  '그 폴더에서 {set} 출발 파일을 찾지 못했습니다. 모드 폴더나 meshes/actors/character/animations 폴더를 고르세요.': [
+    'No {set} start file was found in that folder. Choose a mod folder or a meshes/actors/character/animations folder.',
+    'そのフォルダーに {set} の動き出しファイルが見つかりませんでした。MOD フォルダーか meshes/actors/character/animations フォルダーを選んでください。',
+    '在该文件夹中没有找到 {set} 起步文件。请选择模组文件夹或 meshes/actors/character/animations 文件夹。',
+  ],
+  '위 설정에서 「걷기」와 「달리기」를 둘 다 따로 재생으로 바꾸면 쓸 수 있습니다.': [
+    'Available when both Walk and Run in the settings above are set to play alone.',
+    '上の設定で「歩き」と「走り」の両方を単独再生にすると使えます。',
+    '在上方设置中把“行走”和“奔跑”都改为单独播放后即可使用。',
+  ],
+  '이 무기 상태를 체크하면 쓸 수 있습니다.': [
+    'Available when this weapon state is checked.',
+    'この武器状態にチェックを入れると使えます。',
+    '勾选此武器状态后即可使用。',
+  ],
+  '없는 파일은 {from} 출발 파일을 재생합니다. 게임에 그것도 없으면 이 무기 상태는 출발 파일 없이 움직입니다.': [
+    'A missing file plays the {from} start file. When the game has neither, this weapon state moves without start files.',
+    'ないファイルは {from} の動き出しファイルを再生します。ゲームにそれもなければ、この武器状態は動き出しファイルなしで動きます。',
+    '缺少的文件播放 {from} 起步文件。如果游戏中也没有，此武器状态将不使用起步文件移动。',
+  ],
+  '게임에 16개가 모두 있어야 적용됩니다. 빠진 파일이 다른 모드에도 없으면 이 무기 상태는 출발 파일 없이 움직입니다.': [
+    'The game needs all 16. When no other mod has the missing ones either, this weapon state moves without start files.',
+    'ゲームに 16 個すべて必要です。足りないファイルがほかの MOD にもなければ、この武器状態は動き出しファイルなしで動きます。',
+    '游戏中需要全部 16 个文件。如果其他模组也没有缺少的文件，此武器状态将不使用起步文件移动。',
+  ],
+  '서기 자세에서 출발 파일로 섞이는 시간(초)입니다. 출발 파일에서 순환 파일로는 섞지 않고 이어집니다.': [
+    'Seconds to blend from the standing pose into the start file. The start file goes on into the cycle file without a blend.',
+    '立ち姿勢から動き出しファイルへブレンドする時間（秒）です。動き出しファイルからループファイルへはブレンドせずにつながります。',
+    '从站立姿势混合到起步文件的时间（秒）。起步文件到循环文件之间不混合，直接衔接。',
+  ],
+  '바닐라: 서기 자세에서 걷기·달리기로 바로 섞입니다. 출발 파일 재생: 순환 파일에 출발 주석이 있으면 그 앞에 출발 파일을 재생합니다. 플레이어와 NPC 모두입니다. 공격이나 점프가 끝나 이동으로 돌아올 때는 재생하지 않습니다.':
+    [
+      'Vanilla: the standing pose blends straight into the walk or run. Play start files: a start file plays before a cycle file that has the start annotation. It applies to the player and NPCs. It does not play when movement resumes after an attack or a jump.',
+      'バニラ: 立ち姿勢から歩き・走りへ直接ブレンドします。動き出しファイルを再生: ループファイルに動き出しの注釈があれば、その前に動き出しファイルを再生します。プレイヤーと NPC の両方に適用されます。攻撃やジャンプが終わって移動に戻るときは再生しません。',
+      '原版：从站立姿势直接混合到行走或奔跑。播放起步文件：循环文件带有起步注释时，先播放起步文件。对玩家和 NPC 均有效。攻击或跳跃结束后恢复移动时不播放。',
+    ],
+  '출발 파일과 짝이 되는 순환 파일의 0초에 걷기는 AI_WalkStart, 달리기는 AI_RunStart 주석을 넣으세요. 이 주석이 없는 순환 파일은 출발 파일 없이 재생합니다. 그래서 출발 파일을 만들지 않은 무브셋은 전과 같이 움직입니다.':
+    [
+      'Put an AI_WalkStart (walk) or AI_RunStart (run) annotation at 0 seconds of the cycle file that goes with a start file. A cycle file without it plays without a start file, so a moveset with no start files moves as before.',
+      '動き出しファイルと対になるループファイルの 0 秒に、歩きは AI_WalkStart、走りは AI_RunStart の注釈を入れてください。この注釈がないループファイルは動き出しファイルなしで再生します。そのため、動き出しファイルを作っていないムーブセットは以前と同じように動きます。',
+      '请在与起步文件配对的循环文件的 0 秒处加入注释：行走为 AI_WalkStart，奔跑为 AI_RunStart。没有此注释的循环文件不播放起步文件，因此没有制作起步文件的动作组仍照常移动。',
+    ],
+  '서 있다가 움직이기 시작할 때 순환 파일(걷기·달리기) 앞에 한 번 재생하는 파일입니다. 걷기 8방향과 달리기 8방향, 16개입니다. 첫 프레임은 서기 자세, 마지막 프레임은 순환 파일의 첫 프레임과 같게 만드세요. 걷기 8개는 서로 길이와 먼저 나가는 발을 같게 하고, 달리기 8개도 그렇게 하세요. 출발 도중 방향을 바꾸면 새 방향 파일이 같은 지점에서 이어집니다. 캐릭터는 게임이 정한 속도로 나아가므로 발을 그 거리에 맞추세요. 발소리는 파일 안의 FootLeft·FootRight 주석을 씁니다. 등록한 파일은 모드 폴더로 내보낼 때 함께 복사됩니다. Animation Injector 1.2.0 이상이 필요합니다.':
+    [
+      'Files that play once before the cycle file (walk or run) when a standing character starts to move: 16, for eight walking and eight running directions. Make the first frame the standing pose and the last frame the same as the first frame of the cycle file. Give the 8 walks one length and one leading foot, and the 8 runs too: when the direction changes during a start, the file of the new direction goes on from the same point. The game sets how fast the character moves, so fit the feet to that distance. Footsteps come from the FootLeft and FootRight annotations in the file. Registered files are copied with the export to a mod folder. Needs Animation Injector 1.2.0 or later.',
+      '立っている状態から動き始めるとき、ループファイル（歩き・走り）の前に一度だけ再生するファイルです。歩き 8 方向と走り 8 方向の 16 個です。最初のフレームは立ち姿勢、最後のフレームはループファイルの最初のフレームと同じにしてください。歩き 8 個は長さと先に出る足をそろえ、走り 8 個も同じようにしてください。動き出しの途中で方向を変えると、新しい方向のファイルが同じ位置から続きます。キャラクターはゲームが決めた速さで進むため、足をその距離に合わせてください。足音はファイル内の FootLeft・FootRight 注釈を使います。登録したファイルは MOD フォルダーへの書き出しで一緒にコピーされます。Animation Injector 1.2.0 以降が必要です。',
+      '角色从站立开始移动时，在循环文件（行走·奔跑）之前播放一次的文件。行走 8 个方向和奔跑 8 个方向，共 16 个。第一帧做成站立姿势，最后一帧与循环文件的第一帧相同。8 个行走文件的长度和先迈出的脚要一致，8 个奔跑文件也一样。起步途中改变方向时，新方向的文件会从相同位置继续。角色按游戏决定的速度前进，请让脚步符合该距离。脚步声使用文件内的 FootLeft·FootRight 注释。登记的文件在导出到模组文件夹时一并复制。需要 Animation Injector 1.2.0 或更高版本。',
+    ],
   '걷기만 따로 재생': ['Play the walk alone', '歩きだけを再生', '只播放行走'],
   '걷기 속도': ['Walking speed', '歩く速さ', '行走速度'],
   '전환 시간@걷기': ['Blend time', '切り替え時間', '过渡时间'],
@@ -6470,6 +6587,7 @@ export const fromKorean: Record<string, readonly [string, string, string]> = {
   최근: ['Recent', '最近', '最近'],
   '최근 이벤트': ['Recent event', '最近のイベント', '最近事件'],
   최대: ['maximum', '最大', '最大'],
+  '최대 각도': ['Max. angle', '最大角度', '最大角度'],
   '최대 경사각': ['Max slope angle', '最大傾斜角', '最大倾斜角'],
   '최대 유지 시간은 0.1~600초입니다.': [
     'Max hold is 0.1 to 600 seconds.',
@@ -6995,6 +7113,12 @@ export const fromKorean: Record<string, readonly [string, string, string]> = {
       'When the player runs and presses the opposite key, the runtime sends AI_Turn_RightToLeft, AI_Turn_LeftToRight, AI_Turn_ForwardToBack or AI_Turn_BackToForward. An action started by one of them (body: lower) becomes a turn action. Without one, nothing happens.',
       'プレイヤーが走っていて反対のキーを押すと、AI_Turn_RightToLeft・AI_Turn_LeftToRight・AI_Turn_ForwardToBack・AI_Turn_BackToForward イベントを送ります。このイベントで始まる動作（部位: 下半身）を作ると方向切り替えの動作になります。受ける動作がなければ何も起きません。',
       '玩家奔跑时按下反方向键，会发送 AI_Turn_RightToLeft、AI_Turn_LeftToRight、AI_Turn_ForwardToBack、AI_Turn_BackToForward 事件。用这些事件启动的动作（部位：下半身）即为转向动作。没有接收的动作则什么也不会发生。',
+    ],
+  '플레이어가 위를 보면 상체를 젖히고 아래를 보면 숙여, 공격이 보는 높이에 닿습니다. 보는 각도만큼 이 값까지 기울이고 다리는 그대로입니다. 락온 중에는 대상 높이를 따라갑니다. 3인칭의 플레이어에만 적용됩니다. 런타임 1.2.0 이상.':
+    [
+      "The upper body leans back as the player looks up and bends forward as it looks down, so an attack reaches the height looked at. It turns by the look's own angle, up to this value, and the legs stay as they are. With a target lock it follows the target's height. Only the player in third person. Runtime 1.2.0 or later.",
+      'プレイヤーが上を見ると上体を反らし、下を見ると前に曲げて、攻撃が見ている高さに届きます。見ている角度のぶんだけこの値まで傾け、脚はそのままです。ロックオン中は対象の高さに従います。三人称のプレイヤーにのみ適用されます。ランタイム 1.2.0 以降。',
+      '玩家向上看时上身后仰，向下看时前屈，使攻击到达所看的高度。按视线角度倾斜，最多到此值，双腿保持不变。锁定目标时跟随目标高度。仅对第三人称的玩家生效。运行时 1.2.0 或更高版本。',
     ],
   '플레이어는 플레이어 캐릭터인지(런타임 0.12.267), 나머지는 ActorType 키워드로 검사합니다. 여러 분류에 동시에 해당할 수 있으며(플레이어도 NPC 분류에 해당), 모션의 리그 호환 여부와는 별개입니다.':
     [

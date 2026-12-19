@@ -58,8 +58,10 @@ const rules: Rule[] = [
   // The signal that makes an action count as a stagger: before 1.1.9 a name like any other.
   ['1.1.9', n => card(n) && n.attrs.signal?.toLowerCase() === 'staggered'],
   ['1.2.0', n => op(n, 'graphSet')],
+  ['1.2.0', n => card(n) && has(n, 'aimPitch')],
   ['1.2.0', n => n.name === 'Variable' && n.attrs.source === 'foot'],
   ['1.2.0', n => n.name === 'Walk' || n.name === 'Run'],
+  ['1.2.0', (n, parents) => n.name === 'Start' && parents[0]?.name === 'Locomotion'],
 ];
 const number = (v: string) => v.split('.').reduce((sum, part) => sum * 1000 + Number(part), 0);
 

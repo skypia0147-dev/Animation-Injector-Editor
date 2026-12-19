@@ -190,11 +190,11 @@
 .locomotion-file-none {
   opacity: 0.55;
 }
-/* The features a declaration adds: a second title under the settings, read-only rows. */
-/* A name without spaces (Chinese) breaks inside its column: the rows' keep-all ran it over the value. */
-.shell .locomotion-features .detail-name {
+/* A name without spaces (Japanese, Chinese) breaks inside its column: the rows' keep-all ran it over the value. */
+.shell .p3-node.locomotion .detail-name {
   overflow-wrap: anywhere;
 }
+/* The features a declaration adds: a second title under the settings, read-only rows. */
 .locomotion-features-title {
   margin-top: 10px;
 }

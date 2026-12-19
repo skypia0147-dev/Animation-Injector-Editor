@@ -45,10 +45,12 @@ const cases = [
   ['1.1.8', start('key="F"', '<Check kind="held" control="rightAttack"/>')],
   ['1.1.8', action('', '<Transition to="A" key="F" from="end-0.5"/>')],
   ['1.1.9', action(' signal="Staggered"')],
+  ['1.2.0', action(' aimPitch="30"')],
   ['1.2.0', event('<Do op="graphSet" name="V" value="1"/>')],
   ['1.2.0', '<VariableRegistry><Variable name="V" type="int" source="foot"/></VariableRegistry>'],
   ['1.2.0', '<Locomotion><Walk speed="120" blend="0.3"/></Locomotion>'],
   ['1.2.0', '<Locomotion><Run speed="320" blend="0.3"/></Locomotion>'],
+  ['1.2.0', '<Locomotion><Walk speed="120"/><Run speed="320"/><Start set="2HM"/></Locomotion>'],
 ];
 test('each feature needs the runtime that added it', () => {
   for (const [version, body] of cases) assert.equal(of(body), version, body.slice(0, 160));

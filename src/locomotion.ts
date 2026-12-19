@@ -1,14 +1,14 @@
 // The locomotion (<Locomotion>, runtime 1.1.6; runtime/LadderSpec.h): with it every weapon state keeps its direction
 // through a stop, cross-blends a turn to the opposite way and blends a walking turn (LOCOMOTION_FEATURES). It declares
 // only the weapon kinds that get a locomotion tree of their own (<Tree>), the sets it leaves vanilla (<Except>) and the
-// walk and the run apart from each other, each at a speed of its own (<Walk>, <Run>, runtime 1.2.0). Read and checked
-// as the runtime's XmlV2 Locomotion() reads it (its messages), written back the same way; one card on the canvas edits
+// walk and the run apart from each other, each at a speed of its own (<Walk>, <Run>, runtime 1.2.0), and the sets that
+// begin to move with a start file before that walk or run (<Start>, runtime 1.2.0). Read and checked as the runtime's XmlV2 Locomotion() reads it (its messages), written back the same way; one card on the canvas edits
 // it (graph/LocomotionCard.tsx).
 import type {Xml} from './xml.ts';
 import {node, shapeXml} from './xml.ts';
 import type {Issue} from './model.ts';
 import {tr} from './i18n/korean.ts';
-import {ownTreeFiles} from './ownTreeFiles.ts';
+import {ownTreeFiles, startFiles as startClips} from './locomotionFiles.ts';
 
 /** The runtime's set names (runtime/LadderSpec.h kSets), in its order. */
 export const LADDER_SETS = [
@@ -50,15 +50,22 @@ export type Locomotion = {
   walk?: GaitSplit;
   /** Running apart from walking (<Run speed blend>), the same way. */
   run?: GaitSplit;
+  /** The sets with start files, each with the seconds from the standing pose into them (<Start set blend>). One the
+   *  game cannot play now (startBlocked) stays here and is not written, so that turning it back on loses nothing. */
+  starts?: Partial<Record<StartSet, number>>;
 };
+/** The sets a start file can go before (runtime/LadderSpec.h kStartSets): the weapon out, not sneaking or blocking. */
+export type StartSet = keyof typeof startClips;
+export const START_SETS = LADDER_SETS.filter((s): s is StartSet => s in startClips);
+export const START_BLEND = {min: 0, max: 2, initial: 0.1};
 /** Everyone's speed in that gait (units per second, every direction) and the seconds a file made at it, one with the
  *  gait's annotation (GAITS), takes to blend with the other gait. */
 export type GaitSplit = {speed: number; blend: number};
-/** The two gaits, in the order they are written: the element, the annotation a file of it plays alone with, and the
- *  speed a new declaration starts with. */
+/** The two gaits, in the order they are written: the element, the annotation a file of it plays alone with, the one
+ *  that puts a start file before it, and the speed a new declaration starts with. */
 export const GAITS = {
-  walk: {element: 'Walk', annotation: 'AI_WalkSplit', speed: 120},
-  run: {element: 'Run', annotation: 'AI_RunSplit', speed: 320},
+  walk: {element: 'Walk', annotation: 'AI_WalkSplit', start: 'AI_WalkStart', speed: 120},
+  run: {element: 'Run', annotation: 'AI_RunSplit', start: 'AI_RunStart', speed: 320},
 } as const;
 export type Gait = keyof typeof GAITS;
 export const GAIT_NAMES = Object.keys(GAITS) as Gait[];
@@ -147,6 +154,15 @@ export const offeredSets = (l: Locomotion | undefined): LadderSet[] =>
     return !weapon || treeUse(l, weapon) === 'own';
   });
 
+export const isStartSet = (s: string): s is StartSet => s in startClips;
+/** Why the runtime would refuse a <Start> of the set now: the set is left vanilla (or its weapon has no tree of its
+ *  own), or the two gaits are not both apart (a start file is made for one walking and one running speed). */
+export const startBlocked = (l: Locomotion | undefined, s: StartSet): 'set' | 'gaits' | undefined =>
+  !setApplies(l, s) ? 'set' : !l?.walk || !l.run ? 'gaits' : undefined;
+/** The seconds into the set's start files, or undefined when the game plays none. */
+export const startBlend = (l: Locomotion | undefined, s: StartSet): number | undefined =>
+  startBlocked(l, s) ? undefined : l?.starts?.[s];
+
 const required = (n: Xml, key: string) => {
   const s = n.attrs[key];
   if (!s) throw Error(tr('{name}.{k}: 필수 값', {name: n.name, k: key}));
@@ -164,7 +180,7 @@ const numeric = (s: string, range: Range) => {
 
 /** <Locomotion> as the runtime reads it; throws its message on what it refuses. */
 export function readLocomotion(n: Xml): Locomotion {
-  shapeXml(n, [], ['Tree', 'Except', 'Walk', 'Run']);
+  shapeXml(n, [], ['Tree', 'Except', 'Walk', 'Run', 'Start']);
   const out: Locomotion = {};
   for (const t of n.children.filter(c => c.name === 'Tree')) {
     shapeXml(t, ['weapon', 'use']);
@@ -192,16 +208,31 @@ export function readLocomotion(n: Xml): Locomotion {
         blend: split.attrs.blend === undefined ? GAIT_BLEND.initial : numeric(split.attrs.blend, GAIT_BLEND),
       };
     }
+  for (const start of n.children.filter(c => c.name === 'Start')) {
+    shapeXml(start, ['set', 'blend']);
+    const set = required(start, 'set');
+    if (!isStartSet(set)) throw Error(tr('set은 {sets} 중 하나입니다: ', {sets: START_SETS.join(', ')}) + set);
+    if (out.starts?.[set] !== undefined) throw Error(tr('같은 set에 <Start>가 둘입니다: ') + set);
+    const blocked = startBlocked(out, set);
+    if (blocked === 'set') throw Error(tr('이 set은 전용 트리(<Tree use="own">)가 없거나 <Except>로 뺐습니다: ') + set);
+    if (blocked) throw Error(tr('<Start>에는 <Walk>와 <Run>이 필요합니다'));
+    (out.starts ??= {})[set] =
+      start.attrs.blend === undefined ? START_BLEND.initial : numeric(start.attrs.blend, START_BLEND);
+  }
   return out;
 }
 
-/** <Locomotion> to write; none without a declaration. Trees, the excepted sets in the runtime's order, the gaits. */
+/** <Locomotion> to write; none without a declaration. Trees, the excepted sets in the runtime's order, the gaits,
+ *  the sets with start files. */
 export function locomotionXml(l: Locomotion | undefined): Xml | undefined {
   if (!l) return undefined;
   const trees = TREE_WEAPONS.filter(w => l.trees?.[w]).map(w => node('Tree', {weapon: w, use: l.trees![w]}));
   const except = LADDER_SETS.filter(s => l.except?.includes(s)).map(s => node('Except', {set: s}));
   const gaits = GAIT_NAMES.filter(g => l[g]).map(g => node(GAITS[g].element, {speed: l[g]!.speed, blend: l[g]!.blend}));
-  return node('Locomotion', {}, [...trees, ...except, ...gaits]);
+  const starts = START_SETS.filter(s => startBlend(l, s) !== undefined).map(s =>
+    node('Start', {set: s, blend: startBlend(l, s)!})
+  );
+  return node('Locomotion', {}, [...trees, ...except, ...gaits, ...starts]);
 }
 
 const fileKey = (clip: string) => clip.replaceAll('\\', '/').toLowerCase();
@@ -213,23 +244,36 @@ export type TreeFile = {
   group: 'walk' | 'run' | 'strafe';
   localPath: string;
 };
-export const isTreeFile = (clip: string) =>
-  TREE_WEAPONS.some(w => ownTreeFiles[w].some(f => fileKey(f.clip) === fileKey(clip)));
+/** A start file of a set (<Start set>). */
+export type StartFile = {clip: string; name: string; group: Gait; localPath: string};
+/** A file the locomotion plays by name, with no card of its own: an own tree's or a start file. */
+export const isLocomotionFile = (clip: string) =>
+  [ownTreeFiles, startClips].some(sets =>
+    Object.values(sets).some(l => l.some(f => fileKey(f.clip) === fileKey(clip)))
+  );
 type WithFiles = {locomotion?: Locomotion; assets: {clip: string; localPath: string}[]};
-/** The files the runtime looks for with the weapon's own tree (ownTreeFiles.ts), each with its source
+/** The files the runtime looks for with the weapon's own tree (locomotionFiles.ts), each with its source
  *  in the HKX library (`assets`); none unless the weapon has its own tree. A file without a source is not an error:
  *  the runtime plays the source kind's file in its place. */
 export function treeFiles(w: WithFiles, weapon: TreeWeapon): TreeFile[] {
   if (treeUse(w.locomotion, weapon) !== 'own') return [];
-  return ownTreeFiles[weapon].map(f => ({
-    ...f,
-    weapon,
-    name: f.clip.split('\\').at(-1)!,
-    localPath: w.assets.find(a => fileKey(a.clip) === fileKey(f.clip))?.localPath ?? '',
-  }));
+  return ownTreeFiles[weapon].map(f => ({...f, weapon, ...sourceOf(w, f.clip)}));
 }
-/** Every own tree's files. */
-export const allTreeFiles = (w: WithFiles): TreeFile[] => TREE_WEAPONS.flatMap(weapon => treeFiles(w, weapon));
+const sourceOf = (w: WithFiles, clip: string) => ({
+  name: clip.split('\\').at(-1)!,
+  localPath: w.assets.find(a => fileKey(a.clip) === fileKey(clip))?.localPath ?? '',
+});
+/** The start files the runtime looks for, each with its source; none unless the game plays them (startBlend). One
+ *  without a source is not an error: another mod may hold it, and the set moves as before when none does. */
+export function startFiles(w: WithFiles, set: StartSet): StartFile[] {
+  if (startBlend(w.locomotion, set) === undefined) return [];
+  return startClips[set].map(f => ({...f, ...sourceOf(w, f.clip)}));
+}
+/** Every file the locomotion plays by name. */
+export const locomotionFiles = (w: WithFiles): {clip: string; localPath: string}[] => [
+  ...TREE_WEAPONS.flatMap(weapon => treeFiles(w, weapon)),
+  ...START_SETS.flatMap(set => startFiles(w, set)),
+];
 /** Which foot sync annotations an own tree's file lacks. The runtime takes such a file's foot timing and footsteps
  *  from its own FootLeft and FootRight annotations alone (OwnLocomotion), so both must be there. */
 export function missingFeet(annotations: {text: string}[]): string[] {
@@ -239,8 +283,24 @@ export function missingFeet(annotations: {text: string}[]): string[] {
 
 /** Whether a file of the gait plays with none of the other mixed in under <Walk> or <Run> (runtime core/GaitSplit.cpp:
  *  the whole annotation, ignoring case). */
-export const playsAlone = (gait: Gait, annotations: {text: string}[]) =>
-  annotations.some(a => a.text.toLowerCase() === GAITS[gait].annotation.toLowerCase());
+export const playsAlone = (gait: Gait, annotations: {text: string}[]) => carries(annotations, GAITS[gait].annotation);
+/** Whether a cycle file of the gait has its start file played before it (runtime core/LocomotionStart.cpp, the same). */
+export const hasStart = (gait: Gait, annotations: {text: string}[]) => carries(annotations, GAITS[gait].start);
+const carries = (annotations: {text: string}[], name: string) =>
+  annotations.some(a => a.text.toLowerCase() === name.toLowerCase());
+/** The files whose length is not their gait's common one: a turn during a start goes on at the same point of the new
+ *  direction's file, so the eight are made equally long. `lengths`: seconds, one per file whose source was read. */
+export function oddLengths<F extends {group: Gait}>(lengths: Map<F, number>): Set<F> {
+  const out = new Set<F>();
+  for (const gait of GAIT_NAMES) {
+    const files = [...lengths].filter(([f]) => f.group === gait);
+    const same = (a: number, b: number) => Math.abs(a - b) < 0.005;
+    const like = (n: number) => files.filter(([, m]) => same(n, m)).length;
+    const common = files.reduce((best, [, n]) => (like(n) > like(best) ? n : best), files[0]?.[1] ?? 0);
+    for (const [f, n] of files) if (!same(n, common)) out.add(f);
+  }
+  return out;
+}
 
 /** What the runtime would refuse (the same rules as readLocomotion). */
 export function locomotionIssues(l: Locomotion | undefined): Issue[] {
@@ -251,15 +311,21 @@ export function locomotionIssues(l: Locomotion | undefined): Issue[] {
       out.push({level: 'error', node: LOCOMOTION_NODE, message: tr('use="2HM"은 weapon="2HW"에만 씁니다')});
   if (new Set(l.except).size !== (l.except?.length ?? 0))
     out.push({level: 'error', node: LOCOMOTION_NODE, message: tr('같은 set을 두 번 뺐습니다: ') + l.except!.join(' ')});
-  for (const split of [l.walk, l.run])
-    for (const [value, range] of split
-      ? ([
+  const numbers: [number, Range][] = [l.walk, l.run].flatMap(split =>
+    split
+      ? [
           [split.speed, GAIT_SPEED],
           [split.blend, GAIT_BLEND],
-        ] as const)
-      : [])
-      if (!inRange(value, range))
-        out.push({level: 'error', node: LOCOMOTION_NODE, message: tr('숫자 범위 또는 형식 오류: ') + value});
+        ]
+      : []
+  );
+  for (const s of START_SETS) {
+    const blend = startBlend(l, s);
+    if (blend !== undefined) numbers.push([blend, START_BLEND]);
+  }
+  for (const [value, range] of numbers)
+    if (!inRange(value, range))
+      out.push({level: 'error', node: LOCOMOTION_NODE, message: tr('숫자 범위 또는 형식 오류: ') + value});
   return out;
 }
 
@@ -294,6 +360,15 @@ export function setGait(w: WithLocomotion, gait: Gait, split: Partial<GaitSplit>
   if (split) l[gait] = {speed: GAITS[gait].speed, blend: GAIT_BLEND.initial, ...l[gait], ...split};
   else delete l[gait];
 }
+/** The set's start files with that many seconds into them, or (undefined) none. */
+export function setStart(w: WithLocomotion, set: StartSet, blend: number | undefined) {
+  const l = ensureLocomotion(w);
+  if (blend !== undefined) (l.starts ??= {})[set] = blend;
+  else if (l.starts) {
+    delete l.starts[set];
+    if (!Object.keys(l.starts).length) delete l.starts;
+  }
+}
 export function removeLocomotion(w: WithLocomotion) {
   delete w.locomotion;
 }
@@ -305,7 +380,7 @@ export function checkLocomotionShape(l: unknown) {
     throw Error(tr('이동 선언 형식 오류'));
   };
   if (!l || typeof l !== 'object') bad();
-  const {trees, except, walk, run, ...rest} = l as Record<string, unknown>;
+  const {trees, except, walk, run, starts, ...rest} = l as Record<string, unknown>;
   if (Object.keys(rest).length) bad();
   if (trees !== undefined) {
     if (!trees || typeof trees !== 'object') bad();
@@ -321,5 +396,10 @@ export function checkLocomotionShape(l: unknown) {
     if (!split || typeof split !== 'object') bad();
     const {speed, blend, ...other} = split as Record<string, unknown>;
     if (Object.keys(other).length || typeof speed !== 'number' || typeof blend !== 'number') bad();
+  }
+  if (starts !== undefined) {
+    if (!starts || typeof starts !== 'object') bad();
+    for (const [set, blend] of Object.entries(starts as Record<string, unknown>))
+      if (!isStartSet(set) || typeof blend !== 'number') bad();
   }
 }

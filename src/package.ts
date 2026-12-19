@@ -7,7 +7,7 @@ import {tr} from './i18n/korean.ts';
 import {isFirstPersonClip, stepFiles} from './view.ts';
 import {ragdollWrites} from './ragdoll.ts';
 import {actionRig, clipRoot, rigRoot} from './creatureRig.ts';
-import {LOCOMOTION_FILE, allTreeFiles, isTreeFile, locomotionEmpty} from './locomotion.ts';
+import {LOCOMOTION_FILE, isLocomotionFile, locomotionEmpty, locomotionFiles} from './locomotion.ts';
 export type Asset = {
   actorRoots: string[];
   clip: string;
@@ -99,9 +99,10 @@ export function assets(w: Workspace): Asset[] {
     if (found && asset.localPath && !found.paths.some(p => assetKey(p) === assetKey(asset.localPath)))
       found.paths.push(asset.localPath);
   }
-  // <Tree use="own">: the own trees' files that have a source go to the character's animations folder. One without
-  // a source is left out (the runtime plays the source kind's file there), so it never holds the package back.
-  for (const file of allTreeFiles(w)) {
+  // <Tree use="own"> and <Start>: the files the locomotion plays by name that have a source go to the character's
+  // animations folder. One without a source is left out (the game plays another mod's, or moves without it), so it
+  // never holds the package back.
+  for (const file of locomotionFiles(w)) {
     if (!file.localPath || map.has(assetKey(file.clip))) continue;
     const policy = w.packaging.policies.find(p => assetKey(p.clip) === assetKey(file.clip));
     map.set(assetKey(file.clip), {
@@ -121,8 +122,8 @@ export function selectAsset(w: Workspace, clip: string, path: string): Workspace
   return {
     ...w,
     assets:
-      // (as an own tree's locomotion file does, locomotion.ts treeFiles)
-      listed || !(isFirstPersonClip(clip) || isTreeFile(clip))
+      // (as a file the locomotion plays by name does, locomotion.ts locomotionFiles)
+      listed || !(isFirstPersonClip(clip) || isLocomotionFile(clip))
         ? w.assets.map(x => (assetKey(x.clip) === assetKey(clip) ? {...x, localPath: path} : x))
         : [...w.assets, {clip, localPath: path, preview: {skeletons: [], skins: []}}],
     actions: w.actions.map(a => ({

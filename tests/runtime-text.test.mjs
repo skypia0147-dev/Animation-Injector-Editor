@@ -26,6 +26,10 @@ const cases = {
   locomotionSet: '<AnimationSet version="6" id="A"><Locomotion><Except set="Nope"/></Locomotion></AnimationSet>',
   locomotionTwoRuns:
     '<AnimationSet version="6" id="A"><Locomotion><Run speed="320"/><Run speed="300"/></Locomotion></AnimationSet>',
+  locomotionStartAlone:
+    '<AnimationSet version="6" id="A"><Locomotion><Walk speed="120"/><Start set="2HM"/></Locomotion></AnimationSet>',
+  locomotionStartSet:
+    '<AnimationSet version="6" id="A"><Locomotion><Walk speed="120"/><Run speed="320"/><Start set="Sneak"/></Locomotion></AnimationSet>',
   locomotionMixed:
     '<AnimationSet version="6" id="A"><Locomotion/><Action id="X" clip="Animations\\a.hkx"/></AnimationSet>',
 };

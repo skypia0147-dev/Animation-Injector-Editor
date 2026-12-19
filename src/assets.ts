@@ -5,7 +5,7 @@ import {assetKey, folderValid} from './package.ts';
 import {stepFiles} from './view.ts';
 import {tr} from './i18n/korean.ts';
 import {withRigOf} from './creatureRig.ts';
-import {LOCOMOTION_FILE, LOCOMOTION_NODE, allTreeFiles, locomotionEmpty} from './locomotion.ts';
+import {LOCOMOTION_FILE, LOCOMOTION_NODE, locomotionEmpty, locomotionFiles} from './locomotion.ts';
 
 export type LibraryEntry = {
   clip: string;
@@ -71,8 +71,8 @@ export function assetLibrary(w: Workspace): LibraryEntry[] {
     if (a.localPath) e.localPath = a.localPath;
     e.preview = clone(a.preview);
   }
-  // The own trees' files that are in the library: the locomotion ladder card uses them.
-  for (const file of allTreeFiles(w)) {
+  // The own trees' files and the start files that are in the library: the locomotion card uses them.
+  for (const file of locomotionFiles(w)) {
     const e = map.get(assetKey(file.clip));
     if (e && !e.users.includes(LOCOMOTION_NODE)) e.users.push(LOCOMOTION_NODE);
   }

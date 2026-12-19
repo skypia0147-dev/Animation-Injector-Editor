@@ -63,6 +63,8 @@ export function actionXml(p: Project, a: {enterBlendEnabled: boolean; exitBlendE
     // Playback speed (runtime 1.1.7): a graph float variable, and what it starts at.
     speed: p.speed || undefined,
     speedStart: p.speed && p.speedStart !== undefined ? p.speedStart : undefined,
+    // Aim up and down (runtime 1.2.0): degrees either way.
+    aimPitch: p.aimPitch,
   });
   // An element whose every attribute is the default is left out, unless its presence is the setting.
   const add = (
