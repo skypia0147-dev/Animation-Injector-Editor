@@ -15,6 +15,39 @@ import {checker, needsChecker} from './local.mjs';
 const folder = 'tests/generated/annotation-commands';
 fs.mkdirSync(folder, {recursive: true});
 
+test('AI.SheathSyncOn / Off: the scabbard bone, where it hangs and the blend (runtime 1.2.4)', () => {
+  assert.deepEqual(parseCommand('SheathSyncOn|WeaponBack|WeaponBackDefault|0.15'), {
+    op: 'sheathSyncOn',
+    scabbard: 'WeaponBack',
+    holder: 'WeaponBackDefault',
+    blend: '0.15',
+  });
+  assert.deepEqual(parseCommand('sheathsyncon|weaponsword||0.1').holder, '');
+  assert.deepEqual(parseCommand('SheathSyncOff|0.25'), {op: 'sheathSyncOff', blend: '0.25'});
+  for (const bad of [
+    'SheathSyncOn|WeaponBack|0.1',
+    'SheathSyncOn|back||0.1',
+    'SheathSyncOn|WeaponBack||',
+    'SheathSyncOn|WeaponBack||9',
+    'SheathSyncOff',
+    'SheathSyncOff|x',
+  ])
+    assert.equal(parseCommand(bad), undefined, bad);
+  assert.equal(
+    commandSummary('SheathSyncOn|WeaponBack|WeaponBackDefault|0.15'),
+    '칼집 싱크 · WeaponBack · WeaponBackDefault · 0.15초'
+  );
+  assert.equal(commandUsage('SheathSyncOn|x'), 'AI.SheathSyncOn|칼집 본|달린 노드(비우면 모두)|섞는 시간(초)');
+  const w = emptyWorkspace();
+  w.actions.push(addAction(w, 'single'));
+  const found = hkxMoments(w, w.actions[0], [
+    {time: 0, text: 'AI.SheathSyncOn|WeaponBack||0.15'},
+    {time: 1, text: 'AI.SheathSyncOff|0.25'},
+  ]).commands;
+  assert.equal(found.length, 1);
+  assert.equal(found[0].off.length, 1);
+});
+
 test('AI.CamShake parses like the runtime: every number written (0.12.275)', () => {
   assert.deepEqual(parseCommand('CamShake|1.5|0.5'), {op: 'shake', strength: '1.5', duration: '0.5'});
   assert.deepEqual(parseCommand('camshake|2|1'), {op: 'shake', strength: '2', duration: '1'});

@@ -39,6 +39,7 @@ export const names: Record<string, string> = {
   modEvent: 'notify.modEvent',
   animEvent: 'notify.animEvent',
   graphSet: 'notify.graphSet',
+  guardOn: 'notify.guardOn',
   attackDataOn: 'notify.attackDataOn',
   attackDataOff: 'notify.attackDataOff',
   gripHold: 'notify.gripHold',
@@ -57,6 +58,7 @@ export const title = (kind: string) => {
     iframeOff: 'iframe',
     armorOn: 'armor',
     armorOff: 'armor',
+    guardOff: 'guardOn',
   };
   const k = base[kind] ?? kind;
   // A function without its own row name is called what the registry calls it (활 발사 had shown as fireArrow).

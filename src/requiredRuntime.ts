@@ -20,7 +20,7 @@ const numbers =
     ' '
   );
 /** A registered window's duration is how long it lasts, not one of its numbers. */
-const windows = ['iframeOn', 'armorOn', 'rotateOn', 'timeOn'];
+const windows = ['iframeOn', 'armorOn', 'rotateOn', 'timeOn', 'guardOn'];
 
 const rules: Rule[] = [
   // A creature's own action, and a pair a creature starts.
@@ -62,6 +62,7 @@ const rules: Rule[] = [
   ['1.2.0', n => n.name === 'Variable' && n.attrs.source === 'foot'],
   ['1.2.0', n => n.name === 'Walk' || n.name === 'Run'],
   ['1.2.0', (n, parents) => n.name === 'Start' && parents[0]?.name === 'Locomotion'],
+  ['1.2.4', n => op(n, 'guardOn', 'guardOff')],
 ];
 const number = (v: string) => v.split('.').reduce((sum, part) => sum * 1000 + Number(part), 0);
 

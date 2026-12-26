@@ -51,6 +51,8 @@ const cases = [
   ['1.2.0', '<Locomotion><Walk speed="120" blend="0.3"/></Locomotion>'],
   ['1.2.0', '<Locomotion><Run speed="320" blend="0.3"/></Locomotion>'],
   ['1.2.0', '<Locomotion><Walk speed="120"/><Run speed="320"/><Start set="2HM"/></Locomotion>'],
+  ['1.2.4', action('', '<Do at="0" op="guardOn"/>')],
+  ['1.2.4', event('<Do op="guardOff"/>')],
 ];
 test('each feature needs the runtime that added it', () => {
   for (const [version, body] of cases) assert.equal(of(body), version, body.slice(0, 160));

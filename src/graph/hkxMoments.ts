@@ -16,7 +16,7 @@ import {
   setNodeValues,
   valuePart,
 } from '../eventRegistry.ts';
-import {commandUsage, parseCommand} from '../annotationCommands.ts';
+import {clipPairs, commandLabel, commandParts, commandUsage, parseCommand} from '../annotationCommands.ts';
 import {stepSource} from '../view.ts';
 import {tr} from '../i18n/korean.ts';
 
@@ -353,7 +353,7 @@ export function hkxMoments(w: Workspace, action: Action | undefined, annotations
     }
     const item = byOp.get(values.op) ?? {
       key: `cmd:${values.op}`,
-      label: opInfo[values.op as EventOp].label,
+      label: commandLabel(values.op),
       rows: [],
       off: [],
       bad: [],
@@ -368,7 +368,7 @@ export function hkxMoments(w: Workspace, action: Action | undefined, annotations
     } else item.rows.push({time: n.time, roles: new Set(e.role ? [e.role] : []), text: e.values, values});
   }
   // A window's off commands show inside its on item, as a registered window's do.
-  for (const [on, off] of Object.values(slotOps)) {
+  for (const [on, off] of [...Object.values(slotOps), ...clipPairs]) {
     const item = byOp.get(on),
       offs = byOp.get(off);
     if (item && offs) {
@@ -424,7 +424,7 @@ export function momentChips(m: ReturnType<typeof hkxMoments>): Chip[] {
         c.rows.length > 1
           ? tr('{n}곳', {n: c.rows.length})
           : c.rows.length
-            ? functionParts(c.rows[0].values).join(' · ')
+            ? commandParts(c.rows[0].values).join(' · ')
             : '',
       tip:
         c.label +

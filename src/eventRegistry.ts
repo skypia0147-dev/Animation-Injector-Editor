@@ -46,6 +46,8 @@ export const eventOps = [
   'attackDataOn',
   'attackDataOff',
   'graphSet',
+  'guardOn',
+  'guardOff',
 ] as const;
 export type EventOp = (typeof eventOps)[number];
 /** Whom a pair's clip-time effect changes (runtime 0.12.275): both actors play the clip, so no one sends it.
@@ -287,6 +289,20 @@ export const opInfo: Record<EventOp, OpInfo> = {
       return tr('그래프 변수 쓰기');
     },
     fields: ['name', 'value'],
+  },
+  // A block the actor holds stays up through an animation that is not the block's own (runtime 1.2.4): a block hit.
+  guardOn: {
+    get label() {
+      return tr('막기 유지');
+    },
+    lasting: 'guardOff',
+    fields: [],
+  },
+  guardOff: {
+    get label() {
+      return tr('막기 유지 해제');
+    },
+    fields: [],
   },
 };
 export const settingKeys = [
@@ -578,7 +594,7 @@ export const settingRange = (key: string) => numberRanges[key];
 export const settingLabel = (op: string | undefined, key: string) =>
   op === 'attackDataOn' && key === 'name' ? tr('공격 데이터 이름') : settingLabels[key];
 /** A window's on: its span, the registry's `duration` (runtime 11-02): 0~60 seconds it stays on, none by default. */
-export const windowOns = ['iframeOn', 'armorOn', 'rotateOn', 'timeOn', 'attackDataOn'];
+export const windowOns = ['iframeOn', 'armorOn', 'rotateOn', 'timeOn', 'attackDataOn', 'guardOn'];
 export const isSpan = (op: string, key: string) => key === 'duration' && windowOns.includes(op);
 export const spanRange: [number, number] = [0, 60];
 export const settingDefault: Record<string, string> = {

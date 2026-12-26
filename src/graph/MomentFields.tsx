@@ -1,3 +1,4 @@
+import {commandParts} from '../annotationCommands.ts';
 import {useMemo, useState} from 'react';
 import type {Action, Effect, Workspace} from '../workspace.ts';
 import {putAction} from '../workspace.ts';
@@ -732,7 +733,7 @@ export function CommandMomentRow({item}: {item: CommandMoment}) {
   const times =
     item.rows.map(r => fmt(r.time)).join(' · ') +
     (item.off.length ? ' → ' + item.off.map(r => fmt(r.time)).join(' · ') : '');
-  const parts = item.rows.length === 1 ? functionParts(item.rows[0].values) : [];
+  const parts = item.rows.length === 1 ? commandParts(item.rows[0].values) : [];
   return (
     <div className={'checklist-row moment annotation-moment' + (item.rows.length ? '' : ' bad')}>
       <div className="checklist-row-heading">

@@ -735,4 +735,6 @@ export const notifyKinds = [
   'gripRelease',
   'animEvent',
   'graphSet',
+  'guardOn',
+  'guardOff',
 ];

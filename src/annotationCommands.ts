@@ -22,13 +22,35 @@ const direction: Field = {key: 'direction', check: t => (ragdollDirections as re
 // A grip's hand and view (runtime 1.0.9): both written, as the runtime's AI.GripHold|hand|view.
 const hand: Field = {key: 'hand', check: t => ['right', 'left', 'both'].includes(t)};
 const view: Field = {key: 'view', check: t => ['third', 'first', 'both'].includes(t)};
+// A scabbard's bone and the node it must hang from, empty for anywhere (runtime 1.2.4): the runtime's kBones.
+const scabbard: Field = {
+  key: 'scabbard',
+  check: t => ['weaponback', 'weaponsword', 'weapondagger', 'weaponaxe', 'weaponmace'].includes(t.toLowerCase()),
+};
+const holder: Field = {key: 'holder', check: () => true};
+/** The commands no event function has: read from the clip itself with their times, so nothing registers them. */
+type ClipOp = 'sheathSyncOn' | 'sheathSyncOff';
+const clipOps: Record<ClipOp, () => string> = {
+  sheathSyncOn: () => tr('칼집 싱크'),
+  sheathSyncOff: () => tr('칼집 싱크 끝'),
+};
+/** A clip command's on and off, shown as one item like a window's. */
+export const clipPairs: [ClipOp, ClipOp][] = [['sheathSyncOn', 'sheathSyncOff']];
+const ownLabels: Record<string, () => string> = {
+  scabbard: () => tr('칼집 본'),
+  holder: () => tr('달린 노드(비우면 모두)'),
+  blend: () => tr('섞는 시간(초)'),
+};
 const costs = (most: number) => [num('stamina', 0, most), num('magicka', 0, most), num('health', 0, most)];
 /** Each command: its function, its values in order, and whether a window's on may add a span last. */
-const commands: {name: string; op: EventOp; fields: Field[]; span?: true; extra?: Record<string, string>}[] = [
+const commands: {name: string; op: EventOp | ClipOp; fields: Field[]; span?: true; extra?: Record<string, string>}[] = [
   {name: 'IFrameOn', op: 'iframeOn', fields: [], span: true},
   {name: 'IFrameOff', op: 'iframeOff', fields: []},
   {name: 'ArmorOn', op: 'armorOn', fields: [], span: true},
   {name: 'ArmorOff', op: 'armorOff', fields: []},
+  // The actor's own block kept up through the clip (runtime 1.2.4).
+  {name: 'GuardOn', op: 'guardOn', fields: [], span: true},
+  {name: 'GuardOff', op: 'guardOff', fields: []},
   {name: 'RotateOn', op: 'rotateOn', fields: [], span: true},
   {name: 'RotateOff', op: 'rotateOff', fields: []},
   {name: 'TimeOn', op: 'timeOn', fields: [num('factor', 0.05, 5), num('ease', 0, 2)], span: true},
@@ -63,6 +85,9 @@ const commands: {name: string; op: EventOp; fields: Field[]; span?: true; extra?
     span: true,
   },
   {name: 'AttackDataOff', op: 'attackDataOff', fields: []},
+  // The scabbard kept beside the drawn weapon as the clip has them (runtime 1.2.4): AI.SheathSyncOn|bone|node|blend.
+  {name: 'SheathSyncOn', op: 'sheathSyncOn', fields: [scabbard, holder, num('blend', 0, 5)]},
+  {name: 'SheathSyncOff', op: 'sheathSyncOff', fields: [num('blend', 0, 5)]},
 ];
 const byName = (payload: string) => commands.find(c => c.name.toLowerCase() === payload.split('|')[0].toLowerCase());
 
@@ -91,12 +116,18 @@ export function commandUsage(payload: string): string | undefined {
   const c = byName(payload);
   return (
     c &&
-    ['AI.' + c.name, ...c.fields.map(f => settingLabels[f.key] ?? f.key)].join('|') +
+    ['AI.' + c.name, ...c.fields.map(f => ownLabels[f.key]?.() ?? settingLabels[f.key] ?? f.key)].join('|') +
       (c.span ? '[|' + tr('지속 시간(초)') + ']' : '')
   );
 }
 /** What a command does, for the HKX card. */
 export function commandSummary(payload: string): string | undefined {
   const v = parseCommand(payload);
-  return v && [opInfo[v.op as EventOp].label, ...functionParts(v)].join(' · ');
+  return v && [commandLabel(v.op), ...commandParts(v)].join(' · ');
 }
+/** A command's name and its values, for its item on the card. */
+export const commandLabel = (op: string) => clipOps[op as ClipOp]?.() ?? opInfo[op as EventOp].label;
+export const commandParts = (v: Record<string, string>) =>
+  v.op in clipOps
+    ? [v.scabbard, v.holder, v.blend + tr('초')].filter((part): part is string => !!part)
+    : functionParts(v);

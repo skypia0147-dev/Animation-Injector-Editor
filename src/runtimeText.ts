@@ -190,9 +190,9 @@ const pieces = [
     ...trFragment('QTE 결과로는 부위 동작(body)으로 갈 수 없습니다: '),
   },
   {
-    en: "A registered duration is the span of iframeOn·armorOn·rotateOn·timeOn·attackDataOn (a shake's or a strike's duration goes in <EventValues>)",
+    en: "A registered duration is the span of iframeOn·armorOn·rotateOn·timeOn·attackDataOn·guardOn (a shake's or a strike's duration goes in <EventValues>)",
     ...trFragment(
-      '등록의 duration은 iframeOn·armorOn·rotateOn·timeOn·attackDataOn의 지속 시간입니다(흔들기·타격의 duration은 <EventValues>에 씁니다)'
+      '등록의 duration은 iframeOn·armorOn·rotateOn·timeOn·attackDataOn·guardOn의 지속 시간입니다(흔들기·타격의 duration은 <EventValues>에 씁니다)'
     ),
   },
   {en: 'A relative HKX path is required: ', ...trFragment('상대 HKX 경로가 필요합니다: ')},

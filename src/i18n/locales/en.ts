@@ -177,6 +177,7 @@ export const en: Record<string, string> = {
   'notify.modEvent': 'Send event',
   'notify.animEvent': 'Hand on animation event',
   'notify.graphSet': 'Set graph variable',
+  'notify.guardOn': 'Keep guard up',
   'notify.attackDataOn': 'Change attack data',
   'notify.attackDataOff': 'End attack data change',
   'notify.gripHold': 'Grip hold',
